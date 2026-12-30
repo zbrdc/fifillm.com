@@ -139,7 +139,7 @@
 
       <section class="prose-section">
         <h2>Prompt processing vs Honeycomb prefix reuse</h2>
-        <p>Reading a fresh 32K prompt from scratch requires running every token through the full model. In the RTX 3090 measurements (<code>Qwen3.6-35B-A3B</code>, <code>Q4_K_M</code>, 8-bit KV):</p>
+        <p>Reading a fresh 32K prompt from scratch requires running every token through the full model. In the RTX 3090 measurements (<code>Qwen3.6-35B-A3B</code>, <code>Q4_K_M</code>, INT8 KV):</p>
         <ul>
           <li><strong>Cold 32K prompt read:</strong> <code>8.31 s</code></li>
           <li><strong>Second turn restored from NVMe:</strong> <code>0.82 s</code></li>
@@ -152,8 +152,9 @@
       <section class="prose-section">
         <h2>Try the math yourself</h2>
         <ul>
-          <li><a class="link" href="/tools/vram-calculator/">Compare 8-bit vs 16-bit KV memory in the VRAM calculator</a></li>
+          <li><a class="link" href="/tools/vram-calculator/">Compare INT8 vs FP16 KV memory in the VRAM calculator</a></li>
           <li><a class="link" href="/guides/cuda-oom-and-vram/">Troubleshoot CUDA OOMs on 16 GB–24 GB cards</a></li>
+          <li><a class="link" href="/guides/local-openai-coding-clients/">Connect Claude Code, Cursor, Cline, or OpenAI clients to local prefix reuse</a></li>
         </ul>
       </section>
     </main>

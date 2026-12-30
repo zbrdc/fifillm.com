@@ -138,15 +138,15 @@
             <div class="tool-field">
               <label for="quant">Quantization</label>
               <select id="quant">
-                <option value="F16">F16 (16.0 bpw)</option>
-                <option value="BF16">BF16 (16.0 bpw)</option>
-                <option value="Q8_0">Q8_0 (8.50 bpw)</option>
-                <option value="Q6_K">Q6_K (6.56 bpw)</option>
-                <option value="Q5_K_M">Q5_K_M (5.69 bpw)</option>
-                <option value="Q4_K_M" selected>Q4_K_M (4.85 bpw)</option>
-                <option value="NVFP4">NVFP4 (4.50 bpw)</option>
-                <option value="IQ4_XS">IQ4_XS (4.25 bpw)</option>
-                <option value="IQ3_XXS">IQ3_XXS (3.06 bpw)</option>
+                <option value="F16">F16 (16.0 b/w)</option>
+                <option value="BF16">BF16 (16.0 b/w)</option>
+                <option value="Q8_0">Q8_0 (8.50 b/w)</option>
+                <option value="Q6_K">Q6_K (6.56 b/w)</option>
+                <option value="Q5_K_M">Q5_K_M (5.69 b/w)</option>
+                <option value="Q4_K_M" selected>Q4_K_M (4.85 b/w)</option>
+                <option value="NVFP4">NVFP4 (4.50 b/w)</option>
+                <option value="IQ4_XS">IQ4_XS (4.25 b/w)</option>
+                <option value="IQ3_XXS">IQ3_XXS (3.06 b/w)</option>
               </select>
             </div>
           </div>
@@ -167,8 +167,8 @@
             <div class="tool-field">
               <label for="kv-bits">KV cache</label>
               <select id="kv-bits">
-                <option value="8" selected>8-bit (INT8)</option>
-                <option value="16">16-bit (FP16)</option>
+                <option value="8" selected>INT8 (1 byte/elem)</option>
+                <option value="16">FP16 (2 bytes/elem)</option>
               </select>
             </div>
 
@@ -220,7 +220,7 @@
               <div class="tool-field">
                 <label for="reserve-gib">Reserve (GiB)</label>
                 <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5" enterkeyhint="done">
-                <span class="tool-hint">Desktop &amp; scratch headroom: typically 1.5–2.5 GiB.</span>
+                <span class="tool-hint">Desktop and scratch headroom: typically 1.5–2.5 gigabytes.</span>
               </div>
             </div>
           </details>
@@ -292,6 +292,7 @@
         <h2>How the estimate is calculated</h2>
         <p>Standard grouped-query attention (GQA) KV cache memory equals <code>2 × layers × kv_heads × head_dim × bytes_per_element × context_tokens × sessions</code>. Weights use average bits per parameter for each quantization format divided by 8 and converted to GiB (<code>1,024³</code> bytes).</p>
         <p>Hybrid architectures (such as DeltaNet / linear-attention layers, multi-head latent attention, or mixed quantized embeddings and routed experts) store different per-token state sizes. Use these numbers for planning; <code>fifisrv</code> computes exact fail-closed admission directly from the weight header before loading tensors.</p>
+        <p>Concurrent sessions multiply KV cache memory linearly unless requests share a cached prompt prefix. On unified-memory Apple Silicon Macs, model weights, KV buffers, and macOS applications all share the same system RAM pool, so leaving extra reserve helps prevent swapping under longer coding conversations and parallel agent workflows.</p>
       </section>
 
       <section class="prose-section faq-list">
