@@ -8,7 +8,6 @@
 - [Tools Hub](https://fifillm.com/tools/): Free browser-local utilities for planning memory and inspecting GGUF headers (zero uploads).
 - [LLM VRAM & KV-Cache Calculator](https://fifillm.com/tools/vram-calculator/): Interactive calculator estimating weights, 8-bit vs 16-bit KV cache, max context, and starter `fifisrv` commands.
 - [Local GGUF Header Inspector](https://fifillm.com/tools/gguf-inspector/): Pure client-side GGUF v2/v3 metadata inspector that reads only the header slice locally without uploading weights.
-- [Engine Comparison](https://fifillm.com/compare/): Side-by-side comparison of fifi, Ollama, llama.cpp (`llama-server`), and vLLM.
 - [Guides Hub](https://fifillm.com/guides/): Engineering guides covering VRAM limits, KV caching, weight formats, and local API clients.
 - [Fixing CUDA OOM & VRAM Planning](https://fifillm.com/guides/cuda-oom-and-vram/): Causes of mid-session OOMs, fail-closed admission, tiering, and verified 24 GB RTX 3090 context-capacity measurements.
 - [KV Cache & Prefix Reuse](https://fifillm.com/guides/kv-cache-and-prefix-reuse/): 8-bit vs 16-bit KV bandwidth tradeoffs and Honeycomb RAM/NVMe restore measurements.

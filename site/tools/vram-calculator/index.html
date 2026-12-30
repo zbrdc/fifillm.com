@@ -17,7 +17,7 @@
     <meta property="og:title" content="LLM VRAM &amp; KV-Cache Calculator — fifi">
     <meta
       property="og:description"
-      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and starter fifisrv commands in your browser."
+      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and headroom in your browser."
     >
     <meta property="og:url" content="https://fifillm.com/tools/vram-calculator/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
@@ -28,7 +28,7 @@
     <meta name="twitter:title" content="LLM VRAM &amp; KV-Cache Calculator — fifi">
     <meta
       name="twitter:description"
-      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and starter fifisrv commands in your browser."
+      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and headroom in your browser."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
@@ -95,7 +95,6 @@
         <a href="/tools/">Tools</a>
         <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
-        <a href="/compare/">Compare</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -115,126 +114,178 @@
       <section class="prose-hero">
         <small>Free browser tool</small>
         <h1>LLM VRAM &amp; KV-cache <span>calculator.</span></h1>
-        <p>Estimate GPU VRAM or unified memory for model weights, 8-bit vs 16-bit KV caches, and concurrent sessions before downloading a multi-gigabyte checkpoint.</p>
+        <p>Check whether a model and context window fit inside your GPU VRAM or unified memory before downloading weights.</p>
       </section>
 
-      <section class="tool-panel" aria-label="VRAM calculator inputs and results">
-        <form id="vram-form" class="tool-grid">
-          <div class="tool-field full">
-            <label for="preset">Architecture preset</label>
-            <select id="preset">
-              <option value="dense-8b">8B Dense GQA (32L · 8 KV heads · 128 dim)</option>
-              <option value="minicpm5-15b">MiniCPM5 15B-A2.5B MoE</option>
-              <option value="muse-30b">Muse Glimmer 1.5 30B Dense</option>
-              <option value="qwen36-35b">Qwen3.6 35B-A3B MoE</option>
-              <option value="flint-40b">Flint 39.8B-A2.5B MoE</option>
-              <option value="dense-70b">70B Dense GQA (80L · 8 KV heads · 128 dim)</option>
-              <option value="nemochonk-95b">NemoChonk Nano 95B-A7B MoE</option>
-              <option value="nemotron-120b">Nemotron 3.5 Super 120B-A12B MoE</option>
-              <option value="custom">Custom parameters</option>
-            </select>
-          </div>
+      <section class="tool-panel calc-shell" aria-label="VRAM calculator">
+        <form id="vram-form" class="calc-controls">
+          <div class="calc-row-2">
+            <div class="tool-field">
+              <label for="preset">Model</label>
+              <select id="preset">
+                <option value="dense-8b">8B Dense (GQA)</option>
+                <option value="minicpm5-15b">MiniCPM5 15B-A2.5B MoE</option>
+                <option value="muse-30b">Muse Glimmer 1.5 30B</option>
+                <option value="qwen36-35b">Qwen3.6 35B-A3B MoE</option>
+                <option value="flint-40b">Flint 39.8B-A2.5B MoE</option>
+                <option value="dense-70b">70B Dense (GQA)</option>
+                <option value="nemochonk-95b">NemoChonk Nano 95B-A7B</option>
+                <option value="nemotron-120b">Nemotron 3.5 Super 120B</option>
+                <option value="custom">Custom parameters</option>
+              </select>
+            </div>
 
-          <div class="tool-field">
-            <label for="params-b">Total parameters (billions)</label>
-            <input id="params-b" type="number" min="0.1" max="2000" step="0.1" value="8" enterkeyhint="next">
-          </div>
-
-          <div class="tool-field">
-            <label for="quant">Weight quantization</label>
-            <select id="quant">
-              <option value="F16">F16 (16.0 bpw)</option>
-              <option value="BF16">BF16 (16.0 bpw)</option>
-              <option value="Q8_0">Q8_0 (8.50 bpw)</option>
-              <option value="Q6_K">Q6_K (6.56 bpw)</option>
-              <option value="Q5_K_M">Q5_K_M (5.69 bpw)</option>
-              <option value="Q4_K_M" selected>Q4_K_M (4.85 bpw)</option>
-              <option value="NVFP4">NVFP4 (4.50 bpw)</option>
-              <option value="IQ4_XS">IQ4_XS (4.25 bpw)</option>
-              <option value="IQ3_XXS">IQ3_XXS (3.06 bpw)</option>
-            </select>
-          </div>
-
-          <div class="tool-field">
-            <label for="layers">Attention layers (with KV cache)</label>
-            <input id="layers" type="number" min="1" max="256" step="1" value="32" enterkeyhint="next">
-          </div>
-
-          <div class="tool-field">
-            <label for="kv-heads">KV heads per layer</label>
-            <input id="kv-heads" type="number" min="1" max="128" step="1" value="8" enterkeyhint="next">
-          </div>
-
-          <div class="tool-field">
-            <label for="head-dim">Head dimension</label>
-            <input id="head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="next">
+            <div class="tool-field">
+              <label for="quant">Quantization</label>
+              <select id="quant">
+                <option value="F16">F16 (16.0 bpw)</option>
+                <option value="BF16">BF16 (16.0 bpw)</option>
+                <option value="Q8_0">Q8_0 (8.50 bpw)</option>
+                <option value="Q6_K">Q6_K (6.56 bpw)</option>
+                <option value="Q5_K_M">Q5_K_M (5.69 bpw)</option>
+                <option value="Q4_K_M" selected>Q4_K_M (4.85 bpw)</option>
+                <option value="NVFP4">NVFP4 (4.50 bpw)</option>
+                <option value="IQ4_XS">IQ4_XS (4.25 bpw)</option>
+                <option value="IQ3_XXS">IQ3_XXS (3.06 bpw)</option>
+              </select>
+            </div>
           </div>
 
           <div class="tool-field">
             <label for="context">Context length (tokens)</label>
             <input id="context" type="number" min="512" max="1048576" step="512" value="32768" enterkeyhint="next">
+            <div class="pill-row" role="group" aria-label="Common context lengths">
+              <button type="button" class="pill-btn" data-ctx="8192" aria-pressed="false">8K</button>
+              <button type="button" class="pill-btn is-active" data-ctx="32768" aria-pressed="true">32K</button>
+              <button type="button" class="pill-btn" data-ctx="65536" aria-pressed="false">64K</button>
+              <button type="button" class="pill-btn" data-ctx="131072" aria-pressed="false">128K</button>
+              <button type="button" class="pill-btn" data-ctx="262144" aria-pressed="false">256K</button>
+            </div>
           </div>
 
-          <div class="tool-field">
-            <label for="kv-bits">KV cache precision</label>
-            <select id="kv-bits">
-              <option value="8" selected>8-bit / INT8 (1 byte/elem)</option>
-              <option value="16">16-bit / FP16 (2 bytes/elem)</option>
-            </select>
+          <div class="calc-row-2">
+            <div class="tool-field">
+              <label for="kv-bits">KV cache</label>
+              <select id="kv-bits">
+                <option value="8" selected>8-bit (INT8)</option>
+                <option value="16">16-bit (FP16)</option>
+              </select>
+            </div>
+
+            <div class="tool-field">
+              <label for="vram-gib">GPU memory (GiB)</label>
+              <input id="vram-gib" type="number" min="1" max="1024" step="1" value="24" enterkeyhint="next">
+              <div class="pill-row" role="group" aria-label="Common GPU memory sizes">
+                <button type="button" class="pill-btn" data-vram="12" aria-pressed="false">12</button>
+                <button type="button" class="pill-btn" data-vram="16" aria-pressed="false">16</button>
+                <button type="button" class="pill-btn is-active" data-vram="24" aria-pressed="true">24</button>
+                <button type="button" class="pill-btn" data-vram="36" aria-pressed="false">36</button>
+                <button type="button" class="pill-btn" data-vram="48" aria-pressed="false">48</button>
+                <button type="button" class="pill-btn" data-vram="96" aria-pressed="false">96</button>
+              </div>
+            </div>
           </div>
 
-          <div class="tool-field">
-            <label for="sessions">Concurrent sessions</label>
-            <input id="sessions" type="number" min="1" max="64" step="1" value="1" enterkeyhint="next">
-          </div>
+          <details id="calc-advanced" class="calc-advanced">
+            <summary>
+              <span>Advanced settings</span>
+              <span id="adv-summary" class="adv-summary">8B · 32L · 8 KV · 128d · 1 sess · 1.5 GiB</span>
+            </summary>
+            <div class="calc-adv-grid">
+              <div class="tool-field">
+                <label for="params-b">Parameters (billions)</label>
+                <input id="params-b" type="number" min="0.1" max="2000" step="0.1" value="8" enterkeyhint="next">
+              </div>
 
-          <div class="tool-field">
-            <label for="vram-gib">Available VRAM / unified memory (GiB)</label>
-            <input id="vram-gib" type="number" min="1" max="1024" step="1" value="24" enterkeyhint="next">
-          </div>
+              <div class="tool-field">
+                <label for="layers">Attention layers</label>
+                <input id="layers" type="number" min="1" max="256" step="1" value="32" enterkeyhint="next">
+              </div>
 
-          <div class="tool-field">
-            <label for="reserve-gib">Runtime &amp; display reserve (GiB)</label>
-            <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5" enterkeyhint="done">
-            <span class="tool-hint">Typical Linux desktop + scratch headroom: 1.5–2.5 GiB.</span>
-          </div>
+              <div class="tool-field">
+                <label for="kv-heads">KV heads per layer</label>
+                <input id="kv-heads" type="number" min="1" max="128" step="1" value="8" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="head-dim">Head dimension</label>
+                <input id="head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="sessions">Concurrent sessions</label>
+                <input id="sessions" type="number" min="1" max="64" step="1" value="1" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="reserve-gib">Reserve (GiB)</label>
+                <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5" enterkeyhint="done">
+                <span class="tool-hint">Desktop &amp; scratch headroom: typically 1.5–2.5 GiB.</span>
+              </div>
+            </div>
+          </details>
         </form>
 
-        <div id="out-verdict" class="verdict verdict-ok" role="status" aria-live="polite"></div>
+        <aside class="calc-summary" aria-label="Estimated memory summary">
+          <div class="calc-hero">
+            <span class="stat-label">Estimated VRAM</span>
+            <div class="calc-total-line">
+              <strong id="out-total" class="calc-total">—</strong>
+              <span class="calc-cap">/ <span id="out-vram-cap">24 GiB</span></span>
+            </div>
+          </div>
 
-        <div class="stat-grid">
-          <div class="stat-card">
-            <span class="stat-label">Model weights</span>
-            <strong id="out-weights" class="stat-value">—</strong>
-            <span class="stat-sub">Approximate binary footprint</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">KV cache</span>
-            <strong id="out-kv" class="stat-value">—</strong>
-            <span id="out-kv-alt" class="stat-sub">—</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Total required</span>
-            <strong id="out-total" class="stat-value">—</strong>
-            <span id="out-headroom" class="stat-sub">—</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Max context (8-bit KV)</span>
-            <strong id="out-max-8" class="stat-value">—</strong>
-            <span class="stat-sub">Upper estimate in VRAM</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Max context (16-bit KV)</span>
-            <strong id="out-max-16" class="stat-value">—</strong>
-            <span class="stat-sub">Upper estimate in VRAM</span>
-          </div>
-        </div>
+          <div id="out-verdict" class="verdict verdict-ok" role="status" aria-live="polite"></div>
 
-        <div class="cmd-row">
-          <span class="stat-label">Starter fifi serve command</span>
-          <button type="button" class="btn" id="copy-cmd">Copy command</button>
-        </div>
-        <pre id="out-cmd" class="serve"></pre>
+          <div id="vram-bar-wrap" class="vram-bar-wrap">
+            <svg id="vram-bar" class="vram-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="bar-track" x="0" y="0" width="100" height="10"></rect>
+              <rect id="bar-weights" class="bar-weights" x="0" y="0" width="0" height="10"></rect>
+              <rect id="bar-kv" class="bar-kv" x="0" y="0" width="0" height="10"></rect>
+              <rect id="bar-reserve" class="bar-reserve" x="0" y="0" width="0" height="10"></rect>
+            </svg>
+          </div>
+          <div class="bar-legend" aria-hidden="true">
+            <span><i class="swatch swatch-weights"></i>Weights</span>
+            <span><i class="swatch swatch-kv"></i>KV cache</span>
+            <span><i class="swatch swatch-reserve"></i>Reserve</span>
+          </div>
+
+          <dl class="calc-rows">
+            <div class="calc-row">
+              <dt>Weights</dt>
+              <dd id="out-weights">—</dd>
+            </div>
+            <div class="calc-row">
+              <dt>
+                KV cache
+                <span id="out-kv-alt" class="row-sub">—</span>
+              </dt>
+              <dd id="out-kv">—</dd>
+            </div>
+            <div class="calc-row">
+              <dt>Reserve</dt>
+              <dd id="out-reserve">—</dd>
+            </div>
+            <div class="calc-row calc-row-strong">
+              <dt>Headroom</dt>
+              <dd id="out-headroom">—</dd>
+            </div>
+          </dl>
+
+          <div class="calc-max-grid">
+            <div>
+              <span class="stat-label">Max ctx (8-bit)</span>
+              <strong id="out-max-8" class="calc-max-val">—</strong>
+            </div>
+            <div>
+              <span class="stat-label">Max ctx (16-bit)</span>
+              <strong id="out-max-16" class="calc-max-val">—</strong>
+            </div>
+          </div>
+
+          <p class="calc-note">Estimate only — <code>fifisrv</code> checks exact admission from checkpoint headers at startup.</p>
+        </aside>
       </section>
 
       <section class="prose-section">
@@ -265,7 +316,6 @@
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>
       <a href="/guides/">Guides</a>
-      <a href="/compare/">Compare</a>
       <a href="/cassettes/">Cassettes</a>
       <a href="/about/">About</a>
       <a href="/privacy/">Privacy</a>

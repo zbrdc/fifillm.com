@@ -253,16 +253,26 @@
 
   const fileInput = document.getElementById("gguf-file");
   const dropzone = document.getElementById("gguf-dropzone");
+  const dropTextEl = document.getElementById("gguf-drop-text");
+  const chooseLabelEl = document.getElementById("gguf-choose-label");
   const statusEl = document.getElementById("gguf-status");
   const resultsEl = document.getElementById("gguf-results");
   const summaryEl = document.getElementById("gguf-summary");
   const compatEl = document.getElementById("gguf-compat");
   const filterEl = document.getElementById("gguf-filter");
+  const countEl = document.getElementById("gguf-count");
   const tbodyEl = document.getElementById("gguf-tbody");
+  const defaultDropText = dropTextEl ? dropTextEl.textContent : "";
 
   if (!fileInput || !dropzone) return;
 
   let currentEntries = [];
+
+  function resetDropzone() {
+    dropzone.classList.remove("is-loaded");
+    if (dropTextEl) dropTextEl.textContent = defaultDropText;
+    if (chooseLabelEl) chooseLabelEl.textContent = "Choose .gguf file";
+  }
 
   function renderTable() {
     const query = (filterEl.value || "").trim().toLowerCase();
@@ -288,6 +298,9 @@
       shown++;
     }
     tbodyEl.replaceChildren(frag);
+    if (countEl) {
+      countEl.textContent = `${shown} of ${currentEntries.length} keys`;
+    }
     if (shown === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
@@ -298,9 +311,9 @@
     }
   }
 
-  function addStatCard(label, value) {
+  function addSpecCell(label, value) {
     const card = document.createElement("div");
-    card.className = "stat-card";
+    card.className = "spec-cell";
     const dt = document.createElement("span");
     dt.className = "stat-label";
     dt.textContent = label;
@@ -339,6 +352,7 @@
     }
 
     if (!parsed) {
+      resetDropzone();
       statusEl.className = "verdict verdict-over";
       statusEl.textContent =
         lastError && lastError.code === "TRUNCATED"
@@ -382,7 +396,7 @@
       ["Header bytes read", formatBytes(parsed.headerBytesRead)],
     ];
 
-    summaryEl.replaceChildren(...cards.map(([l, v]) => addStatCard(l, v)));
+    summaryEl.replaceChildren(...cards.map(([l, v]) => addSpecCell(l, v)));
 
     const note = FIFI_ARCH_MAP[arch];
     compatEl.className = "verdict";
@@ -398,8 +412,12 @@
     filterEl.value = "";
     renderTable();
 
-    statusEl.className = "verdict verdict-ok";
-    statusEl.textContent = `Parsed ${parsed.kvCount} metadata keys from ${file.name} locally (zero bytes uploaded).`;
+    dropzone.classList.add("is-loaded");
+    if (dropTextEl) {
+      dropTextEl.textContent = `${file.name} · ${formatBytes(file.size)} · ${parsed.kvCount} metadata keys (read locally, zero upload)`;
+    }
+    if (chooseLabelEl) chooseLabelEl.textContent = "Load another .gguf";
+    statusEl.hidden = true;
     resultsEl.hidden = false;
   }
 

@@ -33,7 +33,6 @@ ALL_ROUTES = (
     ("/tools/", "https://fifillm.com/tools/"),
     ("/tools/vram-calculator/", "https://fifillm.com/tools/vram-calculator/"),
     ("/tools/gguf-inspector/", "https://fifillm.com/tools/gguf-inspector/"),
-    ("/compare/", "https://fifillm.com/compare/"),
     ("/guides/", "https://fifillm.com/guides/"),
     ("/guides/cuda-oom-and-vram/", "https://fifillm.com/guides/cuda-oom-and-vram/"),
     ("/guides/kv-cache-and-prefix-reuse/", "https://fifillm.com/guides/kv-cache-and-prefix-reuse/"),
@@ -50,7 +49,6 @@ ALL_HTML_FILES = (
     "tools/index.html",
     "tools/vram-calculator/index.html",
     "tools/gguf-inspector/index.html",
-    "compare/index.html",
     "guides/index.html",
     "guides/cuda-oom-and-vram/index.html",
     "guides/kv-cache-and-prefix-reuse/index.html",
@@ -672,6 +670,18 @@ class BrowserE2ETests(unittest.TestCase):
 
                 page.select_option("#preset", "dense-70b")
                 self.assertEqual(page.inner_text("#out-weights"), "39.52 GiB")
+
+                # Quick-select pills and collapsed Advanced settings drawer.
+                page.locator('[data-ctx="65536"]').click()
+                self.assertEqual(page.input_value("#context"), "65536")
+                self.assertEqual(page.locator('[data-ctx="65536"]').get_attribute("aria-pressed"), "true")
+
+                page.locator('[data-vram="48"]').click()
+                self.assertEqual(page.input_value("#vram-gib"), "48")
+                self.assertEqual(page.inner_text("#out-vram-cap"), "48 GiB")
+
+                page.locator("#calc-advanced summary").click()
+                self.assertTrue(page.locator("#params-b").is_visible())
                 self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
 
                 # GGUF header inspector: local File.slice() parsing with zero upload.

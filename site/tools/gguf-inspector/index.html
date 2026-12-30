@@ -95,7 +95,6 @@
         <a href="/tools/">Tools</a>
         <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
-        <a href="/compare/">Compare</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -120,8 +119,8 @@
 
       <section class="tool-panel" aria-label="GGUF file selector and results">
         <div id="gguf-dropzone" class="dropzone">
-          <p>Drop a local <code>.gguf</code> file here, or choose one from disk (only the first 8–32 MiB header slice is read; nothing is uploaded).</p>
-          <label class="btn dark" for="gguf-file">Choose .gguf file</label>
+          <p id="gguf-drop-text">Drop a local <code>.gguf</code> file here, or choose one from disk (only the first 8–32 MiB header slice is read; nothing is uploaded).</p>
+          <label id="gguf-choose-label" class="btn dark" for="gguf-file">Choose .gguf file</label>
           <input id="gguf-file" type="file" accept=".gguf" class="sr-only">
         </div>
 
@@ -129,15 +128,22 @@
 
         <div id="gguf-results" hidden>
           <div id="gguf-compat" class="verdict"></div>
-          <div id="gguf-summary" class="stat-grid"></div>
+          <div id="gguf-summary" class="spec-grid"></div>
 
-          <div class="tool-field filter-field">
-            <label for="gguf-filter">Filter metadata keys</label>
-            <input id="gguf-filter" type="search" placeholder="e.g. context_length, expert, tokenizer, general.">
+          <div class="gguf-table-bar">
+            <div class="tool-field filter-field">
+              <label for="gguf-filter">Filter metadata keys</label>
+              <input id="gguf-filter" type="search" placeholder="e.g. context_length, expert, tokenizer, general.">
+            </div>
+            <span id="gguf-count" class="stat-label" aria-live="polite"></span>
           </div>
 
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table gguf-table">
+              <colgroup>
+                <col class="col-key">
+                <col class="col-val">
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Key</th>
@@ -182,7 +188,6 @@
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>
       <a href="/guides/">Guides</a>
-      <a href="/compare/">Compare</a>
       <a href="/cassettes/">Cassettes</a>
       <a href="/about/">About</a>
       <a href="/privacy/">Privacy</a>

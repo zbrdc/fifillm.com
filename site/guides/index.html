@@ -97,7 +97,6 @@
         <a href="/tools/">Tools</a>
         <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
-        <a href="/compare/">Compare</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -152,7 +151,7 @@
 
       <section class="prose-section">
         <h2>How these guides stay grounded</h2>
-        <p>Every guide links back to fifi's public engineering documentation and explicitly marks measurement dates, hardware configurations, and unverified or unsupported features. Reported benchmark tables cite the December 2, 2026 runs in <code>doc/explanation/benchmarks.md</code> along with the exact VRAM lease and conditions recorded for each row. Model compatibility and tokenizer rules follow <code>doc/reference/models.md</code>, and HTTP endpoint limitations match <code>doc/how-to/clients.md</code>. Pair these notes with the <a class="link" href="/tools/">free browser-local tools</a> to estimate your own VRAM headroom or inspect a <code>.gguf</code> header before loading weights, then compare runtime tradeoffs on the <a class="link" href="/compare/">engine comparison page</a>.</p>
+        <p>Every guide links back to fifi's public engineering documentation and explicitly marks measurement dates, hardware configurations, and unverified or unsupported features. Reported benchmark tables cite the December 2, 2026 runs in <code>doc/explanation/benchmarks.md</code> along with the exact VRAM lease and conditions recorded for each row. Model compatibility and tokenizer rules follow <code>doc/reference/models.md</code>, and HTTP endpoint limitations match <code>doc/how-to/clients.md</code>. Pair these notes with the <a class="link" href="/tools/">free browser-local tools</a> to estimate your own VRAM headroom or inspect a <code>.gguf</code> header before loading weights.</p>
         <p>If you are troubleshooting a fresh deployment, start with the CUDA OOM guide to separate weight size, KV cache growth, and desktop compositor reserve. Next, read the KV cache guide to understand why 8-bit KV cuts memory bandwidth per generated token and when Honeycomb prefix reuse beats recomputing long prompts. From there, confirm your checkpoint container and tokenizer requirements in the formats guide before wiring OpenAI or Anthropic coding clients to loopback <code>fifisrv</code>.</p>
       </section>
 
@@ -173,7 +172,6 @@
       <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>
-      <a href="/compare/">Compare</a>
       <a href="/cassettes/">Cassettes</a>
       <a href="/about/">About</a>
       <a href="/privacy/">Privacy</a>

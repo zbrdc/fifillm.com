@@ -7,7 +7,6 @@ Canonical source for [fifillm.com](https://fifillm.com/) and the [fifi Cassette 
 - `site/` — Static files deployed verbatim to `seras:/opt/fifi/site`.
   - `index.html`, `styles.css`, `app.js`, `analytics.js`, `theme.js`, `fifi-logo.svg` — Main fifi website.
   - `tools/` — Browser-local utilities (`vram-calculator/`, `gguf-inspector/`, zero upload).
-  - `compare/` — Engine comparison page (`fifi` vs Ollama, `llama.cpp`, and vLLM).
   - `guides/` — Technical guides (CUDA OOM & VRAM, KV cache & prefix reuse, GGUF & quantization, local OpenAI/Anthropic clients).
   - `cassettes/index.html`, `styles.css`, `app.js` — Data-driven Cassette Library (zero demo data).
   - `cassettes/catalog.json` — Generated catalog consumed by the Cassette Library. Do not edit by hand.

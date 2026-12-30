@@ -161,7 +161,6 @@ for url in \
   https://fifillm.com/tools/vram-calculator.js \
   https://fifillm.com/tools/gguf-inspector/ \
   https://fifillm.com/tools/gguf-inspector.js \
-  https://fifillm.com/compare/ \
   https://fifillm.com/guides/ \
   https://fifillm.com/guides/cuda-oom-and-vram/ \
   https://fifillm.com/guides/kv-cache-and-prefix-reuse/ \
