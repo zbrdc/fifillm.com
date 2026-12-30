@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run Local LLMs &amp; AI on Apple Silicon Mac (Metal &amp; MLX) — fifi</title>
+    <meta
+      name="description"
+      content="Run open LLMs and local AI on Apple Silicon Macs (M1–M4) using Rust, Metal, and MLX. Includes unified memory tips and M4 Max (36 GB) benchmark numbers."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/guides/run-llms-on-mac-apple-silicon/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Run Local LLMs &amp; AI on Apple Silicon Mac (Metal &amp; MLX)">
+    <meta
+      property="og:description"
+      content="Run open LLMs and local AI on Apple Silicon Macs (M1–M4) using Rust, Metal, and MLX. Includes unified memory tips and M4 Max (36 GB) benchmark numbers."
+    >
+    <meta property="og:url" content="https://fifillm.com/guides/run-llms-on-mac-apple-silicon/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Run Local LLMs &amp; AI on Apple Silicon Mac (Metal &amp; MLX)">
+    <meta
+      name="twitter:description"
+      content="Run open LLMs and local AI on Apple Silicon Macs (M1–M4) using Rust, Metal, and MLX. Includes unified memory tips and M4 Max (36 GB) benchmark numbers."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "Run Local LLMs & AI on Apple Silicon Macs (Metal & MLX)",
+            "url": "https://fifillm.com/guides/run-llms-on-mac-apple-silicon/",
+            "image": "https://fifillm.com/og-card.png",
+            "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Should I use Metal or MLX on Apple Silicon?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "On supported GGUF checkpoints, fifi selects native Metal automatically for working sets of at least 28 GiB on tested hardware. Set FIFI_Q36_METAL=0 to opt into the MLX backend instead."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How much unified memory do I need for a 35B MoE model?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A 36 GB Apple M4 Max runs Qwen3.6-35B-A3B Q4_K_M on fifi's Metal backend using mapped weights and 6.43 GiB of process memory in the recorded December 2, 2026 run, leaving room for macOS applications and long context."
+                }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fifillm.com/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "Apple Silicon Mac Guide", "item": "https://fifillm.com/guides/run-llms-on-mac-apple-silicon/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>macOS local AI guide</small>
+        <h1>Run local LLMs &amp; AI on <span>Apple Silicon.</span></h1>
+        <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
+        <p>Apple M1, M2, M3, and M4 Macs share one unified memory pool across CPU and GPU cores. That lets laptops and compact desktops run large open language models locally with zero cloud API fees and complete prompt privacy.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Build on macOS with Metal and MLX</h2>
+        <p>Install Xcode, its command line tools, CMake, and Rust, then build <code>fifisrv</code> with both Apple backends enabled. The initial build fetches MLX sources once into your Cargo target directory.</p>
+        <pre class="serve">git clone https://github.com/zbrdc/fifi.git
+cd fifi/engine
+cargo build --locked --release --bin fifisrv --features native-metal,native-mlx</pre>
+        <p>For <code>Qwen3.6-35B-A3B</code>, fifi selects the native Metal backend automatically when the working set is at least 28 GiB. Set <code>FIFI_Q36_METAL=0</code> if you want to switch back to the MLX backend for comparison or format support.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Measured Apple M4 Max (36 GB) results</h2>
+        <p>Reported figures from <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md">fifi's December 2, 2026 benchmarks ↗</a> on a 36 GB Apple M4 Max running <code>fifisrv</code> over HTTP:</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption>Source: fifi <code>doc/explanation/benchmarks.md</code> (reported December 2, 2026, Apple M4 Max 36 GB).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model &amp; backend</th>
+                <th scope="col">Weights</th>
+                <th scope="col">Prompt speed</th>
+                <th scope="col">Generation speed</th>
+                <th scope="col">Context / notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Qwen3.6-35B-A3B</code> (Metal)</td>
+                <td><code>Q4_K_M</code></td>
+                <td>1,308 tok/s (4K) · 953 tok/s (32K)</td>
+                <td>76.7 tok/s (4K) · 65.2 tok/s (32K)</td>
+                <td>6.43 GiB process memory; 274 tok/s at 250K prompt; 1.10 s 32K follow-up</td>
+              </tr>
+              <tr>
+                <td><code>Mellum 2.1</code></td>
+                <td><code>Q8_0</code></td>
+                <td>unverified at 4K</td>
+                <td>106.2 tok/s (4K)</td>
+                <td>32,768 tokens independently qualified</td>
+              </tr>
+              <tr>
+                <td><code>Inkling 2 Mini</code></td>
+                <td>safetensors</td>
+                <td>~255 tok/s (2K)</td>
+                <td>31.1 tok/s (2K)</td>
+                <td>262,144 tokens independently qualified (16-bit KV)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><em>Measurement note:</em> Figures reflect reported runs recorded on December 2, 2026; raw per-run logs are not bundled in the public repo, and run-to-run variance is roughly 4%. In the recorded Metal run, weights were memory-mapped from disk, keeping resident process memory at 6.43 GiB (lower figures unverified).</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Unified memory tips for macOS</h2>
+        <ul>
+          <li><strong>Leave headroom for macOS:</strong> Browsers, editors, and WindowServer share the same RAM pool as the model and KV cache. Plan extra reserve before sizing 128K+ contexts.</li>
+          <li><strong>Check memory bandwidth first:</strong> Pro, Max, and Ultra chips differ sharply in bandwidth, which directly governs generation speed. Use the <a class="link" href="/tools/tokens-per-second/">tokens per second estimator</a> before picking a model tier.</li>
+          <li><strong>Pick memory-mapped GGUF or MLX formats:</strong> Check container compatibility in the <a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors guide</a> and verify headers locally with zero uploads.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Next steps</h2>
+        <ul>
+          <li><a class="link" href="/guides/supported-models-and-backends/">Check supported Qwen, Nemotron, Gemma, Mistral &amp; Vulkan models</a></li>
+          <li><a class="link" href="/tools/vram-calculator/">Size weights and KV cache in the memory calculator</a></li>
+          <li><a class="link" href="/tools/tokens-per-second/">Estimate M4 Pro, M4 Max, or Ultra decode speed</a></li>
+          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Compare setup on Linux NVIDIA CUDA GPUs</a></li>
+          <li><a class="link" href="/guides/private-local-ai-and-si/">Lock down offline private AI and synthetic intelligence (SI) serving</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

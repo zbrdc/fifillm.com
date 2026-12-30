@@ -18,6 +18,10 @@
       " --features native-cuda",
       "On Linux, install the NVIDIA driver and CUDA toolkit first.",
     ],
+    vulkan: [
+      " --features native-vulkan",
+      "Opt-in Vulkan 1.3 backend (requires glslangValidator) for dense GGUF models such as Qwen, Llama, and Mistral on NVIDIA, AMD RADV, and Mesa GPUs.",
+    ],
     cpu: [
       "",
       "The CPU build can run the test engine or Inkling 2 Mini with a configuration file.",

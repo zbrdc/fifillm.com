@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>fifi — Local LLM Inference Engine in Rust (CUDA &amp; Metal)</title>
+    <title>Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi</title>
     <meta
       name="description"
-      content="Run open language models locally on Linux NVIDIA CUDA, Apple Silicon Metal, MLX, or CPU with fail-closed memory planning and Honeycomb state reuse."
+      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta name="google-site-verification" content="JYHTbJojxFYvn1y1268vGAMIgB1UCj1Vw_WNo2ec2sg">
     <meta name="author" content="Dan Campos">
@@ -15,10 +15,10 @@
     <link rel="canonical" href="https://fifillm.com/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="fifi">
-    <meta property="og:title" content="fifi — Local LLM Inference Engine in Rust">
+    <meta property="og:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       property="og:description"
-      content="Run open language models locally on Linux NVIDIA CUDA, Apple Silicon Metal, MLX, or CPU with fail-closed memory planning and Honeycomb state reuse."
+      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta property="og:url" content="https://fifillm.com/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
@@ -26,10 +26,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="fifi — Local LLM Inference Engine in Rust">
+    <meta name="twitter:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       name="twitter:description"
-      content="Run open language models locally on Linux NVIDIA CUDA, Apple Silicon Metal, MLX, or CPU with fail-closed memory planning and Honeycomb state reuse."
+      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
@@ -49,8 +49,10 @@
           {
             "@type": "WebSite",
             "name": "fifi",
+            "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
-            "description": "Local LLM inference engine and model server written in Rust.",
+            "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "inLanguage": "en",
             "author": {
               "@type": "Person",
@@ -67,7 +69,10 @@
           {
             "@type": "SoftwareApplication",
             "name": "fifi",
+            "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
+            "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Linux, macOS",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -112,8 +117,8 @@
       <section class="hero">
         <div>
           <small>Free and open source</small>
-          <h1>Run language<br>models <span>locally.</span></h1>
-          <p>fifi runs open models on your Mac or Linux PC. Chat in your browser or connect a compatible coding assistant.</p>
+          <h1>Run local LLMs<br>on Mac, CUDA<br>&amp; <span>Vulkan.</span></h1>
+          <p>fifi is an open-source Rust inference engine for local AI, synthetic intelligence (SI), and open models including Qwen, Nemotron, Mistral NemoChonk, Gemma, and Flint — chat offline or connect coding assistants.</p>
           <div class="actions">
             <a href="#start" class="btn dark">Get started ↓</a>
             <a class="btn" href="#models">Explore models</a>
@@ -210,8 +215,16 @@
               <td data-apple="Metal · MLX" data-nvidia="CUDA">Metal · MLX · CUDA</td>
             </tr>
             <tr data-host="apple nvidia cpu">
-              <td><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview">NemoChonk ↗</a> <span>Nano Preview · 95B-A7B</span></td>
+              <td><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview">Mistral NemoChonk ↗</a> <span>Nano Preview · 95B-A7B</span></td>
               <td data-apple="Metal" data-nvidia="CUDA" data-cpu="CPU">Metal · CUDA · CPU</td>
+            </tr>
+            <tr data-host="nvidia cpu">
+              <td><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4">Nemotron 3.5 Super ↗</a> <span>120B-A12B</span></td>
+              <td data-nvidia="CUDA" data-cpu="CPU">CUDA · CPU</td>
+            </tr>
+            <tr data-host="nvidia">
+              <td><a href="/guides/supported-models-and-backends/#gemma">Nemotron Bolt E4B</a> <span>Gemma 4 arch</span></td>
+              <td data-nvidia="CUDA">CUDA</td>
             </tr>
           </tbody>
         </table>
@@ -228,7 +241,7 @@
           </div>
         </div>
         <div class="model-links">
-          <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/models.md">All models and formats ↗</a>
+          <a class="link" href="/guides/supported-models-and-backends/">All supported models &amp; CUDA, Mac, Vulkan backends →</a>
           <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md">M4 Max and RTX 3090 benchmarks ↗</a>
         </div>
       </section>
@@ -243,8 +256,9 @@
         </div>
         <div class="terminal">
           <div class="bar" id="platforms">
-            <button type="button" data-host="apple">Apple silicon</button>
+            <button type="button" data-host="apple">Mac (Apple silicon)</button>
             <button type="button" data-host="nvidia">NVIDIA CUDA</button>
+            <button type="button" data-host="vulkan">Vulkan</button>
             <button type="button" data-host="cpu">CPU</button>
           </div>
           <label class="switch"><input id="chat" type="checkbox"> Include browser chat</label>
@@ -299,22 +313,22 @@
             <p>Estimate weight footprint, 8-bit vs 16-bit KV cache memory, and maximum context before downloading a checkpoint.</p>
             <span class="card-cta">Open calculator →</span>
           </a>
+          <a class="hub-card" href="/tools/tokens-per-second/">
+            <span class="card-meta">Browser tool</span>
+            <h3>LLM Tokens per Second Estimator</h3>
+            <p>Calculate roofline decode speed (tok/s) from GPU or Apple Silicon memory bandwidth, active MoE parameters, and KV cache reads.</p>
+            <span class="card-cta">Estimate speed →</span>
+          </a>
           <a class="hub-card" href="/tools/gguf-inspector/">
             <span class="card-meta">Zero upload</span>
             <h3>Local GGUF Header Inspector</h3>
             <p>Read architecture, quantization, context length, and tokenizer metadata from any local .gguf file header in your browser.</p>
             <span class="card-cta">Inspect a file →</span>
           </a>
-          <a class="hub-card" href="/guides/cuda-oom-and-vram/">
-            <span class="card-meta">Troubleshooting</span>
-            <h3>Fix CUDA Out of Memory (OOM)</h3>
-            <p>Size weights, KV cache, and display headroom cleanly with measured 24 GB RTX 3090 context limits across quantizations.</p>
-            <span class="card-cta">Read guide →</span>
-          </a>
           <a class="hub-card" href="/guides/">
             <span class="card-meta">Guides</span>
-            <h3>OOM fixes, KV caching &amp; local APIs</h3>
-            <p>Practical engineering guides covering CUDA out-of-memory fixes, Honeycomb restore timings, GGUF formats, and coding clients.</p>
+            <h3>Mac, CUDA, Private AI &amp; SI Guides</h3>
+            <p>Practical guides for Apple Silicon Macs, Linux NVIDIA GPUs, offline synthetic intelligence (SI), OOM fixes, KV caching, and APIs.</p>
             <span class="card-cta">Browse guides →</span>
           </a>
         </div>

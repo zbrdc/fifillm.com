@@ -33,11 +33,16 @@ ALL_ROUTES = (
     ("/tools/", "https://fifillm.com/tools/"),
     ("/tools/vram-calculator/", "https://fifillm.com/tools/vram-calculator/"),
     ("/tools/gguf-inspector/", "https://fifillm.com/tools/gguf-inspector/"),
+    ("/tools/tokens-per-second/", "https://fifillm.com/tools/tokens-per-second/"),
     ("/guides/", "https://fifillm.com/guides/"),
     ("/guides/cuda-oom-and-vram/", "https://fifillm.com/guides/cuda-oom-and-vram/"),
     ("/guides/kv-cache-and-prefix-reuse/", "https://fifillm.com/guides/kv-cache-and-prefix-reuse/"),
     ("/guides/gguf-and-quantization/", "https://fifillm.com/guides/gguf-and-quantization/"),
     ("/guides/local-openai-coding-clients/", "https://fifillm.com/guides/local-openai-coding-clients/"),
+    ("/guides/run-llms-on-mac-apple-silicon/", "https://fifillm.com/guides/run-llms-on-mac-apple-silicon/"),
+    ("/guides/run-llms-on-linux-nvidia-gpu/", "https://fifillm.com/guides/run-llms-on-linux-nvidia-gpu/"),
+    ("/guides/private-local-ai-and-si/", "https://fifillm.com/guides/private-local-ai-and-si/"),
+    ("/guides/supported-models-and-backends/", "https://fifillm.com/guides/supported-models-and-backends/"),
     ("/cassettes/", "https://fifillm.com/cassettes/"),
     ("/about/", "https://fifillm.com/about/"),
     ("/contact/", "https://fifillm.com/contact/"),
@@ -49,11 +54,16 @@ ALL_HTML_FILES = (
     "tools/index.html",
     "tools/vram-calculator/index.html",
     "tools/gguf-inspector/index.html",
+    "tools/tokens-per-second/index.html",
     "guides/index.html",
     "guides/cuda-oom-and-vram/index.html",
     "guides/kv-cache-and-prefix-reuse/index.html",
     "guides/gguf-and-quantization/index.html",
     "guides/local-openai-coding-clients/index.html",
+    "guides/run-llms-on-mac-apple-silicon/index.html",
+    "guides/run-llms-on-linux-nvidia-gpu/index.html",
+    "guides/private-local-ai-and-si/index.html",
+    "guides/supported-models-and-backends/index.html",
     "cassettes/index.html",
     "about/index.html",
     "contact/index.html",
@@ -386,6 +396,8 @@ class BrowserE2ETests(unittest.TestCase):
                     self.assertNotIn("demo library", page.inner_text("body").lower())
                     page.locator('#platforms button[data-host="nvidia"]').click()
                     self.assertIn("native-cuda", page.inner_text("#code"))
+                    page.locator('#platforms button[data-host="vulkan"]').click()
+                    self.assertIn("native-vulkan", page.inner_text("#code"))
 
                     page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
                     self.assertTrue(page.locator("#empty-catalog").is_visible())
@@ -549,7 +561,7 @@ class BrowserE2ETests(unittest.TestCase):
                 with sync_playwright() as p:
                     browser = p.chromium.launch()
 
-                    # 1. Automatic dark mode via prefers-color-scheme on all 15 pages.
+                    # 1. Automatic dark mode via prefers-color-scheme on all pages.
                     for width, height in ((1440, 900), (390, 844)):
                         context = browser.new_context(
                             viewport={"width": width, "height": height},
@@ -700,6 +712,26 @@ class BrowserE2ETests(unittest.TestCase):
                     table_text = page.inner_text("#gguf-tbody")
                     self.assertIn("flint.context_length", table_text)
                     self.assertNotIn("general.name", table_text)
+
+                # Tokens per second estimator: exact math-ledger reference values.
+                page.goto(f"{base_url}/tools/tokens-per-second/", wait_until="networkidle")
+                self.assertEqual(page.inner_text("#spd-out-tps"), "144.7 tok/s")
+
+                page.locator('[data-hw="m4max"]').click()
+                self.assertEqual(page.locator('[data-hw="m4max"]').get_attribute("aria-pressed"), "true")
+                self.assertEqual(page.inner_text("#spd-out-tps"), "84.4 tok/s")
+
+                page.locator('[data-hw="rtx3090"]').click()
+                page.locator('[data-spd-ctx="32768"]').click()
+                self.assertEqual(page.locator('[data-spd-ctx="32768"]').get_attribute("aria-pressed"), "true")
+                self.assertEqual(page.inner_text("#spd-out-tps"), "100.3 tok/s")
+
+                page.locator('[data-spd-ctx="0"]').click()
+                page.select_option("#spd-preset", "dense-70b")
+                self.assertEqual(page.inner_text("#spd-out-tps"), "16.5 tok/s")
+
+                page.locator("#spd-advanced summary").click()
+                self.assertTrue(page.locator("#spd-bw").is_visible())
 
                 self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
                 self.assertEqual(errors, [], f"tool page errors: {errors}")

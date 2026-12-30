@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LLM Tokens per Second (tok/s) &amp; Bandwidth Calculator — fifi</title>
+    <meta
+      name="description"
+      content="Estimate local LLM generation speed (tokens per second) from GPU or Apple Silicon memory bandwidth, active MoE parameters, quantization, and KV cache."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/tools/tokens-per-second/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="LLM Tokens per Second &amp; Bandwidth Estimator — fifi">
+    <meta
+      property="og:description"
+      content="Estimate local LLM generation speed (tokens per second) from GPU or Apple Silicon memory bandwidth, active MoE parameters, quantization, and KV cache."
+    >
+    <meta property="og:url" content="https://fifillm.com/tools/tokens-per-second/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LLM Tokens per Second &amp; Bandwidth Estimator — fifi">
+    <meta
+      name="twitter:description"
+      content="Estimate local LLM generation speed (tokens per second) from GPU or Apple Silicon memory bandwidth, active MoE parameters, quantization, and KV cache."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/tools/tokens-per-second.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "LLM Tokens per Second & Bandwidth Estimator",
+            "url": "https://fifillm.com/tools/tokens-per-second/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Free client-side estimator calculating roofline local LLM decode speed from memory bandwidth, active parameters, quantization, and KV cache length.",
+            "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What determines tokens per second for a local LLM?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Single-user decoding is primarily memory-bandwidth bound. Each generated token reads all active model weights plus the active KV cache, so dividing achievable memory bandwidth by bytes read per token sets the speed ceiling."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why are mixture-of-experts models faster than dense models of the same file size?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A mixture-of-experts checkpoint only loads a subset of routed experts per token. A 35B-A3B model reads roughly 3 billion active parameters per generated token rather than all 35 billion."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does generation slow down at 64K or 128K context?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "At long context lengths, the KV cache read happens on every generated token alongside the weights. Switching from FP16 to INT8 KV halves that cache traffic and improves sustained throughput."
+                }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://fifillm.com/tools/" },
+              { "@type": "ListItem", "position": 3, "name": "Tokens per Second Estimator", "item": "https://fifillm.com/tools/tokens-per-second/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Free browser tool</small>
+        <h1>LLM tokens per second <span>estimator.</span></h1>
+        <p>Estimate single-user decode speed from GPU, Apple Silicon, or CPU memory bandwidth, active model parameters, weight quantization, and context length.</p>
+      </section>
+
+      <section class="tool-panel calc-shell" aria-label="Tokens per second estimator">
+        <form id="speed-form" class="calc-controls">
+          <div class="calc-row-2">
+            <div class="tool-field">
+              <label for="hw-preset">Hardware</label>
+              <select id="hw-preset">
+                <option value="rtx3090" selected>RTX 3090 (24 GB · 936 GB/s)</option>
+                <option value="rtx4090">RTX 4090 (24 GB · 1,008 GB/s)</option>
+                <option value="rtx5090">RTX 5090 (32 GB · 1,792 GB/s)</option>
+                <option value="rtx4060ti">RTX 4060 Ti (16 GB · 288 GB/s)</option>
+                <option value="m4max">Apple M4 Max (546 GB/s)</option>
+                <option value="m4pro">Apple M4 Pro (273 GB/s)</option>
+                <option value="m3ultra">Apple M2/M3 Ultra (800 GB/s)</option>
+                <option value="cpu-ddr5">Dual-channel DDR5 CPU (80 GB/s)</option>
+                <option value="custom">Custom bandwidth</option>
+              </select>
+            </div>
+
+            <div class="tool-field">
+              <label for="spd-preset">Model</label>
+              <select id="spd-preset">
+                <option value="dense-8b" selected>8B Dense (GQA)</option>
+                <option value="moe-35b-a3b">35B-A3B MoE (3B active)</option>
+                <option value="dense-70b">70B Dense (GQA)</option>
+                <option value="moe-95b-a7b">95B-A7B MoE (7B active)</option>
+                <option value="custom">Custom architecture</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pill-row" role="group" aria-label="Quick hardware presets">
+            <button type="button" class="pill-btn is-active" data-hw="rtx3090" aria-pressed="true">RTX 3090</button>
+            <button type="button" class="pill-btn" data-hw="rtx4090" aria-pressed="false">RTX 4090</button>
+            <button type="button" class="pill-btn" data-hw="rtx5090" aria-pressed="false">RTX 5090</button>
+            <button type="button" class="pill-btn" data-hw="m4max" aria-pressed="false">M4 Max</button>
+            <button type="button" class="pill-btn" data-hw="m4pro" aria-pressed="false">M4 Pro</button>
+            <button type="button" class="pill-btn" data-hw="cpu-ddr5" aria-pressed="false">DDR5 CPU</button>
+          </div>
+
+          <div class="calc-row-2">
+            <div class="tool-field">
+              <label for="spd-quant">Quantization</label>
+              <select id="spd-quant">
+                <option value="F16">F16 (16.0 b/w)</option>
+                <option value="BF16">BF16 (16.0 b/w)</option>
+                <option value="Q8_0">Q8_0 (8.50 b/w)</option>
+                <option value="Q6_K">Q6_K (6.56 b/w)</option>
+                <option value="Q5_K_M">Q5_K_M (5.69 b/w)</option>
+                <option value="Q4_K_M" selected>Q4_K_M (4.85 b/w)</option>
+                <option value="NVFP4">NVFP4 (4.50 b/w)</option>
+                <option value="IQ4_XS">IQ4_XS (4.25 b/w)</option>
+                <option value="IQ3_XXS">IQ3_XXS (3.06 b/w)</option>
+              </select>
+            </div>
+
+            <div class="tool-field">
+              <label for="spd-kv-bits">KV cache format</label>
+              <select id="spd-kv-bits">
+                <option value="8" selected>INT8 (1 byte/elem)</option>
+                <option value="16">FP16 (2 bytes/elem)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tool-field">
+            <label for="spd-context">Active context length</label>
+            <input id="spd-context" type="number" min="0" max="1048576" step="1024" value="0" enterkeyhint="next">
+            <div class="pill-row" role="group" aria-label="Common context lengths">
+              <button type="button" class="pill-btn is-active" data-spd-ctx="0" aria-pressed="true">Short</button>
+              <button type="button" class="pill-btn" data-spd-ctx="32768" aria-pressed="false">32K</button>
+              <button type="button" class="pill-btn" data-spd-ctx="65536" aria-pressed="false">64K</button>
+              <button type="button" class="pill-btn" data-spd-ctx="131072" aria-pressed="false">128K</button>
+              <button type="button" class="pill-btn" data-spd-ctx="262144" aria-pressed="false">256K</button>
+            </div>
+          </div>
+
+          <details id="spd-advanced" class="calc-advanced">
+            <summary>
+              <span>Advanced settings</span>
+              <span id="spd-adv-summary" class="adv-summary">936 GB/s · 75% eff · 8B act · 32L · 8 KV · 128d</span>
+            </summary>
+            <div class="calc-adv-grid">
+              <div class="tool-field">
+                <label for="spd-bw">Memory bandwidth (GB/s)</label>
+                <input id="spd-bw" type="number" min="10" max="20000" step="1" value="936" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="spd-eff">Achieved efficiency (%)</label>
+                <input id="spd-eff" type="number" min="10" max="100" step="1" value="75" enterkeyhint="next">
+                <span class="tool-hint">Kernel &amp; cache overhead typically yields 60–85% of peak.</span>
+              </div>
+
+              <div class="tool-field">
+                <label for="spd-active-b">Active parameters (billions)</label>
+                <input id="spd-active-b" type="number" min="0.1" max="1000" step="0.1" value="8" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="spd-layers">Attention layers</label>
+                <input id="spd-layers" type="number" min="1" max="256" step="1" value="32" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="spd-kv-heads">KV heads per layer</label>
+                <input id="spd-kv-heads" type="number" min="1" max="128" step="1" value="8" enterkeyhint="next">
+              </div>
+
+              <div class="tool-field">
+                <label for="spd-head-dim">Head dimension</label>
+                <input id="spd-head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="done">
+              </div>
+            </div>
+          </details>
+        </form>
+
+        <aside class="calc-summary" aria-label="Estimated decode speed summary">
+          <div class="calc-hero">
+            <span class="stat-label">Estimated decode speed</span>
+            <div class="calc-total-line">
+              <strong id="spd-out-tps" class="calc-total">—</strong>
+              <span class="calc-cap">at <span id="spd-out-eff">75%</span> bandwidth</span>
+            </div>
+          </div>
+
+          <div id="spd-out-pace" class="verdict verdict-ok" role="status" aria-live="polite"></div>
+
+          <div class="vram-bar-wrap">
+            <svg class="vram-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="bar-track" x="0" y="0" width="100" height="10"></rect>
+              <rect id="spd-bar-weights" class="bar-weights" x="0" y="0" width="100" height="10"></rect>
+              <rect id="spd-bar-kv" class="bar-kv" x="100" y="0" width="0" height="10"></rect>
+            </svg>
+          </div>
+          <div class="bar-legend" aria-hidden="true">
+            <span><i class="swatch swatch-weights"></i>Weights read</span>
+            <span><i class="swatch swatch-kv"></i>KV cache read</span>
+          </div>
+
+          <dl class="calc-rows">
+            <div class="calc-row">
+              <dt>Active weights read / step</dt>
+              <dd id="spd-out-weights">—</dd>
+            </div>
+            <div class="calc-row">
+              <dt>KV cache read / step</dt>
+              <dd id="spd-out-kv">—</dd>
+            </div>
+            <div class="calc-row calc-row-strong">
+              <dt>Total read / generated token</dt>
+              <dd id="spd-out-total">—</dd>
+            </div>
+            <div class="calc-row">
+              <dt>Theoretical peak (100%)</dt>
+              <dd id="spd-out-peak">—</dd>
+            </div>
+          </dl>
+
+          <div class="calc-max-grid">
+            <div>
+              <span class="stat-label">INT8 KV speed</span>
+              <strong id="spd-out-8" class="calc-max-val">—</strong>
+            </div>
+            <div>
+              <span class="stat-label">FP16 KV speed</span>
+              <strong id="spd-out-16" class="calc-max-val">—</strong>
+            </div>
+          </div>
+
+          <p class="calc-note">Assumes the active weights fit inside local device memory. Offloading experts over PCIe or SSD runs slower.</p>
+        </aside>
+      </section>
+
+      <section class="prose-section">
+        <h2>Why memory bandwidth controls local AI speed</h2>
+        <p>When generating one token at a time for a single user, a modern GPU or Apple Silicon chip finishes the arithmetic long before memory delivers the next layer's parameters. That makes local LLM decode speed primarily a bandwidth ratio: divide effective memory bandwidth (decimal gigabytes per second) by the total bytes transferred per generated token.</p>
+        <p>Mixture-of-experts architectures explain why large checkpoints still feel interactive on consumer hardware. A 35B-A3B model stores 35 billion total weights on disk, yet each forward step routes through roughly 3 billion active parameters. Dense checkpoints must stream every parameter on every step, so a 70B dense model moves far more data than a 35B-A3B MoE model.</p>
+        <p>As your prompt grows to 32K, 64K, or 128K tokens, reading the attention KV cache adds steady overhead to every output token. Quantizing that cache from FP16 (two bytes per element) to INT8 (one byte per element) cuts cache bandwidth in half and preserves generation pace on longer coding sessions. Pair this estimator with the <a class="link" href="/tools/vram-calculator/">VRAM &amp; KV-cache calculator</a> to verify the checkpoint fits before measuring real HTTP throughput.</p>
+      </section>
+
+      <section class="prose-section faq-list">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Why do real benchmarks differ from the roofline estimate?</summary>
+          <p>Peak datasheet bandwidth excludes kernel launch latency, dequantization overhead, attention reduction passes, and hybrid linear-attention layers. Adjust the efficiency slider between 60% and 85% to bracket real-world engines.</p>
+        </details>
+        <details>
+          <summary>Where can I see measured hardware speeds?</summary>
+          <p>Read the <a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Apple Silicon Mac guide</a> and the <a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Linux NVIDIA CUDA guide</a> for reported M4 Max and RTX 3090 runs, including prompt prefill and Honeycomb prefix restore timings.</p>
+        </details>
+        <details>
+          <summary>Does CPU offloading match these numbers?</summary>
+          <p>No. Once experts or layers spill across PCIe or NVMe, transfer bandwidth drops well below GPU memory bandwidth. Check the <a class="link" href="/guides/kv-cache-and-prefix-reuse/">KV cache &amp; prefix reuse guide</a> for strategies that keep hot data resident.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

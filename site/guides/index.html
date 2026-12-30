@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Local LLM Engineering Guides — Memory, KV Cache, GGUF &amp; APIs — fifi</title>
+    <title>Local LLM, AI &amp; SI Guides — Qwen, Nemotron, Gemma, Mistral — fifi</title>
     <meta
       name="description"
-      content="Guides for running local LLMs reliably: fixing CUDA OOMs, 8-bit KV cache and prefix reuse, GGUF vs safetensors, and OpenAI/Anthropic clients."
+      content="Guides for local LLMs, AI &amp; SI on CUDA, Mac &amp; Vulkan: Qwen, Nemotron, Gemma, Mistral NemoChonk, OOM fixes, KV cache, GGUF, and local APIs."
     >
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
@@ -14,10 +14,10 @@
     <link rel="canonical" href="https://fifillm.com/guides/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="fifi">
-    <meta property="og:title" content="Local LLM Engineering Guides — fifi">
+    <meta property="og:title" content="Local LLM, AI &amp; SI Inference Guides — fifi">
     <meta
       property="og:description"
-      content="Practical guides covering CUDA OOMs, VRAM planning, KV caching, quantization formats, and local OpenAI/Anthropic API clients."
+      content="Guides for local LLMs, AI &amp; SI on CUDA, Mac &amp; Vulkan: Qwen, Nemotron, Gemma, Mistral NemoChonk, OOM fixes, KV cache, GGUF, and local APIs."
     >
     <meta property="og:url" content="https://fifillm.com/guides/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
@@ -25,10 +25,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Local LLM Engineering Guides — fifi">
+    <meta name="twitter:title" content="Local LLM, AI &amp; SI Inference Guides — fifi">
     <meta
       name="twitter:description"
-      content="Practical guides covering CUDA OOMs, VRAM planning, KV caching, quantization formats, and local OpenAI/Anthropic API clients."
+      content="Guides for local LLMs, AI &amp; SI on CUDA, Mac &amp; Vulkan: Qwen, Nemotron, Gemma, Mistral NemoChonk, OOM fixes, KV cache, GGUF, and local APIs."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
@@ -115,13 +115,37 @@
     <main class="wide-page prose-page">
       <section class="prose-hero">
         <small>Engineering guides</small>
-        <h1>Local LLM <span>guides.</span></h1>
-        <p>Direct, technical explanations of memory limits, quantization tradeoffs, KV caching, and local API setup — grounded in real hardware behavior and documented engine limits.</p>
+        <h1>Local LLM, AI &amp; SI <span>guides.</span></h1>
+        <p>Direct technical guides for running Qwen, Nemotron, Gemma, Mistral NemoChonk, and other open LLMs across CUDA, Mac (Metal &amp; MLX), opt-in Vulkan, and CPU — covering memory limits, quantization, KV caching, and private local APIs.</p>
       </section>
 
       <section class="prose-section">
         <h2>Browse guides</h2>
         <div class="card-grid">
+          <a class="hub-card" href="/guides/supported-models-and-backends/">
+            <span class="card-meta">Matrix</span>
+            <h3>Supported Models &amp; CUDA, Mac, Vulkan Backends</h3>
+            <p>Qualification status for Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, Inkling, Mellum, MiniCPM5, and Vulkan dense GGUFs.</p>
+            <span class="card-cta">View matrix →</span>
+          </a>
+          <a class="hub-card" href="/guides/run-llms-on-mac-apple-silicon/">
+            <span class="card-meta">macOS</span>
+            <h3>Run Local LLMs &amp; AI on Apple Silicon Macs</h3>
+            <p>Unified memory sizing, Metal vs MLX backend selection, and measured M4 Max (36 GB) prompt, decode, and process-memory figures.</p>
+            <span class="card-cta">Read guide →</span>
+          </a>
+          <a class="hub-card" href="/guides/run-llms-on-linux-nvidia-gpu/">
+            <span class="card-meta">Linux CUDA</span>
+            <h3>Run Local LLMs &amp; AI on Linux NVIDIA GPUs</h3>
+            <p>CUDA setup, fail-closed VRAM admission, 8-bit KV cache, authorized RAM/NVMe spill tiers, and measured RTX 3090 throughput.</p>
+            <span class="card-cta">Read guide →</span>
+          </a>
+          <a class="hub-card" href="/guides/private-local-ai-and-si/">
+            <span class="card-meta">Privacy</span>
+            <h3>Private Local AI &amp; Synthetic Intelligence (SI)</h3>
+            <p>Run models completely offline with loopback binding, API key auth, disabled disk persistence, and SHA-256 checkpoint verification.</p>
+            <span class="card-cta">Read guide →</span>
+          </a>
           <a class="hub-card" href="/guides/cuda-oom-and-vram/">
             <span class="card-meta">Troubleshooting</span>
             <h3>Fixing CUDA Out of Memory (OOM) in Local LLMs</h3>

@@ -11,7 +11,7 @@ fifillm.com {
 	}
 	@static_assets path *.css *.js *.svg *.png *.xml *.txt *.woff2
 	header @static_assets Cache-Control "public, max-age=86400"
-	@pages path / /cassettes/ /about/ /contact/ /privacy/ /tools/ /tools/vram-calculator/ /tools/gguf-inspector/ /guides/ /guides/cuda-oom-and-vram/ /guides/kv-cache-and-prefix-reuse/ /guides/gguf-and-quantization/ /guides/local-openai-coding-clients/ /cassettes/catalog.json
+	@pages path / /cassettes/ /about/ /contact/ /privacy/ /tools/ /tools/vram-calculator/ /tools/gguf-inspector/ /tools/tokens-per-second/ /guides/ /guides/cuda-oom-and-vram/ /guides/kv-cache-and-prefix-reuse/ /guides/gguf-and-quantization/ /guides/local-openai-coding-clients/ /guides/run-llms-on-mac-apple-silicon/ /guides/run-llms-on-linux-nvidia-gpu/ /guides/private-local-ai-and-si/ /guides/supported-models-and-backends/ /cassettes/catalog.json
 	header @pages Cache-Control "public, max-age=300, must-revalidate"
 	reverse_proxy fifi-static:8080 {
 		@notfound status 404

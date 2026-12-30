@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Free Local LLM Tools — VRAM Calculator &amp; GGUF Inspector — fifi</title>
+    <title>Free Local LLM &amp; AI Tools — VRAM, Speed &amp; GGUF Inspector — fifi</title>
     <meta
       name="description"
-      content="Free browser-local utilities for running open LLMs: estimate VRAM and KV-cache memory or inspect GGUF v2/v3 headers without uploading model files."
+      content="Free browser-local utilities for local LLMs and AI: calculate VRAM, estimate tokens per second from bandwidth, and inspect GGUF headers with zero upload."
     >
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
@@ -14,10 +14,10 @@
     <link rel="canonical" href="https://fifillm.com/tools/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="fifi">
-    <meta property="og:title" content="Free Local LLM Tools — fifi">
+    <meta property="og:title" content="Free Local LLM &amp; AI Tools — fifi">
     <meta
       property="og:description"
-      content="Estimate LLM VRAM and KV-cache budgets or inspect local GGUF v2/v3 metadata headers directly in your browser with zero uploads."
+      content="Calculate VRAM, estimate LLM tokens per second from memory bandwidth, or inspect local GGUF v2/v3 headers directly in your browser with zero uploads."
     >
     <meta property="og:url" content="https://fifillm.com/tools/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
@@ -25,10 +25,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Free Local LLM Tools — fifi">
+    <meta name="twitter:title" content="Free Local LLM &amp; AI Tools — fifi">
     <meta
       name="twitter:description"
-      content="Estimate LLM VRAM and KV-cache budgets or inspect local GGUF v2/v3 metadata headers directly in your browser with zero uploads."
+      content="Calculate VRAM, estimate LLM tokens per second from memory bandwidth, or inspect local GGUF v2/v3 headers directly in your browser with zero uploads."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
@@ -112,6 +112,12 @@
             <p>Compute weight size, 8-bit vs 16-bit KV cache memory, concurrent-session overhead, and estimated maximum context length across common dense and MoE architectures.</p>
             <span class="card-cta">Open calculator →</span>
           </a>
+          <a class="hub-card" href="/tools/tokens-per-second/">
+            <span class="card-meta">Estimator</span>
+            <h3>LLM Tokens per Second &amp; Bandwidth Estimator</h3>
+            <p>Model roofline generation speed (tok/s) across RTX 3090/4090/5090, Apple M3/M4 Max, and DDR5 CPU using active MoE parameters and KV cache bandwidth.</p>
+            <span class="card-cta">Estimate speed →</span>
+          </a>
           <a class="hub-card" href="/tools/gguf-inspector/">
             <span class="card-meta">Zero upload</span>
             <h3>Local GGUF Header Inspector</h3>
@@ -130,6 +136,10 @@
       <section class="prose-section">
         <h2>Related reading</h2>
         <ul>
+          <li><a class="link" href="/guides/supported-models-and-backends/">Supported models &amp; CUDA, Mac, Vulkan backend matrix</a></li>
+          <li><a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Run local LLMs &amp; AI on Apple Silicon Macs (Metal &amp; MLX)</a></li>
+          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Run local LLMs &amp; AI on Linux NVIDIA GPUs (CUDA)</a></li>
+          <li><a class="link" href="/guides/private-local-ai-and-si/">Private local AI &amp; synthetic intelligence (SI) offline</a></li>
           <li><a class="link" href="/guides/cuda-oom-and-vram/">Fixing CUDA Out of Memory (OOM) in local LLMs</a></li>
           <li><a class="link" href="/guides/kv-cache-and-prefix-reuse/">KV cache, 8-bit quantization, and Honeycomb prefix reuse</a></li>
           <li><a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors, quantization formats, and tokenizers</a></li>

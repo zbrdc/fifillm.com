@@ -161,11 +161,17 @@ for url in \
   https://fifillm.com/tools/vram-calculator.js \
   https://fifillm.com/tools/gguf-inspector/ \
   https://fifillm.com/tools/gguf-inspector.js \
+  https://fifillm.com/tools/tokens-per-second/ \
+  https://fifillm.com/tools/tokens-per-second.js \
   https://fifillm.com/guides/ \
   https://fifillm.com/guides/cuda-oom-and-vram/ \
   https://fifillm.com/guides/kv-cache-and-prefix-reuse/ \
   https://fifillm.com/guides/gguf-and-quantization/ \
   https://fifillm.com/guides/local-openai-coding-clients/ \
+  https://fifillm.com/guides/run-llms-on-mac-apple-silicon/ \
+  https://fifillm.com/guides/run-llms-on-linux-nvidia-gpu/ \
+  https://fifillm.com/guides/private-local-ai-and-si/ \
+  https://fifillm.com/guides/supported-models-and-backends/ \
   https://fifillm.com/cassettes/ \
   https://fifillm.com/cassettes/catalog.json \
   https://fifillm.com/about/ \

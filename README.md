@@ -1,13 +1,13 @@
 # fifillm.com
 
-Canonical source for [fifillm.com](https://fifillm.com/) and the [fifi Cassette Library](https://fifillm.com/cassettes/).
+Canonical source for [fifillm.com](https://fifillm.com/) (also reachable at `fifillm.si`) — the public website, free browser-local LLM/AI tools, hardware guides (CUDA, Mac Metal/MLX, opt-in Vulkan 1.3, CPU), model guides (Qwen, Nemotron, Gemma / Bolt E4B, Mistral NemoChonk, Flint, Raon, Inkling, Mellum, MiniCPM5), and [fifi Cassette Library](https://fifillm.com/cassettes/) for **fifi**, a local LLM, AI, and synthetic intelligence (SI) inference engine written in Rust.
 
 ## Layout
 
 - `site/` — Static files deployed verbatim to `seras:/opt/fifi/site`.
-  - `index.html`, `styles.css`, `app.js`, `analytics.js`, `theme.js`, `fifi-logo.svg` — Main fifi website.
-  - `tools/` — Browser-local utilities (`vram-calculator/`, `gguf-inspector/`, zero upload).
-  - `guides/` — Technical guides (CUDA OOM & VRAM, KV cache & prefix reuse, GGUF & quantization, local OpenAI/Anthropic clients).
+  - `index.html`, `styles.css`, `app.js`, `analytics.js`, `theme.js`, `fonts/`, `fifi-logo.svg` — Main fifi website with self-hosted IBM Plex typography.
+  - `tools/` — Browser-local utilities (`vram-calculator/`, `tokens-per-second/`, `gguf-inspector/`, zero upload).
+  - `guides/` — Technical guides (supported models & CUDA/Mac/Vulkan backends, CUDA OOM & VRAM, KV cache & prefix reuse, GGUF & quantization, local OpenAI/Anthropic clients, Mac Apple Silicon, Linux NVIDIA CUDA, private local AI & SI).
   - `cassettes/index.html`, `styles.css`, `app.js` — Data-driven Cassette Library (zero demo data).
   - `cassettes/catalog.json` — Generated catalog consumed by the Cassette Library. Do not edit by hand.
   - `about/`, `privacy/` — Project overview and privacy policy pages.

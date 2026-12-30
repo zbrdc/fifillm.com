@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Supported LLMs &amp; Backends: Qwen, Nemotron, Gemma, Mistral — fifi</title>
+    <meta
+      name="description"
+      content="Run Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, and dense GGUF models on NVIDIA CUDA, Mac (Metal &amp; MLX), Vulkan, and CPU in fifi."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/guides/supported-models-and-backends/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Supported LLMs &amp; Backends: Qwen, Nemotron, Gemma, Mistral">
+    <meta
+      property="og:description"
+      content="Run Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, and dense GGUF models on NVIDIA CUDA, Mac (Metal &amp; MLX), Vulkan, and CPU in fifi."
+    >
+    <meta property="og:url" content="https://fifillm.com/guides/supported-models-and-backends/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Supported LLMs &amp; Backends: Qwen, Nemotron, Gemma, Mistral">
+    <meta
+      name="twitter:description"
+      content="Run Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, and dense GGUF models on NVIDIA CUDA, Mac (Metal &amp; MLX), Vulkan, and CPU in fifi."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "Supported Models & Backends: Qwen, Nemotron, Gemma, Mistral, CUDA, Mac & Vulkan",
+            "url": "https://fifillm.com/guides/supported-models-and-backends/",
+            "image": "https://fifillm.com/og-card.png",
+            "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does fifi support Vulkan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, opt-in. Build with --features native-vulkan (requires glslangValidator) to run the Vulkan 1.3 vulkan_dense backend up to 32K context for dense GQA GGUF models including Qwen3, Qwen3-VL, Qwen2, Llama, Mistral, Granite, and Phi-3 on NVIDIA, AMD RADV, and Mesa GPUs."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which Gemma 4 and Mistral checkpoints are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The gemma4 architecture path currently serves and qualifies Nemotron Bolt E4B (Q8_0 and K-quant GGUF) on CUDA; other Gemma 4 checkpoints are not served yet. For Mistral, NemoChonk Nano Preview (95B-A7B) is implemented on CUDA GGUF and CPU (requires official Tekken v15 tekken.json, not yet qualified), and dense Mistral GGUF runs on the opt-in Vulkan backend."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which backends are qualified for daily serving?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NVIDIA CUDA on Linux and Apple Silicon Mac (Metal on large M4 Max working sets, MLX elsewhere) are qualified and default-on for their supported checkpoints. Vulkan 1.3 is an opt-in backend for dense GGUF checkpoints, and CPU serves portable reference and decision paths."
+                }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fifillm.com/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "Supported Models & Backends", "item": "https://fifillm.com/guides/supported-models-and-backends/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Compatibility matrix</small>
+        <h1>Supported LLMs &amp; <span>CUDA, Mac, Vulkan</span> backends.</h1>
+        <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
+        <p>fifi reports implementation, measurement, qualification, and default-on status separately for every model family and hardware backend. Check exact checkpoint compatibility below before downloading weights.</p>
+      </section>
+
+      <section class="prose-section" id="backends">
+        <h2>Hardware backends: CUDA, Mac, Vulkan &amp; CPU</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption>Source: fifi <code>doc/reference/models.md</code>, <code>doc/explanation/status.md</code>, and <code>engine/src/family/step/vulkan_{runner,serve}.rs</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Backend</th>
+                <th scope="col">Cargo feature</th>
+                <th scope="col">Hardware scope</th>
+                <th scope="col">Status &amp; notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>NVIDIA CUDA</strong></td>
+                <td><code>native-cuda</code></td>
+                <td>Linux discrete &amp; unified-memory NVIDIA GPUs</td>
+                <td><strong>Qualified &amp; default-on</strong> for flagship GGUF and NVFP4 paths, Honeycomb reuse, NVMe spill, and <code>POST /v1/decision</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Mac (Apple Metal)</strong></td>
+                <td><code>native-metal</code></td>
+                <td>Apple Silicon Macs (M1–M4)</td>
+                <td><strong>Qualified &amp; default-on</strong> on M4 Max (<code>&gt;= 28 GiB</code> working set) for native GGUF/safetensors paths; low memory footprint via mmap.</td>
+              </tr>
+              <tr>
+                <td><strong>Mac (Apple MLX)</strong></td>
+                <td><code>native-mlx</code></td>
+                <td>Apple Silicon Macs</td>
+                <td><strong>Qualified &amp; default-on</strong> where Metal is not auto-selected; supports 4-bit MLX packs, Flint, and Qwen3.8 experimental paths.</td>
+              </tr>
+              <tr>
+                <td><strong>Vulkan 1.3</strong></td>
+                <td><code>native-vulkan</code></td>
+                <td>NVIDIA, AMD RADV, and Mesa GPUs</td>
+                <td><strong>Opt-in (<code>vulkan_dense</code>)</strong> up to 32K context (default 4,096) for dense GQA GGUF checkpoints: Qwen3, Qwen3-VL, Qwen2, Llama, Mistral, Granite, and Phi-3. Requires <code>glslangValidator</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>CPU</strong></td>
+                <td>none (portable)</td>
+                <td>Linux &amp; macOS</td>
+                <td>Portable host build for reference runners, <code>fifisrv decision</code>, SenseNova-Loop (<code>&lt;= 4K</code>), NemoChonk fallback, and echo test fixture.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="prose-section" id="families">
+        <h2>Model families: Qwen, Nemotron, Gemma, Mistral &amp; more</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption>Exact qualification scope from fifi <code>doc/reference/models.md</code> and <code>doc/explanation/status.md</code> (December 2026).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Family</th>
+                <th scope="col">Models</th>
+                <th scope="col">Backends &amp; formats</th>
+                <th scope="col">Qualification &amp; limits</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="qwen">
+                <td><strong>Qwen</strong></td>
+                <td><code>Qwen3.6-35B-A3B</code>, <code>Qwen3.8-Flash-Next</code> (80B-A3B), <code>Qwen3.8-27B</code>, <code>Qwen4-35B-A3B</code>, dense <code>Qwen2</code>/<code>Qwen3</code>/<code>Qwen3-VL</code></td>
+                <td>CUDA GGUF, Mac Metal/MLX, opt-in Vulkan GGUF (dense)</td>
+                <td>Qwen3.6 is qualified and default-on (262K ctx). Flash-Next is experimental (MLX, opt-in CUDA GGUF). Qwen3.8-27B is in-tree MLX only; Qwen4 loading/tokenizer only (not served yet).</td>
+              </tr>
+              <tr id="nemotron">
+                <td><strong>Nemotron</strong></td>
+                <td><code>Nemotron 3.5 Super</code> (120B-A12B), <code>Nemotron Bolt E4B</code></td>
+                <td>CUDA / CPU NVFP4 safetensors (3.5 Super); CUDA GGUF (Bolt E4B)</td>
+                <td>3.5 Super is measured for greedy CUDA decoding (no prefix reuse, refuses GGUF). Bolt E4B is qualified on CUDA with 8-bit KV and host/NVMe reuse.</td>
+              </tr>
+              <tr id="gemma">
+                <td><strong>Gemma</strong></td>
+                <td><code>gemma4</code> architecture (Nemotron Bolt E4B)</td>
+                <td>CUDA GGUF (<code>Q8_0</code> &amp; K-quants)</td>
+                <td>Serves and qualifies <strong>Nemotron Bolt E4B only</strong> (65K–131K ctx). Other Gemma 4 checkpoints are not served yet.</td>
+              </tr>
+              <tr id="mistral">
+                <td><strong>Mistral &amp; NemoChonk</strong></td>
+                <td><code>Mistral NemoChonk Nano Preview</code> (95B-A7B), dense <code>Mistral</code> GGUF</td>
+                <td>CUDA GGUF &amp; CPU safetensors (NemoChonk); opt-in Vulkan GGUF (dense)</td>
+                <td>NemoChonk is implemented, <strong>not yet qualified</strong>; requires official Tekken v15 <code>tekken.json</code>. Dense Mistral GGUF is supported on opt-in Vulkan 1.3 (up to 32K).</td>
+              </tr>
+              <tr id="flint">
+                <td><strong>Flint</strong></td>
+                <td><code>Flint</code> (39.8B-A2.5B)</td>
+                <td>CUDA GGUF, Mac Metal GGUF, Mac MLX <code>int4</code></td>
+                <td>Qualified on CUDA (auto expert spillover up to 262K) and Apple Silicon Metal/MLX (up to 256K).</td>
+              </tr>
+              <tr id="raon">
+                <td><strong>Raon</strong></td>
+                <td><code>Raon-1-mini</code> (28.8B-A4.3B, MLA + DeltaNet)</td>
+                <td>CUDA GGUF</td>
+                <td>Qualified on Ampere+ GPUs (up to 262K configured). Uses embedded GGUF tokenizer and chat template.</td>
+              </tr>
+              <tr id="inkling">
+                <td><strong>Inkling</strong></td>
+                <td><code>Inkling 2 Mini</code></td>
+                <td>Mac Metal/MLX safetensors &amp; GGUF, CUDA, CPU</td>
+                <td>Qualified on M4 Max Metal (262K) and single-GPU CUDA (<code>inkling2_loop</code>, progressive KV up to 1M planned).</td>
+              </tr>
+              <tr id="mellum">
+                <td><strong>Mellum</strong></td>
+                <td><code>Mellum 2.1</code> (12B-A2.5B)</td>
+                <td>Mac Metal GGUF</td>
+                <td>Qualified and default-on on M4 Max (32K default, up to 131K opt-in).</td>
+              </tr>
+              <tr id="muse">
+                <td><strong>Muse Glimmer</strong></td>
+                <td><code>Muse Glimmer 1.0 / 1.5</code> (30B dense text core)</td>
+                <td>CUDA INT4 GGUF, Mac Metal GGUF</td>
+                <td>Text core qualified on CUDA (optional DFlash-2 sidecar) and M4 Max Metal (262K). Vision <code>mmproj</code> not consumed yet.</td>
+              </tr>
+              <tr id="minicpm">
+                <td><strong>MiniCPM5</strong></td>
+                <td><code>MiniCPM5</code> (15B-A2.5B)</td>
+                <td>CUDA GGUF</td>
+                <td>Implemented on shared step code, <strong>not qualified</strong>. Single session; no published benchmarks yet.</td>
+              </tr>
+              <tr id="sensenova">
+                <td><strong>SenseNova</strong></td>
+                <td><code>SenseNova-Loop-9B</code>, <code>SenseNova-Decision-4B</code></td>
+                <td>CPU / opt-in CUDA GGUF (Loop); automatic CUDA, Metal &amp; CPU (Decision)</td>
+                <td>Loop-9B is experimental (4K CPU, opt-in CUDA). Decision-4B serves structured choice/noul/score judgments on <code>POST /v1/decision</code>.</td>
+              </tr>
+              <tr id="dense-vulkan">
+                <td><strong>Llama, Granite &amp; Phi-3</strong></td>
+                <td>Dense GQA GGUF checkpoints</td>
+                <td>Opt-in Vulkan 1.3 (<code>vulkan_dense</code>)</td>
+                <td>Dense GQA runner recognizes <code>llama</code>, <code>granite</code>, and <code>phi3</code> alongside <code>qwen2</code>, <code>qwen3</code>, <code>qwen3vl</code>, and <code>mistral</code> up to 32K context.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><em>Note on EXL3:</em> fifi does not support EXL3 checkpoints. Verify any local GGUF header architecture string and quantization key before startup using the <a class="link" href="/tools/gguf-inspector/">zero-upload GGUF inspector</a>.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Explore setup guides &amp; tools</h2>
+        <ul>
+          <li><a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Mac Apple Silicon setup (Metal &amp; MLX benchmarks)</a></li>
+          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Linux NVIDIA CUDA setup (RTX 3090 benchmarks)</a></li>
+          <li><a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors, quantization &amp; tokenizer guide</a></li>
+          <li><a class="link" href="/guides/private-local-ai-and-si/">Private local AI &amp; synthetic intelligence (SI) offline</a></li>
+          <li><a class="link" href="/tools/vram-calculator/">VRAM &amp; KV-cache calculator</a> · <a class="link" href="/tools/tokens-per-second/">Tokens per second estimator</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

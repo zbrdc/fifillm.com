@@ -1,18 +1,23 @@
 # fifi
 
-> fifi is a Rust-native local inference engine and HTTP model server for open language models on Linux (NVIDIA CUDA, CPU) and macOS (Apple Silicon Metal, MLX, CPU), with fail-closed memory planning and Honeycomb state reuse.
+> fifi is a Rust-native local LLM, AI, and synthetic intelligence (SI) inference engine and HTTP model server for open language models (Qwen, Nemotron, Gemma / Bolt E4B, Mistral NemoChonk, Flint, Raon, Inkling, Mellum, Muse Glimmer, MiniCPM5, SenseNova) on Linux (NVIDIA CUDA, opt-in Vulkan 1.3, CPU) and macOS (Apple Silicon Mac Metal, MLX, CPU), with fail-closed memory planning, OpenAI/Anthropic-compatible APIs, and Honeycomb state reuse.
 
 ## Pages
 
-- [Home](https://fifillm.com/): Overview, featured models, build commands, and quick start.
-- [Tools Hub](https://fifillm.com/tools/): Free browser-local utilities for planning memory and inspecting GGUF headers (zero uploads).
+- [Home](https://fifillm.com/): Local LLM & AI inference engine overview, featured models, build commands, and quick start.
+- [Tools Hub](https://fifillm.com/tools/): Free browser-local utilities for planning VRAM, estimating decode speed (tok/s), and inspecting GGUF headers (zero uploads).
 - [LLM VRAM & KV-Cache Calculator](https://fifillm.com/tools/vram-calculator/): Interactive calculator estimating weights, 8-bit vs 16-bit KV cache, max context, and starter `fifisrv` commands.
+- [LLM Tokens per Second & Bandwidth Estimator](https://fifillm.com/tools/tokens-per-second/): Roofline decode speed estimator using GPU, Apple Silicon, or DDR5 memory bandwidth, active MoE parameters, quantization, and KV cache length.
 - [Local GGUF Header Inspector](https://fifillm.com/tools/gguf-inspector/): Pure client-side GGUF v2/v3 metadata inspector that reads only the header slice locally without uploading weights.
-- [Guides Hub](https://fifillm.com/guides/): Engineering guides covering VRAM limits, KV caching, weight formats, and local API clients.
+- [Guides Hub](https://fifillm.com/guides/): Engineering guides covering VRAM limits, KV caching, weight formats, Apple Silicon and NVIDIA CUDA setups, private local AI/SI, and API clients.
 - [Fixing CUDA OOM & VRAM Planning](https://fifillm.com/guides/cuda-oom-and-vram/): Causes of mid-session OOMs, fail-closed admission, tiering, and verified 24 GB RTX 3090 context-capacity measurements.
 - [KV Cache & Prefix Reuse](https://fifillm.com/guides/kv-cache-and-prefix-reuse/): 8-bit vs 16-bit KV bandwidth tradeoffs and Honeycomb RAM/NVMe restore measurements.
 - [GGUF vs Safetensors & Quantization](https://fifillm.com/guides/gguf-and-quantization/): Supported weight formats, tokenizer rules, and SHA-256 pinning.
 - [Local OpenAI & Anthropic API Clients](https://fifillm.com/guides/local-openai-coding-clients/): Connecting SDKs and coding assistants to `/v1/chat/completions`, stateless `/v1/responses`, and `/v1/messages`, including current limitations.
+- [Run Local LLMs on Mac (Apple Silicon)](https://fifillm.com/guides/run-llms-on-mac-apple-silicon/): Setup commands, Metal vs MLX backends, and measured M4 Max 36 GB performance.
+- [Run Local LLMs on Linux with NVIDIA GPUs (CUDA)](https://fifillm.com/guides/run-llms-on-linux-nvidia-gpu/): CUDA build flags, fail-closed VRAM admission, and measured RTX 3090 24 GB performance.
+- [Supported Models & Backends (CUDA, Mac, Vulkan)](https://fifillm.com/guides/supported-models-and-backends/): Exact qualification matrix for Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, Inkling, Mellum, Muse Glimmer, MiniCPM5, SenseNova, and opt-in Vulkan 1.3 dense GGUF models.
+- [Private Local AI & Synthetic Intelligence (SI)](https://fifillm.com/guides/private-local-ai-and-si/): Offline serving on loopback, API key auth, SHA-256 checkpoint pinning, and state isolation for private AI and SI workflows.
 - [Cassette Library](https://fifillm.com/cassettes/): Data-driven catalog of reversible MoE expert patches (zero demo data) and local v1 `card.json` validator.
 - [About](https://fifillm.com/about/): Design principles, qualification states, repositories, and Apache 2.0 licensing.
 - [Contact & Support](https://fifillm.com/contact/): Bug reporting guidance, diagnostic bundle usage, and catalog submission instructions.
