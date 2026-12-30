@@ -58,6 +58,27 @@
             }
           },
           {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Where should I start when running a local LLM on 16–24 GB VRAM?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Start with the CUDA OOM and VRAM guide to size weights, KV cache, and desktop reserve, then use the browser-local VRAM calculator before downloading a checkpoint."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where do the numbers in these guides come from?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Benchmark rows cite the December 2, 2026 measurements in doc/explanation/benchmarks.md, compatibility rules cite doc/reference/models.md, and API limits cite doc/how-to/clients.md."
+                }
+              }
+            ]
+          },
+          {
             "@type": "BreadcrumbList",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
@@ -133,6 +154,18 @@
         <h2>How these guides stay grounded</h2>
         <p>Every guide links back to fifi's public engineering documentation and explicitly marks measurement dates, hardware configurations, and unverified or unsupported features. Reported benchmark tables cite the December 2, 2026 runs in <code>doc/explanation/benchmarks.md</code> along with the exact VRAM lease and conditions recorded for each row. Model compatibility and tokenizer rules follow <code>doc/reference/models.md</code>, and HTTP endpoint limitations match <code>doc/how-to/clients.md</code>. Pair these notes with the <a class="link" href="/tools/">free browser-local tools</a> to estimate your own VRAM headroom or inspect a <code>.gguf</code> header before loading weights, then compare runtime tradeoffs on the <a class="link" href="/compare/">engine comparison page</a>.</p>
         <p>If you are troubleshooting a fresh deployment, start with the CUDA OOM guide to separate weight size, KV cache growth, and desktop compositor reserve. Next, read the KV cache guide to understand why 8-bit KV cuts memory bandwidth per generated token and when Honeycomb prefix reuse beats recomputing long prompts. From there, confirm your checkpoint container and tokenizer requirements in the formats guide before wiring OpenAI or Anthropic coding clients to loopback <code>fifisrv</code>.</p>
+      </section>
+
+      <section class="prose-section faq-list">
+        <h2>Quick questions</h2>
+        <details open>
+          <summary>Where should I start when running a local LLM on 16–24 GB VRAM?</summary>
+          <p>Start with the <a class="link" href="/guides/cuda-oom-and-vram/">CUDA OOM and VRAM guide</a> to size weights, KV cache, and desktop reserve, then run the <a class="link" href="/tools/vram-calculator/">browser-local VRAM calculator</a> before downloading a checkpoint.</p>
+        </details>
+        <details>
+          <summary>Where do the numbers in these guides come from?</summary>
+          <p>Benchmark rows cite the December 2, 2026 measurements in <code>doc/explanation/benchmarks.md</code>, compatibility rules cite <code>doc/reference/models.md</code>, and API limits cite <code>doc/how-to/clients.md</code>.</p>
+        </details>
       </section>
     </main>
 
