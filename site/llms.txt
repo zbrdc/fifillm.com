@@ -5,10 +5,19 @@
 ## Pages
 
 - [Home](https://fifillm.com/): Overview, featured models, build commands, and quick start.
+- [Tools Hub](https://fifillm.com/tools/): Free browser-local utilities for planning memory and inspecting GGUF headers (zero uploads).
+- [LLM VRAM & KV-Cache Calculator](https://fifillm.com/tools/vram-calculator/): Interactive calculator estimating weights, 8-bit vs 16-bit KV cache, max context, and starter `fifisrv` commands.
+- [Local GGUF Header Inspector](https://fifillm.com/tools/gguf-inspector/): Pure client-side GGUF v2/v3 metadata inspector that reads only the header slice locally without uploading weights.
+- [Engine Comparison](https://fifillm.com/compare/): Side-by-side comparison of fifi, Ollama, llama.cpp (`llama-server`), and vLLM.
+- [Guides Hub](https://fifillm.com/guides/): Engineering guides covering VRAM limits, KV caching, weight formats, and local API clients.
+- [Fixing CUDA OOM & VRAM Planning](https://fifillm.com/guides/cuda-oom-and-vram/): Causes of mid-session OOMs, fail-closed admission, tiering, and verified 24 GB RTX 3090 context-capacity measurements.
+- [KV Cache & Prefix Reuse](https://fifillm.com/guides/kv-cache-and-prefix-reuse/): 8-bit vs 16-bit KV bandwidth tradeoffs and Honeycomb RAM/NVMe restore measurements.
+- [GGUF vs Safetensors & Quantization](https://fifillm.com/guides/gguf-and-quantization/): Supported weight formats, tokenizer rules, and SHA-256 pinning.
+- [Local OpenAI & Anthropic API Clients](https://fifillm.com/guides/local-openai-coding-clients/): Connecting SDKs and coding assistants to `/v1/chat/completions`, stateless `/v1/responses`, and `/v1/messages`, including current limitations.
 - [Cassette Library](https://fifillm.com/cassettes/): Data-driven catalog of reversible MoE expert patches (zero demo data) and local v1 `card.json` validator.
 - [About](https://fifillm.com/about/): Design principles, qualification states, repositories, and Apache 2.0 licensing.
 - [Contact & Support](https://fifillm.com/contact/): Bug reporting guidance, diagnostic bundle usage, and catalog submission instructions.
-- [Privacy Policy](https://fifillm.com/privacy/): Static site practices, strict CSP, browser-local storage, and local engine boundaries.
+- [Privacy Policy](https://fifillm.com/privacy/): Static site practices, strict CSP, GA4 analytics disclosure, browser-local storage, and local-only GGUF inspection.
 
 ## Source & Documentation
 
@@ -16,5 +25,6 @@
 - [Website repository (zbrdc/fifillm.com)](https://github.com/zbrdc/fifillm.com)
 - [Getting started](https://github.com/zbrdc/fifi/blob/main/doc/getting-started.md)
 - [Models reference](https://github.com/zbrdc/fifi/blob/main/doc/reference/models.md)
+- [Client guide](https://github.com/zbrdc/fifi/blob/main/doc/how-to/clients.md)
 - [Current status](https://github.com/zbrdc/fifi/blob/main/doc/explanation/status.md)
 - [Benchmarks](https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md)

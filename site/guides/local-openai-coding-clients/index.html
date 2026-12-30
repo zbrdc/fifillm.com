@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local OpenAI &amp; Anthropic API Server for Coding Assistants — fifi</title>
+    <meta
+      name="description"
+      content="Connect OpenAI SDK, Anthropic SDK, and local coding assistants to fifisrv using /v1/chat/completions, stateless /v1/responses, and /v1/messages, including reasoning controls and API limits."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/guides/local-openai-coding-clients/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Local OpenAI &amp; Anthropic API Clients — fifi">
+    <meta
+      property="og:description"
+      content="Copy-paste setup for OpenAI and Anthropic SDKs, coding clients, reasoning_effort, sticky x-session routing, and honest API limitations."
+    >
+    <meta property="og:url" content="https://fifillm.com/guides/local-openai-coding-clients/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Local OpenAI &amp; Anthropic API Clients — fifi">
+    <meta
+      name="twitter:description"
+      content="Copy-paste setup for OpenAI and Anthropic SDKs, coding clients, reasoning_effort, sticky x-session routing, and honest API limitations."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "Local OpenAI & Anthropic API Server for Coding Assistants",
+            "url": "https://fifillm.com/guides/local-openai-coding-clients/",
+            "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fifillm.com/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "Local API Clients", "item": "https://fifillm.com/guides/local-openai-coding-clients/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/compare/">Compare</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Integration guide</small>
+        <h1>Local OpenAI &amp; Anthropic <span>API clients.</span></h1>
+        <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
+        <p><code>fifisrv</code> exposes OpenAI Chat Completions (<code>/v1/chat/completions</code>), stateless OpenAI Responses (<code>/v1/responses</code>), and Anthropic Messages (<code>/v1/messages</code>) on loopback so standard SDKs and coding assistants work locally.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>1. Check your active model ID</h2>
+        <pre class="serve">curl http://127.0.0.1:18791/v1/models -H "Authorization: Bearer $ENGINESRV_API_KEY"</pre>
+        <p>If you did not configure <code>ENGINESRV_API_KEY</code>, <code>fifisrv serve</code> prints the path to its generated loopback key file at startup.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>2. OpenAI SDK &amp; CLI coding tools</h2>
+        <pre class="serve">export OPENAI_BASE_URL=http://127.0.0.1:18791/v1
+export OPENAI_API_KEY=my-secret-key</pre>
+        <pre class="serve">from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:18791/v1", api_key="my-secret-key")
+reply = client.chat.completions.create(
+    model="your-model-id",
+    messages=[{"role": "user", "content": "Explain why 8-bit KV halves bandwidth."}],
+)
+print(reply.choices[0].message.content)</pre>
+      </section>
+
+      <section class="prose-section">
+        <h2>3. Anthropic SDK &amp; Messages clients</h2>
+        <pre class="serve">export ANTHROPIC_BASE_URL=http://127.0.0.1:18791
+export ANTHROPIC_API_KEY=my-secret-key</pre>
+        <p><code>/v1/messages</code> accepts either <code>x-api-key</code> or <code>Authorization: Bearer</code> headers.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>4. Reasoning controls &amp; sticky sessions</h2>
+        <ul>
+          <li><strong>Chat Completions:</strong> Pass <code>"reasoning_effort"</code>, <code>"chat_template_kwargs": {"enable_thinking": false}</code>, or <code>"x-thinking": "off"</code>. Inspect supported values on <code>GET /v1/system</code>.</li>
+          <li><strong>Responses &amp; Messages:</strong> Use <code>"reasoning": {"effort": "high"}</code> on <code>/v1/responses</code> and <code>"thinking": {"type": "enabled"}</code> on <code>/v1/messages</code>.</li>
+          <li><strong>Multi-engine routing:</strong> Send <code>"x-engine"</code> to target a specific engine ID, or <code>"x-session"</code> (1–128 printable ASCII chars) to keep consecutive turns pinned to one engine.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Current API limitations</h2>
+        <p>As documented in <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/clients.md">doc/how-to/clients.md ↗</a>:</p>
+        <ul>
+          <li><strong>No constrained JSON / grammar decoding:</strong> <code>response_format</code> of <code>json_object</code> or <code>json_schema</code> returns HTTP <code>400</code>.</li>
+          <li><strong>Tool calling modes:</strong> <code>tool_choice</code> accepts <code>"auto"</code> and <code>"none"</code>. Forced modes (<code>"required"</code>, <code>"any"</code>, <code>"tool"</code>, or named functions) return HTTP <code>400</code>.</li>
+          <li><strong>Stateless Responses API:</strong> <code>/v1/responses</code> requires <code>store</code> to be <code>false</code> or omitted and rejects <code>previous_response_id</code>, <code>conversation</code>, <code>background: true</code>, and hosted tools.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

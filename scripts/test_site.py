@@ -7,6 +7,7 @@ import functools
 import http.server
 import json
 import shutil
+import struct
 import sys
 import tempfile
 import threading
@@ -26,6 +27,66 @@ PROD_CSP = (
     "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 GA_MEASUREMENT_ID = "G-M5EQJ1ZFLM"
+
+ALL_ROUTES = (
+    ("/", "https://fifillm.com/"),
+    ("/tools/", "https://fifillm.com/tools/"),
+    ("/tools/vram-calculator/", "https://fifillm.com/tools/vram-calculator/"),
+    ("/tools/gguf-inspector/", "https://fifillm.com/tools/gguf-inspector/"),
+    ("/compare/", "https://fifillm.com/compare/"),
+    ("/guides/", "https://fifillm.com/guides/"),
+    ("/guides/cuda-oom-and-vram/", "https://fifillm.com/guides/cuda-oom-and-vram/"),
+    ("/guides/kv-cache-and-prefix-reuse/", "https://fifillm.com/guides/kv-cache-and-prefix-reuse/"),
+    ("/guides/gguf-and-quantization/", "https://fifillm.com/guides/gguf-and-quantization/"),
+    ("/guides/local-openai-coding-clients/", "https://fifillm.com/guides/local-openai-coding-clients/"),
+    ("/cassettes/", "https://fifillm.com/cassettes/"),
+    ("/about/", "https://fifillm.com/about/"),
+    ("/contact/", "https://fifillm.com/contact/"),
+    ("/privacy/", "https://fifillm.com/privacy/"),
+)
+
+ALL_HTML_FILES = (
+    "index.html",
+    "tools/index.html",
+    "tools/vram-calculator/index.html",
+    "tools/gguf-inspector/index.html",
+    "compare/index.html",
+    "guides/index.html",
+    "guides/cuda-oom-and-vram/index.html",
+    "guides/kv-cache-and-prefix-reuse/index.html",
+    "guides/gguf-and-quantization/index.html",
+    "guides/local-openai-coding-clients/index.html",
+    "cassettes/index.html",
+    "about/index.html",
+    "contact/index.html",
+    "privacy/index.html",
+    "404.html",
+)
+
+
+def install_csp_tracker(page: object) -> None:
+    page.add_init_script(
+        "window.__cspViolations = [];"
+        "document.addEventListener('securitypolicyviolation', (e) => {"
+        "  window.__cspViolations.push(e.violatedDirective + ':' + (e.blockedURI || 'inline'));"
+        "});"
+    )
+
+
+def make_minimal_gguf_v3(arch: str, name: str, context_length: int) -> bytes:
+    def pack_str(text: str) -> bytes:
+        raw = text.encode("utf-8")
+        return struct.pack("<Q", len(raw)) + raw
+
+    out = bytearray()
+    out += b"GGUF"
+    out += struct.pack("<I", 3)
+    out += struct.pack("<Q", 0)
+    out += struct.pack("<Q", 3)
+    out += pack_str("general.architecture") + struct.pack("<I", 8) + pack_str(arch)
+    out += pack_str("general.name") + struct.pack("<I", 8) + pack_str(name)
+    out += pack_str(f"{arch}.context_length") + struct.pack("<I", 4) + struct.pack("<I", context_length)
+    return bytes(out)
 
 
 def stub_ga_routes(target: object) -> None:
@@ -131,13 +192,8 @@ class CassetteCtlUnitTests(unittest.TestCase):
         self.assertEqual(catalog["schema"], 1)
         self.assertEqual(catalog["cassettes"], [])
         sitemap = (ROOT / "site" / "sitemap.xml").read_text()
-        for url in (
-            "https://fifillm.com/",
-            "https://fifillm.com/cassettes/",
-            "https://fifillm.com/about/",
-            "https://fifillm.com/contact/",
-            "https://fifillm.com/privacy/",
-        ):
+        self.assertEqual(sitemap.count("<loc>"), len(ALL_ROUTES))
+        for _route, url in ALL_ROUTES:
             self.assertIn(f"<loc>{url}</loc>", sitemap)
         self.assertNotIn("404.html", sitemap)
         self.assertTrue((ROOT / "site" / ".well-known" / "security.txt").is_file())
@@ -148,14 +204,7 @@ class CassetteCtlUnitTests(unittest.TestCase):
     def test_ga4_tag_present_on_all_pages(self) -> None:
         expected_gtag = f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>'
         expected_local = '<script src="/analytics.js" defer></script>'
-        for rel in (
-            "index.html",
-            "cassettes/index.html",
-            "about/index.html",
-            "contact/index.html",
-            "privacy/index.html",
-            "404.html",
-        ):
+        for rel in ALL_HTML_FILES:
             html = (ROOT / "site" / rel).read_text(encoding="utf-8")
             self.assertIn(expected_gtag, html, rel)
             self.assertIn(expected_local, html, rel)
@@ -303,6 +352,7 @@ class BrowserE2ETests(unittest.TestCase):
                 browser = p.chromium.launch()
                 for width, height in ((1440, 900), (390, 844)):
                     page = browser.new_page(viewport={"width": width, "height": height})
+                    install_csp_tracker(page)
                     stub_ga_routes(page)
                     errors: list[str] = []
                     page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
@@ -313,13 +363,7 @@ class BrowserE2ETests(unittest.TestCase):
                         else None,
                     )
 
-                    for route, expected_canonical in (
-                        ("/", "https://fifillm.com/"),
-                        ("/cassettes/", "https://fifillm.com/cassettes/"),
-                        ("/about/", "https://fifillm.com/about/"),
-                        ("/contact/", "https://fifillm.com/contact/"),
-                        ("/privacy/", "https://fifillm.com/privacy/"),
-                    ):
+                    for route, expected_canonical in ALL_ROUTES:
                         page.goto(f"{base_url}{route}", wait_until="networkidle")
                         canonical = page.locator('link[rel="canonical"]').get_attribute("href")
                         self.assertEqual(canonical, expected_canonical)
@@ -329,6 +373,8 @@ class BrowserE2ETests(unittest.TestCase):
                         self.assertIn("© 2026 Dan Campos", page.inner_text("footer"))
                         overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
                         self.assertFalse(overflow, f"horizontal overflow on {route} at {width}x{height}")
+                        violations = page.evaluate("window.__cspViolations || []")
+                        self.assertEqual(violations, [], f"CSP violations on {route} at {width}x{height}: {violations}")
 
                     page.goto(f"{base_url}/", wait_until="networkidle")
                     self.assertNotIn("fictional", page.inner_text("body").lower())
@@ -498,13 +544,14 @@ class BrowserE2ETests(unittest.TestCase):
                 with sync_playwright() as p:
                     browser = p.chromium.launch()
 
-                    # 1. Automatic dark mode via prefers-color-scheme on all 6 pages.
+                    # 1. Automatic dark mode via prefers-color-scheme on all 15 pages.
                     for width, height in ((1440, 900), (390, 844)):
                         context = browser.new_context(
                             viewport={"width": width, "height": height},
                             color_scheme="dark",
                         )
                         page = context.new_page()
+                        install_csp_tracker(page)
                         stub_ga_routes(page)
                         errors: list[str] = []
                         page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
@@ -515,7 +562,7 @@ class BrowserE2ETests(unittest.TestCase):
                             else None,
                         )
 
-                        for route in ("/", "/cassettes/", "/about/", "/contact/", "/privacy/", "/404.html"):
+                        for route in [r for r, _ in ALL_ROUTES] + ["/404.html"]:
                             page.goto(f"{base_url}{route}", wait_until="networkidle")
                             bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
                             self.assertEqual(bg, "rgb(25, 21, 28)", f"wrong dark bg on {route} at {width}x{height}: {bg}")
@@ -525,6 +572,8 @@ class BrowserE2ETests(unittest.TestCase):
                             self.assertEqual(toggle.get_attribute("aria-pressed"), "true", f"aria-pressed on {route}")
                             overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
                             self.assertFalse(overflow, f"horizontal overflow in dark mode on {route} at {width}x{height}")
+                            violations = page.evaluate("window.__cspViolations || []")
+                            self.assertEqual(violations, [], f"dark CSP violations on {route} at {width}x{height}: {violations}")
 
                         # Check populated cassette card, bookmark accent, and modal in dark mode.
                         page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
@@ -585,6 +634,63 @@ class BrowserE2ETests(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+    def test_tools_vram_calculator_and_gguf_inspector(self) -> None:
+        server, base_url = start_csp_server(ROOT / "site")
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 900})
+                install_csp_tracker(page)
+                stub_ga_routes(page)
+                errors: list[str] = []
+                page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                page.on(
+                    "console",
+                    lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                    if msg.type == "error"
+                    else None,
+                )
+
+                # VRAM calculator: exact math-ledger reference values for dense-8b and dense-70b.
+                page.goto(f"{base_url}/tools/vram-calculator/", wait_until="networkidle")
+                page.select_option("#preset", "dense-8b")
+                page.select_option("#kv-bits", "8")
+                self.assertEqual(page.inner_text("#out-kv"), "2.00 GiB")
+                self.assertIn("16-bit KV: 4.00 GiB", page.inner_text("#out-kv-alt"))
+
+                page.select_option("#kv-bits", "16")
+                self.assertEqual(page.inner_text("#out-kv"), "4.00 GiB")
+                self.assertIn("8-bit KV: 2.00 GiB", page.inner_text("#out-kv-alt"))
+
+                page.select_option("#preset", "dense-70b")
+                self.assertEqual(page.inner_text("#out-weights"), "39.52 GiB")
+                self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
+
+                # GGUF header inspector: local File.slice() parsing with zero upload.
+                page.goto(f"{base_url}/tools/gguf-inspector/", wait_until="networkidle")
+                with tempfile.TemporaryDirectory(prefix="fifi-gguf-") as td:
+                    gguf_path = Path(td) / "test-flint.gguf"
+                    gguf_path.write_bytes(make_minimal_gguf_v3("flint", "Test Flint", 65536))
+                    page.locator("#gguf-file").set_input_files(str(gguf_path))
+                    page.wait_for_selector("#gguf-results:not([hidden])")
+                    self.assertIn("fifi architecture note (flint)", page.inner_text("#gguf-compat"))
+                    summary_text = page.inner_text("#gguf-summary")
+                    self.assertIn("Test Flint", summary_text)
+                    self.assertIn("65,536", summary_text)
+
+                    page.fill("#gguf-filter", "context_length")
+                    table_text = page.inner_text("#gguf-tbody")
+                    self.assertIn("flint.context_length", table_text)
+                    self.assertNotIn("general.name", table_text)
+
+                self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
+                self.assertEqual(errors, [], f"tool page errors: {errors}")
+                page.close()
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

@@ -88,9 +88,10 @@
       <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
       <nav aria-label="Primary">
         <a href="/#models">Models</a>
-        <a href="/#start">Quick start</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
-        <a href="/about/">About</a>
+        <a href="/compare/">Compare</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -119,7 +120,7 @@
         <ul>
           <li><strong>Saved cassette bookmarks:</strong> When you bookmark a release in the Cassette Library, the slug is saved in your browser's <code>localStorage</code> under <code>fifi.cassettes.saved.v1</code>. You can clear saved slugs anytime from the library or through your browser site-data settings. Nothing is sent to a server.</li>
           <li><strong>Theme preference:</strong> The site follows your system color scheme by default. If you click the light/dark toggle in the header, your choice is saved in your browser's <code>localStorage</code> under <code>fifi.theme.v1</code> and never sent to a server.</li>
-          <li><strong>Local metadata preview:</strong> Choosing a JSON file in the Cassette Library inspector parses and validates it inside your browser tab using standard JavaScript APIs. The file is never uploaded, stored on a remote host, or shared with third parties.</li>
+          <li><strong>Local metadata &amp; GGUF header inspection:</strong> Choosing a JSON file in the Cassette Library inspector or a <code>.gguf</code> file in the <a class="link" href="/tools/gguf-inspector/">GGUF Header Inspector</a> parses only local bytes inside your browser tab using standard File API slicing. Files are never uploaded, stored on a remote host, or shared with third parties.</li>
           <li><strong>Content Security Policy:</strong> The server sends a strict Content Security Policy restricting scripts, styles, images, and network connections to <code>'self'</code> plus Google Analytics 4 endpoints (<code>www.googletagmanager.com</code>, <code>*.google-analytics.com</code>, and <code>*.analytics.google.com</code>). It disallows inline scripts, frames, embedded objects, and form submissions.</li>
           <li><strong>Google Analytics 4:</strong> When visiting <code>fifillm.com</code>, the site loads Google Analytics 4 (<code>G-M5EQJ1ZFLM</code>) via an external script to collect aggregate visit counts, referral sources, pageviews, and basic interaction events. GA4 sets first-party cookies (such as <code>_ga</code>) to distinguish returning visitors. You can block or opt out of GA4 using your browser's cookie settings, content blockers, or the <a class="link" href="https://tools.google.com/dlpage/gaoptout">Google Analytics Opt-out Browser Add-on ↗</a>.</li>
           <li><strong>No ads or external web fonts:</strong> Pages do not display ads, load external web fonts, or embed third-party social widgets.</li>
@@ -145,9 +146,11 @@
     <footer>
       <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
       <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
       <a href="/about/">About</a>
       <a href="/cassettes/">Cassettes</a>
-      <a href="/privacy/">Privacy</a>
       <a href="/contact/">Contact</a>
       <span class="credit">© 2026 Dan Campos</span>
     </footer>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GGUF vs Safetensors, Q4_K_M, IQ4_XS &amp; NVFP4 Quantization Guide — fifi</title>
+    <meta
+      name="description"
+      content="Compare GGUF, safetensors, MLX, NVFP4, MXFP4/MXFP8, K-quants, and I-quants. Learn which weight formats and tokenizer setups fifi supports across CUDA, Metal, MLX, and CPU."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/guides/gguf-and-quantization/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="GGUF vs Safetensors &amp; Quantization Guide">
+    <meta
+      property="og:description"
+      content="Weight formats, quantization tradeoffs, embedded vs directory tokenizers, and SHA-256 pinning for local LLM serving."
+    >
+    <meta property="og:url" content="https://fifillm.com/guides/gguf-and-quantization/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GGUF vs Safetensors &amp; Quantization Guide">
+    <meta
+      name="twitter:description"
+      content="Weight formats, quantization tradeoffs, embedded vs directory tokenizers, and SHA-256 pinning for local LLM serving."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "GGUF vs Safetensors, Q4_K_M, IQ4_XS & NVFP4 Quantization Guide",
+            "url": "https://fifillm.com/guides/gguf-and-quantization/",
+            "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fifillm.com/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "GGUF & Quantization", "item": "https://fifillm.com/guides/gguf-and-quantization/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/compare/">Compare</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Model formats guide</small>
+        <h1>GGUF vs safetensors &amp; <span>quantization.</span></h1>
+        <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
+        <p>Choosing the right checkpoint container and bit width determines both whether a model fits on your hardware and which tokenizers or verification checks apply at startup.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Weight formats supported in fifi</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Format</th>
+                <th scope="col">Examples in fifi</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GGUF</strong> (<code>F16</code>, <code>BF16</code>, <code>Q8_0</code>, <code>Q6_K</code>, <code>Q5_K</code>, <code>Q4_K</code>, <code>IQ1</code>–<code>IQ4</code>)</td>
+                <td>Qwen3.6, Flint, Raon-1-mini, Mellum 2.1, Muse Glimmer 1.5, SenseNova-Loop, Inkling 2 Mini, Bolt E4B, MiniCPM5 (not qualified), NemoChonk (not qualified)</td>
+                <td>Single-file or split-shard distribution with self-contained metadata header.</td>
+              </tr>
+              <tr>
+                <td><strong>NVFP4 safetensors</strong></td>
+                <td>Nemotron 3.5 Super (CUDA &amp; CPU)</td>
+                <td>4-bit floating-point format with block scales for Hopper/Blackwell and host fallback.</td>
+              </tr>
+              <tr>
+                <td><strong>Mixed NVFP4 / MXFP8 safetensors</strong></td>
+                <td>Inkling 2 Mini (Metal, MLX, CUDA, CPU)</td>
+                <td>Official release weights paired with pinned tokenizer assets.</td>
+              </tr>
+              <tr>
+                <td><strong>MLX affine-quantized safetensors</strong></td>
+                <td>Qwen3.6, Flint, Qwen3.8-Flash-Next, Qwen3.8-27B (Apple Silicon MLX)</td>
+                <td>Optimized for unified memory on Apple Silicon Macs.</td>
+              </tr>
+              <tr>
+                <td><strong>EXL3</strong></td>
+                <td>Not supported</td>
+                <td>Startup refuses EXL3 checkpoints explicitly.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="prose-section">
+        <h2>Tokenizers &amp; content pinning</h2>
+        <ul>
+          <li><strong>Embedded GGUF tokenizers:</strong> Families such as <code>raon1</code>, <code>sensenova</code>, <code>mellum2_1</code>, and <code>gemma4</code> read vocabulary and chat template metadata directly from the <code>.gguf</code> header.</li>
+          <li><strong>Verified directory tokenizers:</strong> When <code>tokenizer_dir</code> is set, fifi validates <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, <code>chat_template.jinja</code>, and <code>generation_config.json</code> against tested SHA-256 digests where pinned (and NemoChonk requires the official Tekken v15 <code>tekken.json</code> as tokenizer authority).</li>
+          <li><strong>GGUF SHA-256 pinning:</strong> On CUDA, setting <code>qwen36.gguf_sha256</code> binds startup strictly to an exact file digest.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Inspect before you serve</h2>
+        <p>Open any local <code>.gguf</code> file in the <a class="link" href="/tools/gguf-inspector/">Local GGUF Header Inspector</a> to confirm its <code>general.architecture</code>, quantization type, context length, and tokenizer keys — with zero bytes uploaded.</p>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

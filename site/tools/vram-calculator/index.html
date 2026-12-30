@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LLM VRAM &amp; KV-Cache Calculator (GGUF, 8-bit vs 16-bit KV) — fifi</title>
+    <meta
+      name="description"
+      content="Calculate how much GPU VRAM or unified memory an open LLM needs. Compare weight quantizations (Q4_K_M, IQ4_XS, Q8_0, NVFP4) and 8-bit vs 16-bit KV cache."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/tools/vram-calculator/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="LLM VRAM &amp; KV-Cache Calculator — fifi">
+    <meta
+      property="og:description"
+      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and starter fifisrv commands in your browser."
+    >
+    <meta property="og:url" content="https://fifillm.com/tools/vram-calculator/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LLM VRAM &amp; KV-Cache Calculator — fifi">
+    <meta
+      name="twitter:description"
+      content="Estimate LLM weight size, 8-bit vs 16-bit KV cache, max admitted context, and starter fifisrv commands in your browser."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/tools/vram-calculator.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "LLM VRAM & KV-Cache Calculator",
+            "url": "https://fifillm.com/tools/vram-calculator/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any (browser)",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Browser-based calculator estimating LLM weight bytes, 8-bit vs 16-bit KV cache memory, and maximum context within GPU VRAM or unified memory."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How much VRAM does a 70B Q4_K_M model need?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "At roughly 4.85 bits per weight, 70 billion parameters take about 39.52 GiB for weights alone before KV cache, activations, and display reserve."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How much memory does 8-bit KV cache save compared to 16-bit KV?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "An 8-bit KV cache stores each key and value element in 1 byte instead of 2 bytes, cutting KV memory and per-token bandwidth roughly in half."
+                }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://fifillm.com/tools/" },
+              { "@type": "ListItem", "position": 3, "name": "VRAM Calculator", "item": "https://fifillm.com/tools/vram-calculator/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/compare/">Compare</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Free browser tool</small>
+        <h1>LLM VRAM &amp; KV-cache <span>calculator.</span></h1>
+        <p>Estimate GPU VRAM or unified memory for model weights, 8-bit vs 16-bit KV caches, and concurrent sessions before downloading a multi-gigabyte checkpoint.</p>
+      </section>
+
+      <section class="tool-panel" aria-label="VRAM calculator inputs and results">
+        <form id="vram-form" class="tool-grid">
+          <div class="tool-field full">
+            <label for="preset">Architecture preset</label>
+            <select id="preset">
+              <option value="dense-8b">8B Dense GQA (32L · 8 KV heads · 128 dim)</option>
+              <option value="minicpm5-15b">MiniCPM5 15B-A2.5B MoE</option>
+              <option value="muse-30b">Muse Glimmer 1.5 30B Dense</option>
+              <option value="qwen36-35b">Qwen3.6 35B-A3B MoE</option>
+              <option value="flint-40b">Flint 39.8B-A2.5B MoE</option>
+              <option value="dense-70b">70B Dense GQA (80L · 8 KV heads · 128 dim)</option>
+              <option value="nemochonk-95b">NemoChonk Nano 95B-A7B MoE</option>
+              <option value="nemotron-120b">Nemotron 3.5 Super 120B-A12B MoE</option>
+              <option value="custom">Custom parameters</option>
+            </select>
+          </div>
+
+          <div class="tool-field">
+            <label for="params-b">Total parameters (billions)</label>
+            <input id="params-b" type="number" min="0.1" max="2000" step="0.1" value="8">
+          </div>
+
+          <div class="tool-field">
+            <label for="quant">Weight quantization</label>
+            <select id="quant">
+              <option value="F16">F16 (16.0 bpw)</option>
+              <option value="BF16">BF16 (16.0 bpw)</option>
+              <option value="Q8_0">Q8_0 (8.50 bpw)</option>
+              <option value="Q6_K">Q6_K (6.56 bpw)</option>
+              <option value="Q5_K_M">Q5_K_M (5.69 bpw)</option>
+              <option value="Q4_K_M" selected>Q4_K_M (4.85 bpw)</option>
+              <option value="NVFP4">NVFP4 (4.50 bpw)</option>
+              <option value="IQ4_XS">IQ4_XS (4.25 bpw)</option>
+              <option value="IQ3_XXS">IQ3_XXS (3.06 bpw)</option>
+            </select>
+          </div>
+
+          <div class="tool-field">
+            <label for="layers">Attention layers (with KV cache)</label>
+            <input id="layers" type="number" min="1" max="256" step="1" value="32">
+          </div>
+
+          <div class="tool-field">
+            <label for="kv-heads">KV heads per layer</label>
+            <input id="kv-heads" type="number" min="1" max="128" step="1" value="8">
+          </div>
+
+          <div class="tool-field">
+            <label for="head-dim">Head dimension</label>
+            <input id="head-dim" type="number" min="16" max="512" step="16" value="128">
+          </div>
+
+          <div class="tool-field">
+            <label for="context">Context length (tokens)</label>
+            <input id="context" type="number" min="512" max="1048576" step="512" value="32768">
+          </div>
+
+          <div class="tool-field">
+            <label for="kv-bits">KV cache precision</label>
+            <select id="kv-bits">
+              <option value="8" selected>8-bit / INT8 (1 byte/elem)</option>
+              <option value="16">16-bit / FP16 (2 bytes/elem)</option>
+            </select>
+          </div>
+
+          <div class="tool-field">
+            <label for="sessions">Concurrent sessions</label>
+            <input id="sessions" type="number" min="1" max="64" step="1" value="1">
+          </div>
+
+          <div class="tool-field">
+            <label for="vram-gib">Available VRAM / unified memory (GiB)</label>
+            <input id="vram-gib" type="number" min="1" max="1024" step="1" value="24">
+          </div>
+
+          <div class="tool-field">
+            <label for="reserve-gib">Runtime &amp; display reserve (GiB)</label>
+            <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5">
+            <span class="tool-hint">Typical Linux desktop + scratch headroom: 1.5–2.5 GiB.</span>
+          </div>
+        </form>
+
+        <div id="out-verdict" class="verdict verdict-ok" role="status" aria-live="polite"></div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Model weights</span>
+            <strong id="out-weights" class="stat-value">—</strong>
+            <span class="stat-sub">Approximate binary footprint</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">KV cache</span>
+            <strong id="out-kv" class="stat-value">—</strong>
+            <span id="out-kv-alt" class="stat-sub">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total required</span>
+            <strong id="out-total" class="stat-value">—</strong>
+            <span id="out-headroom" class="stat-sub">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Max context (8-bit KV)</span>
+            <strong id="out-max-8" class="stat-value">—</strong>
+            <span class="stat-sub">Upper estimate in VRAM</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Max context (16-bit KV)</span>
+            <strong id="out-max-16" class="stat-value">—</strong>
+            <span class="stat-sub">Upper estimate in VRAM</span>
+          </div>
+        </div>
+
+        <div class="cmd-row">
+          <span class="stat-label">Starter fifi serve command</span>
+          <button type="button" class="btn" id="copy-cmd">Copy command</button>
+        </div>
+        <pre id="out-cmd" class="serve"></pre>
+      </section>
+
+      <section class="prose-section">
+        <h2>How the estimate is calculated</h2>
+        <p>Standard grouped-query attention (GQA) KV cache memory equals <code>2 × layers × kv_heads × head_dim × bytes_per_element × context_tokens × sessions</code>. Weights use average bits per parameter for each quantization format divided by 8 and converted to GiB (<code>1,024³</code> bytes).</p>
+        <p>Hybrid architectures (such as DeltaNet / linear-attention layers, multi-head latent attention, or mixed quantized embeddings and routed experts) store different per-token state sizes. Use these numbers for planning; <code>fifisrv</code> computes exact fail-closed admission directly from the weight header before loading tensors.</p>
+      </section>
+
+      <section class="prose-section faq-list">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>How much VRAM does a 70B Q4_K_M model need?</summary>
+          <p>At roughly 4.85 bits per weight, 70 billion parameters take about <strong>39.52 GiB</strong> for weights alone, plus KV cache, activations, and runtime headroom. For 32K context on 80 layers / 8 KV heads / 128 head dim, add 10 GiB (16-bit KV) or 5 GiB (8-bit KV).</p>
+        </details>
+        <details>
+          <summary>How much memory does 8-bit KV cache save vs 16-bit KV?</summary>
+          <p>Halving KV element size from 2 bytes to 1 byte cuts both KV capacity and per-token memory bandwidth in half. For example, 32 layers × 8 KV heads × 128 dim × 32,768 tokens takes <strong>4.00 GiB</strong> in 16-bit KV vs <strong>2.00 GiB</strong> in 8-bit KV.</p>
+        </details>
+        <details>
+          <summary>What if my model does not fit in single-GPU VRAM?</summary>
+          <p>Switch to 8-bit KV, step down quantization (for example <code>Q4_K_M</code> → <code>IQ4_XS</code>), reduce context length, or use an engine that plans explicit VRAM / host RAM / NVMe tiers. Read the <a class="link" href="/guides/cuda-oom-and-vram/">CUDA OOM &amp; VRAM guide</a> for concrete strategies.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

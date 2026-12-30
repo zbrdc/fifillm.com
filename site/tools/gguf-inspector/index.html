@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local GGUF Header Inspector (Zero Upload) — fifi</title>
+    <meta
+      name="description"
+      content="Inspect GGUF v2 and v3 metadata locally in your browser without uploading model files. Check architecture, quantization, context length, MoE experts, and tokenizer keys."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/tools/gguf-inspector/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Local GGUF Header Inspector — fifi">
+    <meta
+      property="og:description"
+      content="Read GGUF v2/v3 metadata headers locally in your browser with zero uploads. Works instantly on 50 GB+ files."
+    >
+    <meta property="og:url" content="https://fifillm.com/tools/gguf-inspector/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Local GGUF Header Inspector — fifi">
+    <meta
+      name="twitter:description"
+      content="Read GGUF v2/v3 metadata headers locally in your browser with zero uploads. Works instantly on 50 GB+ files."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/tools/gguf-inspector.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Local GGUF Header Inspector",
+            "url": "https://fifillm.com/tools/gguf-inspector/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any (browser)",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Zero-upload browser parser that slices and decodes GGUF v2/v3 metadata headers locally."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does this tool upload my .gguf model file?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. It calls File.slice() on the first few megabytes inside your browser tab. No model bytes or metadata leave your computer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can it inspect very large 50 GB+ GGUF checkpoints?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Only the leading header (starting with 8 MiB, up to 32 MiB if needed for large tokenizer metadata) is read, so tensor weights are never loaded into RAM."
+                }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://fifillm.com/tools/" },
+              { "@type": "ListItem", "position": 3, "name": "GGUF Header Inspector", "item": "https://fifillm.com/tools/gguf-inspector/" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/compare/">Compare</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main class="wide-page prose-page">
+      <section class="prose-hero">
+        <small>Zero-upload browser tool</small>
+        <h1>Local GGUF header <span>inspector.</span></h1>
+        <p>Drop a <code>.gguf</code> file to inspect its architecture, quantization type, context length, attention heads, MoE experts, and tokenizer keys directly in your browser. Only the leading header slice is read.</p>
+      </section>
+
+      <section class="tool-panel" aria-label="GGUF file selector and results">
+        <div id="gguf-dropzone" class="dropzone">
+          <p>Drop a local <code>.gguf</code> file here, or choose one from disk (only the first 8–32 MiB header slice is read; nothing is uploaded).</p>
+          <label class="btn dark" for="gguf-file">Choose .gguf file</label>
+          <input id="gguf-file" type="file" accept=".gguf" class="sr-only">
+        </div>
+
+        <div id="gguf-status" class="verdict" role="status" aria-live="polite" hidden></div>
+
+        <div id="gguf-results" hidden>
+          <div id="gguf-compat" class="verdict"></div>
+          <div id="gguf-summary" class="stat-grid"></div>
+
+          <div class="tool-field filter-field">
+            <label for="gguf-filter">Filter metadata keys</label>
+            <input id="gguf-filter" type="search" placeholder="e.g. context_length, expert, tokenizer, general.">
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Key</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody id="gguf-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section faq-list">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Does this tool upload my model file?</summary>
+          <p>No. It uses the browser's <code>File.slice()</code> API to read only the header bytes locally inside your tab. No weights or metadata leave your machine.</p>
+        </details>
+        <details>
+          <summary>Why are large token arrays summarized instead of expanded?</summary>
+          <p>GGUF tokenizers often contain 100,000+ strings. Summarizing large arrays keeps inspection fast and responsive while showing a short sample and the exact item count.</p>
+        </details>
+        <details>
+          <summary>Where can I check full model compatibility in fifi?</summary>
+          <p>See the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/models.md">fifi models reference ↗</a> and the <a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors &amp; quantization guide</a>. Next, estimate memory with the <a class="link" href="/tools/vram-calculator/">VRAM calculator</a>.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

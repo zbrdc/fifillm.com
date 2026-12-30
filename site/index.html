@@ -90,9 +90,10 @@
       <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
       <nav aria-label="Primary">
         <a href="#models">Models</a>
-        <a href="#start">Quick start</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
-        <a href="https://github.com/zbrdc/fifi/blob/main/doc/getting-started.md">Docs ↗</a>
+        <a href="/compare/">Compare</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -287,6 +288,39 @@
         </div>
       </section>
 
+      <section id="resources">
+        <small>Tools &amp; guides</small>
+        <div class="bar">
+          <h2>Plan memory, inspect GGUFs, compare runners</h2>
+        </div>
+        <div class="tools-promo-grid">
+          <a class="hub-card" href="/tools/vram-calculator/">
+            <span class="card-meta">Browser tool</span>
+            <h3>LLM VRAM &amp; KV-Cache Calculator</h3>
+            <p>Estimate weight footprint, 8-bit vs 16-bit KV cache memory, and maximum context before downloading a checkpoint.</p>
+            <span class="card-cta">Open calculator →</span>
+          </a>
+          <a class="hub-card" href="/tools/gguf-inspector/">
+            <span class="card-meta">Zero upload</span>
+            <h3>Local GGUF Header Inspector</h3>
+            <p>Read architecture, quantization, context length, and tokenizer metadata from any local .gguf file header in your browser.</p>
+            <span class="card-cta">Inspect a file →</span>
+          </a>
+          <a class="hub-card" href="/compare/">
+            <span class="card-meta">Comparison</span>
+            <h3>fifi vs Ollama, llama.cpp &amp; vLLM</h3>
+            <p>Compare memory admission, KV quantization, prefix state reuse, MoE tiering, and API support side by side.</p>
+            <span class="card-cta">Read comparison →</span>
+          </a>
+          <a class="hub-card" href="/guides/">
+            <span class="card-meta">Guides</span>
+            <h3>OOM fixes, KV caching &amp; local APIs</h3>
+            <p>Practical engineering guides covering CUDA out-of-memory fixes, Honeycomb restore timings, GGUF formats, and coding clients.</p>
+            <span class="card-cta">Browse guides →</span>
+          </a>
+        </div>
+      </section>
+
       <section id="cassettes" class="promo">
         <div>
           <small>Experimental</small>
@@ -319,9 +353,12 @@
 
     <footer>
       <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/cassettes/">Cassettes</a>
       <a href="/about/">About</a>
       <a href="/privacy/">Privacy</a>
-      <a href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/status.md">Project status ↗</a>
       <a href="/contact/">Contact</a>
       <span class="credit">© 2026 Dan Campos</span>
     </footer>

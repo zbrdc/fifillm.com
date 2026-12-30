@@ -135,25 +135,15 @@ check_hash() {
   test "$got" = "$expected"
 }
 
-check_hash "/" "/opt/fifi/site/index.html"
-check_hash "/styles.css" "/opt/fifi/site/styles.css"
-check_hash "/app.js" "/opt/fifi/site/app.js"
-check_hash "/analytics.js" "/opt/fifi/site/analytics.js"
-check_hash "/theme.js" "/opt/fifi/site/theme.js"
-check_hash "/fifi-logo.svg" "/opt/fifi/site/fifi-logo.svg"
-check_hash "/og-card.png" "/opt/fifi/site/og-card.png"
-check_hash "/robots.txt" "/opt/fifi/site/robots.txt"
-check_hash "/sitemap.xml" "/opt/fifi/site/sitemap.xml"
-check_hash "/llms.txt" "/opt/fifi/site/llms.txt"
-check_hash "/.well-known/security.txt" "/opt/fifi/site/.well-known/security.txt"
-check_hash "/404.html" "/opt/fifi/site/404.html"
-check_hash "/about/" "/opt/fifi/site/about/index.html"
-check_hash "/contact/" "/opt/fifi/site/contact/index.html"
-check_hash "/privacy/" "/opt/fifi/site/privacy/index.html"
-check_hash "/cassettes/" "/opt/fifi/site/cassettes/index.html"
-check_hash "/cassettes/styles.css" "/opt/fifi/site/cassettes/styles.css"
-check_hash "/cassettes/app.js" "/opt/fifi/site/cassettes/app.js"
-check_hash "/cassettes/catalog.json" "/opt/fifi/site/cassettes/catalog.json"
+while read -r _hash rel_path; do
+  sub="${rel_path#site/}"
+  case "$sub" in
+    index.html) url_path="/" ;;
+    */index.html) url_path="/${sub%/index.html}/" ;;
+    *) url_path="/$sub" ;;
+  esac
+  check_hash "$url_path" "/opt/fifi/site/$sub"
+done < /opt/fifi/website.sha256
 
 trap - ERR
 echo "Deployed OK (backup: $BACKUP)"
@@ -166,6 +156,17 @@ for url in \
   https://fifillm.com/ \
   https://fifillm.com/analytics.js \
   https://fifillm.com/theme.js \
+  https://fifillm.com/tools/ \
+  https://fifillm.com/tools/vram-calculator/ \
+  https://fifillm.com/tools/vram-calculator.js \
+  https://fifillm.com/tools/gguf-inspector/ \
+  https://fifillm.com/tools/gguf-inspector.js \
+  https://fifillm.com/compare/ \
+  https://fifillm.com/guides/ \
+  https://fifillm.com/guides/cuda-oom-and-vram/ \
+  https://fifillm.com/guides/kv-cache-and-prefix-reuse/ \
+  https://fifillm.com/guides/gguf-and-quantization/ \
+  https://fifillm.com/guides/local-openai-coding-clients/ \
   https://fifillm.com/cassettes/ \
   https://fifillm.com/cassettes/catalog.json \
   https://fifillm.com/about/ \
