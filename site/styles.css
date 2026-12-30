@@ -1185,3 +1185,11 @@ code {
 .filter-field {
   margin-top: 18px;
 }
+
+.data-table caption {
+  caption-side: bottom;
+  text-align: left;
+  padding: 10px 12px 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}

@@ -23,7 +23,7 @@ import cassette_ctl  # noqa: E402
 PROD_CSP = (
     "default-src 'self'; script-src 'self' https://www.googletagmanager.com; "
     "style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; "
-    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
+    "connect-src 'self' https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
     "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 GA_MEASUREMENT_ID = "G-M5EQJ1ZFLM"
@@ -369,7 +369,14 @@ class BrowserE2ETests(unittest.TestCase):
                         self.assertEqual(canonical, expected_canonical)
                         self.assertTrue(page.locator('meta[property="og:image"]').get_attribute("content"))
                         ld_text = page.locator('script[type="application/ld+json"]').text_content() or ""
-                        json.loads(ld_text)
+                        ld_obj = json.loads(ld_text)
+                        for node in ld_obj.get("@graph", [ld_obj]):
+                            if node.get("@type") == "TechArticle":
+                                self.assertTrue(node.get("image"), f"TechArticle missing image on {route}")
+                        desc = " ".join(
+                            (page.locator('meta[name="description"]').get_attribute("content") or "").split()
+                        )
+                        self.assertLessEqual(len(desc), 160, f"meta description > 160 chars on {route}: {len(desc)}")
                         self.assertIn("© 2026 Dan Campos", page.inner_text("footer"))
                         overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
                         self.assertFalse(overflow, f"horizontal overflow on {route} at {width}x{height}")

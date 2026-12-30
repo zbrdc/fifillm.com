@@ -6,7 +6,7 @@
     <title>Local GGUF Header Inspector (Zero Upload) — fifi</title>
     <meta
       name="description"
-      content="Inspect GGUF v2 and v3 metadata locally in your browser without uploading model files. Check architecture, quantization, context length, MoE experts, and tokenizer keys."
+      content="Inspect GGUF v2/v3 metadata locally in your browser with zero uploads. Check architecture, quantization, context length, MoE experts, and tokenizers."
     >
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
@@ -144,7 +144,11 @@
                   <th scope="col">Value</th>
                 </tr>
               </thead>
-              <tbody id="gguf-tbody"></tbody>
+              <tbody id="gguf-tbody">
+                <tr>
+                  <td colspan="2">Choose a local <code>.gguf</code> file above to inspect its metadata keys.</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>

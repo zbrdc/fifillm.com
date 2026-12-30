@@ -6,7 +6,7 @@
     <title>Fixing CUDA Out of Memory (OOM) in Local LLMs — Memory Planning Guide</title>
     <meta
       name="description"
-      content="Diagnose and fix CUDA out-of-memory errors when running local LLMs on 16 GB or 24 GB GPUs. Covers 8-bit KV cache, quantization sizing, fail-closed admission, and tiering."
+      content="Fix CUDA out-of-memory errors on 16–24 GB GPUs: size weights and KV cache, enable 8-bit KV, and use fail-closed admission or expert tiering."
     >
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
@@ -48,6 +48,7 @@
             "@type": "TechArticle",
             "headline": "Fixing CUDA Out of Memory (OOM) in Local LLMs",
             "url": "https://fifillm.com/guides/cuda-oom-and-vram/",
+            "image": "https://fifillm.com/og-card.png",
             "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
             "datePublished": "2026-12-30",
             "dateModified": "2026-12-30"
@@ -144,6 +145,7 @@
         <p>From <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md">fifi's December 2, 2026 benchmarks ↗</a> on one RTX 3090 (24 GB) running <code>Qwen3.6-35B-A3B</code>:</p>
         <div class="table-wrap">
           <table class="data-table">
+            <caption>Source: fifi <code>doc/explanation/benchmarks.md</code> (reported December 2, 2026, single 24 GB RTX 3090).</caption>
             <thead>
               <tr>
                 <th scope="col">Weights</th>

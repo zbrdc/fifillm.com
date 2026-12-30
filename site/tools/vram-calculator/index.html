@@ -137,7 +137,7 @@
 
           <div class="tool-field">
             <label for="params-b">Total parameters (billions)</label>
-            <input id="params-b" type="number" min="0.1" max="2000" step="0.1" value="8">
+            <input id="params-b" type="number" min="0.1" max="2000" step="0.1" value="8" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
@@ -157,22 +157,22 @@
 
           <div class="tool-field">
             <label for="layers">Attention layers (with KV cache)</label>
-            <input id="layers" type="number" min="1" max="256" step="1" value="32">
+            <input id="layers" type="number" min="1" max="256" step="1" value="32" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
             <label for="kv-heads">KV heads per layer</label>
-            <input id="kv-heads" type="number" min="1" max="128" step="1" value="8">
+            <input id="kv-heads" type="number" min="1" max="128" step="1" value="8" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
             <label for="head-dim">Head dimension</label>
-            <input id="head-dim" type="number" min="16" max="512" step="16" value="128">
+            <input id="head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
             <label for="context">Context length (tokens)</label>
-            <input id="context" type="number" min="512" max="1048576" step="512" value="32768">
+            <input id="context" type="number" min="512" max="1048576" step="512" value="32768" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
@@ -185,17 +185,17 @@
 
           <div class="tool-field">
             <label for="sessions">Concurrent sessions</label>
-            <input id="sessions" type="number" min="1" max="64" step="1" value="1">
+            <input id="sessions" type="number" min="1" max="64" step="1" value="1" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
             <label for="vram-gib">Available VRAM / unified memory (GiB)</label>
-            <input id="vram-gib" type="number" min="1" max="1024" step="1" value="24">
+            <input id="vram-gib" type="number" min="1" max="1024" step="1" value="24" enterkeyhint="next">
           </div>
 
           <div class="tool-field">
             <label for="reserve-gib">Runtime &amp; display reserve (GiB)</label>
-            <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5">
+            <input id="reserve-gib" type="number" min="0" max="64" step="0.25" value="1.5" enterkeyhint="done">
             <span class="tool-hint">Typical Linux desktop + scratch headroom: 1.5–2.5 GiB.</span>
           </div>
         </form>

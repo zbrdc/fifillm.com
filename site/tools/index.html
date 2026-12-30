@@ -105,6 +105,7 @@
       </section>
 
       <section class="prose-section">
+        <h2>Available tools</h2>
         <div class="card-grid">
           <a class="hub-card" href="/tools/vram-calculator/">
             <span class="card-meta">Calculator</span>
@@ -119,6 +120,12 @@
             <span class="card-cta">Inspect a .gguf file →</span>
           </a>
         </div>
+      </section>
+
+      <section class="prose-section">
+        <h2>Local-first design and limits</h2>
+        <p>Both tools run as plain static JavaScript inside your browser under the site's strict Content Security Policy. When you pick a <code>.gguf</code> checkpoint in the header inspector, only a small leading byte slice is read via <code>File.slice()</code> so 50 GB+ files open instantly without exhausting RAM or sending model bytes over the network. The VRAM calculator estimates standard grouped-query attention memory from average bits per weight and does not replace runtime checks for hybrid linear-attention, multi-head latent attention, or mixed-precision layers. Use these pages to narrow down a realistic quantization and context budget before downloading weights, then rely on <code>fifisrv</code>'s fail-closed startup admission for exact device sizing.</p>
+        <p>A typical workflow takes less than two minutes: pick your target GPU memory and desired context length in the VRAM calculator, check whether 8-bit KV cache keeps you comfortably below the display and scratch reserve, then drop a local checkpoint into the GGUF inspector to confirm its exact architecture string, layer count, head count, active MoE experts, and tokenizer keys. If you need reversible expert patches later, switch to the <a class="link" href="/cassettes/">Cassette Library</a> to validate a local <code>card.json</code> manifest with zero uploads.</p>
       </section>
 
       <section class="prose-section">

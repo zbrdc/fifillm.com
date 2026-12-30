@@ -6,7 +6,7 @@
     <title>Local OpenAI &amp; Anthropic API Server for Coding Assistants — fifi</title>
     <meta
       name="description"
-      content="Connect OpenAI SDK, Anthropic SDK, and local coding assistants to fifisrv using /v1/chat/completions, stateless /v1/responses, and /v1/messages, including reasoning controls and API limits."
+      content="Connect OpenAI and Anthropic SDKs or coding tools to fifisrv using /v1/chat/completions, stateless /v1/responses, and /v1/messages."
     >
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
@@ -48,6 +48,7 @@
             "@type": "TechArticle",
             "headline": "Local OpenAI & Anthropic API Server for Coding Assistants",
             "url": "https://fifillm.com/guides/local-openai-coding-clients/",
+            "image": "https://fifillm.com/og-card.png",
             "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" },
             "datePublished": "2026-12-30",
             "dateModified": "2026-12-30"
@@ -130,6 +131,11 @@ export ANTHROPIC_API_KEY=my-secret-key</pre>
           <li><strong>Responses &amp; Messages:</strong> Use <code>"reasoning": {"effort": "high"}</code> on <code>/v1/responses</code> and <code>"thinking": {"type": "enabled"}</code> on <code>/v1/messages</code>.</li>
           <li><strong>Multi-engine routing:</strong> Send <code>"x-engine"</code> to target a specific engine ID, or <code>"x-session"</code> (1–128 printable ASCII chars) to keep consecutive turns pinned to one engine.</li>
         </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>5. Quick verification checklist</h2>
+        <p>Before pointing an editor or autonomous coding loop at <code>fifisrv</code>, confirm <code>GET /v1/models</code> returns the exact model ID configured for your client, check <code>GET /v1/system</code> to see which reasoning effort levels and context limits the loaded checkpoint exposes, and verify your bearer key matches the loopback secret printed at startup. Sending a consistent <code>x-session</code> header across multi-turn edits keeps follow-up prompts routed to the same engine so Honeycomb prefix reuse stays warm instead of re-reading repository context on every turn.</p>
       </section>
 
       <section class="prose-section">
