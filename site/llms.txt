@@ -1,0 +1,20 @@
+# fifi
+
+> fifi is a Rust-native local inference engine and HTTP model server for open language models on Linux (NVIDIA CUDA, CPU) and macOS (Apple Silicon Metal, MLX, CPU), with fail-closed memory planning and Honeycomb state reuse.
+
+## Pages
+
+- [Home](https://fifillm.com/): Overview, featured models, build commands, and quick start.
+- [Cassette Library](https://fifillm.com/cassettes/): Data-driven catalog of reversible MoE expert patches (zero demo data) and local v1 `card.json` validator.
+- [About](https://fifillm.com/about/): Design principles, qualification states, repositories, and Apache 2.0 licensing.
+- [Contact & Support](https://fifillm.com/contact/): Bug reporting guidance, diagnostic bundle usage, and catalog submission instructions.
+- [Privacy Policy](https://fifillm.com/privacy/): Static site practices, strict CSP, browser-local storage, and local engine boundaries.
+
+## Source & Documentation
+
+- [Engine repository (zbrdc/fifi)](https://github.com/zbrdc/fifi)
+- [Website repository (zbrdc/fifillm.com)](https://github.com/zbrdc/fifillm.com)
+- [Getting started](https://github.com/zbrdc/fifi/blob/main/doc/getting-started.md)
+- [Models reference](https://github.com/zbrdc/fifi/blob/main/doc/reference/models.md)
+- [Current status](https://github.com/zbrdc/fifi/blob/main/doc/explanation/status.md)
+- [Benchmarks](https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md)

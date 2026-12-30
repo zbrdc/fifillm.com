@@ -142,6 +142,9 @@ check_hash "/fifi-logo.svg" "/opt/fifi/site/fifi-logo.svg"
 check_hash "/og-card.png" "/opt/fifi/site/og-card.png"
 check_hash "/robots.txt" "/opt/fifi/site/robots.txt"
 check_hash "/sitemap.xml" "/opt/fifi/site/sitemap.xml"
+check_hash "/llms.txt" "/opt/fifi/site/llms.txt"
+check_hash "/.well-known/security.txt" "/opt/fifi/site/.well-known/security.txt"
+check_hash "/404.html" "/opt/fifi/site/404.html"
 check_hash "/about/" "/opt/fifi/site/about/index.html"
 check_hash "/contact/" "/opt/fifi/site/contact/index.html"
 check_hash "/privacy/" "/opt/fifi/site/privacy/index.html"
@@ -166,9 +169,19 @@ for url in \
   https://fifillm.com/privacy/ \
   https://fifillm.com/robots.txt \
   https://fifillm.com/sitemap.xml \
+  https://fifillm.com/llms.txt \
+  https://fifillm.com/.well-known/security.txt \
   https://fifillm.com/og-card.png \
   https://seras.tv/; do
   code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$url")"
   echo "$code $url"
   test "$code" -eq 200
 done
+
+notfound_headers="$TMP_DIR/notfound.headers"
+notfound_body="$TMP_DIR/notfound.body"
+nf_code="$(curl -sS -D "$notfound_headers" -o "$notfound_body" -w '%{http_code}' --max-time 10 https://fifillm.com/does-not-exist-check)"
+echo "$nf_code https://fifillm.com/does-not-exist-check"
+test "$nf_code" -eq 404
+grep -qi '^x-robots-tag:.*noindex' "$notfound_headers"
+grep -q 'Page not found' "$notfound_body"

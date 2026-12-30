@@ -123,6 +123,10 @@ class CassetteCtlUnitTests(unittest.TestCase):
             "https://fifillm.com/privacy/",
         ):
             self.assertIn(f"<loc>{url}</loc>", sitemap)
+        self.assertNotIn("404.html", sitemap)
+        self.assertTrue((ROOT / "site" / ".well-known" / "security.txt").is_file())
+        self.assertTrue((ROOT / "site" / "llms.txt").is_file())
+        self.assertTrue((ROOT / "site" / "404.html").is_file())
 
     def test_license_flag_detection(self) -> None:
         self.assertEqual(
