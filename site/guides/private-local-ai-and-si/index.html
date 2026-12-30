@@ -114,16 +114,16 @@
         <small>Offline &amp; self-hosted</small>
         <h1>Private local AI &amp; <span>synthetic intelligence.</span></h1>
         <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
-        <p>Whether you call them open LLMs, local AI, or synthetic intelligence (SI), running models directly on hardware you own keeps source code, documents, weights, and system behavior firmly under your control — with no rate limits or surprise cloud changes.</p>
+        <p>Whether you call them open LLMs, on-device AI, or synthetic intelligence (SI), running models directly on hardware you own keeps source code, documents, weights, and system behavior firmly under your control — with no rate limits or surprise cloud changes.</p>
       </section>
 
       <section class="prose-section">
-        <h2>Four safeguards built into local serving</h2>
+        <h2>Four safeguards built into self-hosted serving</h2>
         <ul>
           <li><strong>Loopback binding by default:</strong> <code>fifisrv</code> binds to <code>127.0.0.1</code> rather than exposing your workstation to the LAN or internet automatically.</li>
-          <li><strong>Local API key authentication:</strong> Every HTTP endpoint checks a local bearer key generated or supplied by the operator before running prompts.</li>
+          <li><strong>Bearer API key authentication:</strong> Every HTTP endpoint verifies a machine-generated or operator-supplied token before running prompts.</li>
           <li><strong>Fail-closed startup checks:</strong> Unknown config keys, incompatible checkpoint architectures, unsupported precision flags, and oversized contexts stop cleanly at startup instead of degrading silently.</li>
-          <li><strong>Verified checkpoint provenance:</strong> Pin GGUF or safetensors releases with SHA-256 digests and inspect headers locally using the <a class="link" href="/tools/gguf-inspector/">zero-upload GGUF inspector</a> before loading tensors.</li>
+          <li><strong>Verified checkpoint provenance:</strong> Pin GGUF or safetensors releases with SHA-256 digests and inspect headers offline using the <a class="link" href="/tools/gguf-inspector/">zero-upload GGUF inspector</a> before loading tensors.</li>
         </ul>
       </section>
 
@@ -136,16 +136,17 @@
 
       <section class="prose-section">
         <h2>Reproducible AI &amp; SI infrastructure</h2>
-        <p>Local inference eliminates drifting hosted model versions. With pinned open weights (and reversible MoE patches documented in the <a class="link" href="/cassettes/">Cassette Library</a>), you control quantization, context limits, sampling constraints, and evaluation scoring via <code>POST /v1/score</code>. That makes <code>fifillm.com</code> / <code>fifillm.si</code> suitable for solo developers, research labs, and offline engineering environments alike.</p>
+        <p>Self-hosted inference eliminates drifting cloud model versions. With pinned open weights (and reversible MoE patches documented in the <a class="link" href="/cassettes/">Cassette Library</a>), you control quantization, context limits, sampling constraints, and evaluation scoring via <code>POST /v1/score</code>. That makes <code>fifillm.com</code> / <code>fifillm.si</code> suitable for solo developers, research labs, and air-gapped engineering workstations alike.</p>
       </section>
 
       <section class="prose-section">
         <h2>Next steps</h2>
         <ul>
-          <li><a class="link" href="/guides/local-openai-coding-clients/">Connect OpenAI and Anthropic coding clients locally</a></li>
-          <li><a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Set up local LLMs on Apple Silicon Macs</a></li>
-          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Set up local LLMs on Linux NVIDIA GPUs</a></li>
-          <li><a class="link" href="/tools/">Open the free browser-local planning tools</a></li>
+          <li><a class="link" href="/guides/supported-models-and-backends/">Browse supported Qwen, Nemotron, Gemma, Mistral &amp; Vulkan models</a></li>
+          <li><a class="link" href="/guides/local-openai-coding-clients/">Connect OpenAI and Anthropic coding clients</a></li>
+          <li><a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Set up open LLMs on Apple Silicon Macs</a></li>
+          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Set up open LLMs on Linux NVIDIA GPUs</a></li>
+          <li><a class="link" href="/tools/">Open the free browser-based planning utilities</a></li>
         </ul>
       </section>
     </main>
