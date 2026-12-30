@@ -33,6 +33,10 @@
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css">
     <script type="application/ld+json">
       {
@@ -86,7 +90,18 @@
         <a href="/cassettes/">Cassettes</a>
         <a href="/about/">About</a>
       </nav>
-      <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
     </header>
 
     <main class="prose-page">
@@ -101,6 +116,7 @@
         <h2>What happens in your browser</h2>
         <ul>
           <li><strong>Saved cassette bookmarks:</strong> When you bookmark a release in the Cassette Library, the slug is saved in your browser's <code>localStorage</code> under <code>fifi.cassettes.saved.v1</code>. You can clear saved slugs anytime from the library or through your browser site-data settings. Nothing is sent to a server.</li>
+          <li><strong>Theme preference:</strong> The site follows your system color scheme by default. If you click the light/dark toggle in the header, your choice is saved in your browser's <code>localStorage</code> under <code>fifi.theme.v1</code> and never sent to a server.</li>
           <li><strong>Local metadata preview:</strong> Choosing a JSON file in the Cassette Library inspector parses and validates it inside your browser tab using standard JavaScript APIs. The file is never uploaded, stored on a remote host, or shared with third parties.</li>
           <li><strong>Content Security Policy:</strong> The server sends a strict Content Security Policy restricting scripts, styles, images, and network connections to <code>'self'</code>. It also disables frames, embedded objects, form submissions, and cross-origin asset loading.</li>
           <li><strong>No cookies or fingerprinting:</strong> Pages do not set browser cookies, load external web fonts, embed third-party widgets, or collect behavioral telemetry across visits.</li>

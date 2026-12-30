@@ -147,14 +147,14 @@
       <rect x="14" y="13" width="292" height="137" rx="9" fill="#faf3df"/>
       <path fill="${accent}" d="M14 60H306V132H14Z"/>
       <path stroke="#33342f" stroke-width="4" d="M14 111H306 M14 120H306"/>
-      <text x="26" y="46" font-family="Arial" font-size="25" font-weight="bold" letter-spacing="-1">${escapeHtml(title)}</text>
-      <text x="290" y="43" text-anchor="end" font-family="monospace" font-size="14">${escapeHtml(code)}</text>
+      <text x="26" y="46" fill="#1a1b19" font-family="Arial" font-size="25" font-weight="bold" letter-spacing="-1">${escapeHtml(title)}</text>
+      <text x="290" y="43" fill="#1a1b19" text-anchor="end" font-family="monospace" font-size="14">${escapeHtml(code)}</text>
       <rect x="60" y="68" width="200" height="58" rx="27" fill="#363632" stroke="#191915" stroke-width="3"/>
       <rect x="122" y="81" width="76" height="32" rx="4" fill="#171714"/>
       <path d="M146 84Q151 97 146 110H181Q177 97 181 84" fill="#cac6b9"/>
       ${reel(91)}${reel(229)}
-      <text x="24" y="145" font-family="monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
-      <text x="290" y="145" text-anchor="end" font-size="12" font-weight="bold">fifi</text>
+      <text x="24" y="145" fill="#1a1b19" font-family="monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
+      <text x="290" y="145" fill="#1a1b19" text-anchor="end" font-size="12" font-weight="bold">fifi</text>
       <path d="M53 196L65 160H255L267 196Z" fill="#43433d" stroke="#191915" stroke-width="2"/>
       ${holes}${screws}
     </svg>`;
@@ -308,7 +308,7 @@
             </span>
           </button>
           <button type="button" class="save" data-save-slug="${escapeHtml(item.slug)}" aria-label="${isSaved ? "Remove bookmark for" : "Save"} ${escapeHtml(item.name)}" aria-pressed="${isSaved}">
-            <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="${isSaved ? "#64245f" : "none"}" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
               <path d="M4 2H16V18L10 14L4 18Z"/>
             </svg>
           </button>

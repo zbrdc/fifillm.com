@@ -5,7 +5,7 @@ Canonical source for [fifillm.com](https://fifillm.com/) and the [fifi Cassette 
 ## Layout
 
 - `site/` — Static files deployed verbatim to `seras:/opt/fifi/site`.
-  - `index.html`, `styles.css`, `app.js`, `fifi-logo.svg` — Main fifi website.
+  - `index.html`, `styles.css`, `app.js`, `theme.js`, `fifi-logo.svg` — Main fifi website.
   - `cassettes/index.html`, `styles.css`, `app.js` — Data-driven Cassette Library (zero demo data).
   - `cassettes/catalog.json` — Generated catalog consumed by the Cassette Library. Do not edit by hand.
   - `about/`, `privacy/` — Project overview and privacy policy pages.

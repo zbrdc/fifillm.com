@@ -430,6 +430,120 @@ class BrowserE2ETests(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
 
+    def test_dark_mode_auto_manual_persistence_and_populated_cassettes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="fifi-dark-") as td:
+            tmp = Path(td)
+            repo = tmp / "repo"
+            shutil.copytree(ROOT / "site", repo / "site")
+            (repo / "cassettes").mkdir()
+
+            card = tmp / "card.json"
+            card.write_text(json.dumps(make_test_card(name="Dark Mode Patch", version="1.2.0")))
+            self.assertEqual(
+                cassette_ctl.main([
+                    "--root", str(repo), "add",
+                    "--card", str(card),
+                    "--slug", "dark-patch",
+                    "--author", "dan",
+                    "--summary", "Checks dark mode rendering on cassette cards and modals.",
+                    "--specialty", "CUDA",
+                    "--distribution", "reviewed_download",
+                    "--download-url", "https://example.org/dark.bin",
+                ]),
+                0,
+            )
+
+            server, base_url = start_csp_server(repo / "site")
+            try:
+                with sync_playwright() as p:
+                    browser = p.chromium.launch()
+
+                    # 1. Automatic dark mode via prefers-color-scheme on all 6 pages.
+                    for width, height in ((1440, 900), (390, 844)):
+                        context = browser.new_context(
+                            viewport={"width": width, "height": height},
+                            color_scheme="dark",
+                        )
+                        page = context.new_page()
+                        errors: list[str] = []
+                        page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                        page.on(
+                            "console",
+                            lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                            if msg.type == "error"
+                            else None,
+                        )
+
+                        for route in ("/", "/cassettes/", "/about/", "/contact/", "/privacy/", "/404.html"):
+                            page.goto(f"{base_url}{route}", wait_until="networkidle")
+                            bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+                            self.assertEqual(bg, "rgb(25, 21, 28)", f"wrong dark bg on {route} at {width}x{height}: {bg}")
+                            logo_filter = page.evaluate("getComputedStyle(document.querySelector('header img')).filter")
+                            self.assertIn("invert", logo_filter, f"header logo not inverted on {route}")
+                            toggle = page.locator("[data-theme-toggle]")
+                            self.assertEqual(toggle.get_attribute("aria-pressed"), "true", f"aria-pressed on {route}")
+                            overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+                            self.assertFalse(overflow, f"horizontal overflow in dark mode on {route} at {width}x{height}")
+
+                        # Check populated cassette card, bookmark accent, and modal in dark mode.
+                        page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
+                        page.locator('[data-save-slug="dark-patch"]').click()
+                        saved_fill = page.evaluate(
+                            "getComputedStyle(document.querySelector('[data-save-slug=\"dark-patch\"] svg')).fill"
+                        )
+                        self.assertEqual(saved_fill, "rgb(232, 168, 224)")
+                        page.locator('[data-open-slug="dark-patch"]').click()
+                        dialog_bg = page.evaluate("getComputedStyle(document.querySelector('dialog')).backgroundColor")
+                        self.assertEqual(dialog_bg, "rgb(36, 31, 40)")
+                        page.locator("#modal-close").click()
+
+                        self.assertEqual(errors, [], f"dark mode errors at {width}x{height}: {errors}")
+                        context.close()
+
+                    # 2. Manual toggle persists across reloads and navigation.
+                    light_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light")
+                    page = light_ctx.new_page()
+                    errors = []
+                    page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                    page.on(
+                        "console",
+                        lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                        if msg.type == "error"
+                        else None,
+                    )
+
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(248, 247, 240)")
+                    self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "false")
+
+                    page.locator("[data-theme-toggle]").click()
+                    self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
+                    self.assertEqual(page.evaluate("window.localStorage.getItem('fifi.theme.v1')"), "dark")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+                    self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "true")
+
+                    page.reload(wait_until="networkidle")
+                    self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+
+                    for route in ("/cassettes/", "/about/"):
+                        page.goto(f"{base_url}{route}", wait_until="networkidle")
+                        self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
+                        self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+                        self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "true")
+
+                    page.locator("[data-theme-toggle]").click()
+                    self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")
+                    self.assertEqual(page.evaluate("window.localStorage.getItem('fifi.theme.v1')"), "light")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(248, 247, 240)")
+
+                    self.assertEqual(errors, [], f"manual toggle errors: {errors}")
+                    light_ctx.close()
+                    browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

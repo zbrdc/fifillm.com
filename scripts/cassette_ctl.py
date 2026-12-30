@@ -58,6 +58,7 @@ REQUIRED_SITE_FILES = (
     "index.html",
     "styles.css",
     "app.js",
+    "theme.js",
     "fifi-logo.svg",
     "og-card.png",
     "robots.txt",
