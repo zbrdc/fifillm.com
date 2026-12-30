@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Benchmarks — fifi Docs</title>
+    <meta name="description" content="This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/benchmarks/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Benchmarks — fifi Docs">
+    <meta property="og:description" content="This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run…">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/benchmarks/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Benchmarks — fifi Docs">
+    <meta name="twitter:description" content="This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Benchmarks \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/benchmarks/",
+      "description": "This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Benchmarks \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Benchmarks",
+          "item": "https://fifillm.com/docs/explanation/benchmarks/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Benchmarks</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/" aria-current="page" class="active">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Benchmarks</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="benchmarks">Benchmarks</h1>
+<p>This page reports what <code>fifisrv</code> delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run records are not in this repository. Thus no figure here is independently verified from raw records. Fourteen figures in eight rows of the earlier version of this page have no measurement record in the source repository. Those cells now read unverified and await a measurement. The measurement tables kept with the charts and benchmark scripts supply the rest, except eight figures that appear only in a document. Those eight appear in an earlier qualification report, a planning note, or the context limit recorded in <code>models.md</code>. Run-to-run variance on these hosts is about 4%, so treat smaller differences as noise.</p>
+<p>This page groups its sections by capability: prompt reading and token generation, context capacity, state reuse across turns, concurrent requests, memory, and numerical quality. Each section names the model, the weights, the hardware and the conditions of its runs. Model switching has no published measurement on this page. See <a href="/docs/how-to/single-gpu-residency/">Share one GPU across multiple models</a>.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<p>On one RTX 3090 (24 GB), <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights and fifi's default 8-bit KV cache admits 237,778 tokens of context. At 4K it reads a prompt at 6,146 tokens per second. At 128K it reads a prompt at 2,960 tokens per second and generates at 137.3 tokens per second. A second turn in a 32K conversation starts in 0.82 s from NVMe and 0.13 s from RAM. For comparison, a cold read of the prompt takes 8.31 s. A 128K conversation restored after a full server restart starts in 1.31 s.</p>
+<p>Eight 2,000-token prompts sent at once to <code>Qwen3.6-35B-A3B</code> on the same RTX 3090 deliver 131 tokens per second in total. Each request gets 18.4 tokens per second. The median wait for the first token is 1.64 s. Every reply matched the same request sent alone.</p>
+<p>On an Apple M4 Max (36 GB), <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights runs on fifi's native Metal backend. It reads a 4K prompt at 1,308 tokens per second, generates at 76.7 tokens per second, and uses 6.43 GiB of process memory. It reads a 250K prompt at 274 tokens per second.</p>
+<h2 id="what-the-terms-mean">What the terms mean</h2>
+<ul>
+<li><strong>Prompt speed</strong> is the rate at which the engine reads a new prompt, in tokens per second. A higher number means a shorter wait for the first reply token.</li>
+<li><strong>Token speed</strong> is the rate at which the engine generates reply tokens, in tokens per second.</li>
+<li><strong>Time to first token</strong> is the wait between sending a request and receiving the first reply token.</li>
+<li><strong>Context length</strong> is the number of tokens the engine holds at once. It is the prompt plus the reply.</li>
+<li><strong>Architectural limit</strong> is the context length the checkpoint was trained for.</li>
+<li><strong>Configured limit</strong> is the context length the engine's configuration or a switch allows.</li>
+<li><strong>Admitted capacity</strong> is the largest context startup admission accepted for a card, a weight file and a cache format.</li>
+<li><strong>Populated execution</strong> is a run that actually held that many tokens.</li>
+<li><strong>Independently qualified context</strong> is a context length an independent qualification covers for that family and hardware.</li>
+</ul>
+<p>Every figure comes from a request sent to <code>fifisrv</code> over HTTP.</p>
+<p>Each section names the model, the weights, the hardware, the context length and the conditions of the run. Where the source of a run does not record a condition, the section says so.</p>
+<p>The renderer generates each chart on this page from <code>scripts/charts/measurements.json</code>. Every number in a chart has a record there that points to the table and row of the source that reported it. The record and the <code>scripts/charts/README.md</code> chart process notes live in the source repository and are not included in this publication.</p>
+<h2 id="prompt-reading-and-token-generation-on-one-rtx-3090-24-gb">Prompt reading and token generation on one RTX 3090 (24 GB)</h2>
+<p>This section measures <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights on a 24 GB card. All the runs in this section used fifi's default 8-bit KV cache except those that a table marks otherwise. The recorded run held a 21 GiB lease of VRAM on the card.</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/docs/assets/charts/rtx3090-qwen36-speed-dark.svg">
+    <img alt="Prompt speed of fifi from 4K to 128K. Token speed of fifi with 8-bit and 16-bit KV caches from 32K to 256K." src="/docs/assets/charts/rtx3090-qwen36-speed-light.svg" width="880">
+  </picture>
+</p>
+
+<h3 id="prompt-speed">Prompt speed</h3>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Prompt length</th>
+<th class="align-right">fifi (tokens/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4K</td>
+<td class="align-right">6,146</td>
+</tr>
+<tr>
+<td>32K</td>
+<td class="align-right">5,054</td>
+</tr>
+<tr>
+<td>128K</td>
+<td class="align-right">2,960</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the 8-bit KV cache, fifi reads a 4K prompt at 6,146 tokens per second. It reads a 32K prompt at 5,054 tokens per second and a 128K prompt at 2,960 tokens per second. The smaller weight files in the context-capacity table below fit the configured 262,144-token limit. A card can then hold a long conversation without stretching the prompt across many requests. GPU energy figures from the same run are unverified.</p>
+<h3 id="token-speed-by-context-length">Token speed by context length</h3>
+<p>This run compares the two KV cache formats at four context lengths. Each row is a populated execution at that length. The source of the run does not record the weight quantization.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th class="align-right">Context length</th>
+<th class="align-right">8-bit KV cache (tokens/s)</th>
+<th class="align-right">16-bit KV cache (tokens/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">32K</td>
+<td class="align-right">171.0</td>
+<td class="align-right">149.2</td>
+</tr>
+<tr>
+<td class="align-right">64K</td>
+<td class="align-right">158.7</td>
+<td class="align-right">128.2</td>
+</tr>
+<tr>
+<td class="align-right">128K</td>
+<td class="align-right">137.3</td>
+<td class="align-right">96.4</td>
+</tr>
+<tr>
+<td class="align-right">256K</td>
+<td class="align-right">108.2</td>
+<td class="align-right">out of memory</td>
+</tr>
+</tbody>
+</table></div>
+<p>The default 8-bit KV cache stores each token in half the memory of a 16-bit cache. That is why the 8-bit cache reaches 256K in this run. It also reads less memory for each generated token, so it is faster at every length. See <a href="#numerical-quality">what the numbers cost in accuracy</a> for the quality change.</p>
+<p>Startup admission with <code>Q4_K_M</code> weights stops at 237,778 tokens on the full card. Do not read the 256K row as a <code>Q4_K_M</code> figure.</p>
+<p>With a short prompt of 2K to 4K tokens, fifi generates 155 to 168 tokens per second over HTTP.</p>
+<h2 id="context-capacity-on-one-24-gb-card">Context capacity on one 24 GB card</h2>
+<p>fifi computes the memory a model needs before it loads weights. The table below is <code>Qwen3.6-35B-A3B</code> on one RTX 3090 (24 GB) at three weight quantizations. It admits the largest context that fits and the admitted capacity. It refuses to start for a requested context that does not fit.</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/docs/assets/charts/rtx3090-context-per-card-dark.svg">
+    <img alt="Largest context that three weight quantizations admit on a 24 GB RTX 3090. Each quantization has an 8-bit and a 16-bit KV cache." src="/docs/assets/charts/rtx3090-context-per-card-light.svg" width="880">
+  </picture>
+</p>
+
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Weights</th>
+<th class="align-right">Size on disk (GiB)</th>
+<th class="align-right">Largest context, 16-bit KV</th>
+<th class="align-right">Largest context, 8-bit KV</th>
+<th class="align-right">Free VRAM at the largest 8-bit context (MiB)</th>
+<th class="align-right">32K perplexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Q4_K_M</code></td>
+<td class="align-right">19.02</td>
+<td class="align-right">126,524</td>
+<td class="align-right">237,778</td>
+<td class="align-right">362</td>
+<td class="align-right">unverified</td>
+</tr>
+<tr>
+<td><code>UD-IQ4_XS</code></td>
+<td class="align-right">16.51</td>
+<td class="align-right">258,390</td>
+<td class="align-right">262,144</td>
+<td class="align-right">2,698</td>
+<td class="align-right">unverified</td>
+</tr>
+<tr>
+<td><code>UD-IQ3_XXS</code></td>
+<td class="align-right">12.30</td>
+<td class="align-right">262,144</td>
+<td class="align-right">262,144</td>
+<td class="align-right">unverified</td>
+<td class="align-right">unverified</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Pick <code>Q4_K_M</code> for the best quality.</li>
+<li>Pick <code>UD-IQ4_XS</code> for a card shared with a desktop display.</li>
+<li>Pick <code>UD-IQ3_XXS</code> for the most free memory for several sessions.</li>
+<li>Avoid <code>Q3_K_M</code> for now: it reads a 4K prompt at 1,739 tokens per second, and its 32K perplexity is unverified.</li>
+</ul>
+<p>The configured limit for this model is 262,144 tokens. The two smaller weight files reach it with either cache.</p>
+<p>On CUDA, an authorized spill tier lets the shared admission planner divide the context in whole positions across device memory, host RAM and local NVMe. The planner never splits a position between tiers. It refuses a plan whose spill remainder exceeds the authorized capacity rather than truncating it. See <a href="/docs/explanation/memory/">how fifi plans memory</a>.</p>
+<h2 id="state-reuse-across-turns">State reuse across turns</h2>
+<p>A chat client sends the whole conversation again on every turn. fifi saves the state of the conversation after each turn. On the next turn it restores that state and reads only the new tokens. This table lists the wait for the first token of that next turn for <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights on the RTX 3090. The source does not record the KV cache format.</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/docs/assets/charts/rtx3090-qwen36-followup-latency-dark.svg">
+    <img alt="Seconds to the first token of a follow-up turn at 32K, 67K and 128K. The state comes from a cold prompt, from NVMe or from RAM." src="/docs/assets/charts/rtx3090-qwen36-followup-latency-light.svg" width="880">
+  </picture>
+</p>
+
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th class="align-right">Conversation length</th>
+<th class="align-right">Cold prompt (s)</th>
+<th class="align-right">From NVMe (s)</th>
+<th class="align-right">From RAM (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">32K</td>
+<td class="align-right">8.31</td>
+<td class="align-right">0.82</td>
+<td class="align-right">0.13 (lower bound unverified)</td>
+</tr>
+<tr>
+<td class="align-right">67K</td>
+<td class="align-right">20.31</td>
+<td class="align-right">1.36</td>
+<td class="align-right">not measured</td>
+</tr>
+<tr>
+<td class="align-right">128K</td>
+<td class="align-right">47.20</td>
+<td class="align-right">1.31</td>
+<td class="align-right">not measured</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 32K and 67K rows read from NVMe after the operating system dropped the file from its cache. The 128K row reads from NVMe after a full server restart. Every restored turn produced the same tokens as a cold prompt.</p>
+<p>Saved state contains the exact prompt tokens and model activations. Turn the disk cache off (<code>"kv_cache": {"enabled": false}</code> or <code>FIFI_KV_CACHE=0</code>) for prompts that must never touch persistent storage.</p>
+<p>GPU energy for a 32K follow-up turn and for a cold prompt of the same length is unverified.</p>
+<p>Raon-1-mini with <code>Q4_K_M</code> weights on the same card restores a 144K conversation from RAM in 0.57 s. The cold-prompt time for that length is unverified.</p>
+<p>Restoring from NVMe is not always faster. On Inkling 2 Mini, a prompt of about 1.3K tokens takes 2.76 s to restore and 0.68 s to compute cold. The source does not record the hardware or the weights of this run. The engine compares the two costs and computes the prompt in place of a costlier restore.</p>
+<p>In one coding session with <code>Q4_K_M</code> weights on the same card, fifi served 113 turns with 16 subagents. It returned no HTTP errors. The share of prompt tokens it reused is unverified.</p>
+<h2 id="concurrent-requests">Concurrent requests</h2>
+<p>The test sends eight 2,000-token prompts to <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights on one RTX 3090 (24 GB) at the same time. The source does not record the reply length.</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/docs/assets/charts/rtx3090-concurrent-requests-dark.svg">
+    <img alt="Total and per-request token speed for fifi with eight requests at once. The chart also gives the median time to the first token." src="/docs/assets/charts/rtx3090-concurrent-requests-light.svg" width="880">
+  </picture>
+</p>
+
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th class="align-right">fifi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total token speed (tokens/s)</td>
+<td class="align-right">131</td>
+</tr>
+<tr>
+<td>Token speed per request (tokens/s)</td>
+<td class="align-right">18.4</td>
+</tr>
+<tr>
+<td>Median time to first token (s)</td>
+<td class="align-right">1.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>fifi serves the eight requests in one batch but does not merge their matrix multiplications. This keeps the wait for the first token short and the replies identical to a single request. The requests in one batch share one throughput. Thus a request gets more tokens per second with nothing else running. Cap concurrency with <code>max_seqs</code> and <code>slo</code> to leave capacity for a single fast reply.</p>
+<p>All 16 replies matched the reply of the same request sent alone. That determinism matters for several agents or chats that share one card: the same request returns the same tokens by itself or beside others.</p>
+<h2 id="prompt-reading-token-generation-and-memory-on-an-apple-m4-max-36-gb">Prompt reading, token generation and memory on an Apple M4 Max (36 GB)</h2>
+<p>On this Mac, fifi uses its native Metal backend. Its default selection is Metal for a working set of at least 28 GiB. Set <code>FIFI_Q36_METAL=0</code> to use the MLX backend instead.</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/docs/assets/charts/m4max-qwen36-speed-and-memory-dark.svg">
+    <img alt="Prompt speed, token speed, and process memory of fifi Metal on an Apple M4 Max" src="/docs/assets/charts/m4max-qwen36-speed-and-memory-light.svg" width="880">
+  </picture>
+</p>
+
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th class="align-right">fifi, Metal, <code>Q4_K_M</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prompt speed, 4K (tokens/s)</td>
+<td class="align-right">1,308</td>
+</tr>
+<tr>
+<td>Prompt speed, 32K (tokens/s)</td>
+<td class="align-right">953</td>
+</tr>
+<tr>
+<td>Token speed, 4K (tokens/s)</td>
+<td class="align-right">76.7</td>
+</tr>
+<tr>
+<td>Token speed, 32K (tokens/s)</td>
+<td class="align-right">65.2</td>
+</tr>
+<tr>
+<td>Process memory (GiB)</td>
+<td class="align-right">6.43 (lower figures unverified)</td>
+</tr>
+</tbody>
+</table></div>
+<p>fifi serves over HTTP and maps <code>Q4_K_M</code> weights from disk, so process memory is 6.43 GiB in the recorded run. Lower figures from other runs are not verified. That leaves room for other applications and for longer contexts. The Metal backend reads a 32K prompt at 953 tokens per second and generates at 65.2 tokens per second with 32K tokens in context.</p>
+<p>fifi reads a 250K prompt at 274 tokens per second. Its generation speed at that length is unverified. The fifi MLX backend, with 4-bit MLX weights, generates at 16.7 tokens per second at that length. A 32K follow-up turn starts in 1.10 s.</p>
+<h2 id="conditions-across-other-models">Conditions across other models</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>System</th>
+<th>Weights</th>
+<th class="align-right">Prompt speed (tokens/s)</th>
+<th class="align-right">Token speed (tokens/s)</th>
+<th class="align-right">Context (tokens)</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raon-1-mini (28B)</td>
+<td>RTX 3090 (24 GB)</td>
+<td><code>Q4_K_M</code></td>
+<td class="align-right">unverified at 8K</td>
+<td class="align-right">104.9 at 8K</td>
+<td class="align-right">262,144</td>
+<td>configured limit</td>
+</tr>
+<tr>
+<td>Nemotron Bolt E4B</td>
+<td>RTX 3090 (24 GB)</td>
+<td><code>Q4_K_M</code></td>
+<td class="align-right">unverified at 4K</td>
+<td class="align-right">unverified at 4K</td>
+<td class="align-right">65,536</td>
+<td>auto-sized, typical on 24 GB (not a measured run)</td>
+</tr>
+<tr>
+<td>Inkling 2 Mini</td>
+<td>RTX 3090 (24 GB)</td>
+<td>GGUF, quantization not recorded</td>
+<td class="align-right">unverified at 32K</td>
+<td class="align-right">unverified</td>
+<td class="align-right">not recorded</td>
+<td>not recorded</td>
+</tr>
+<tr>
+<td>Qwen3.8 Flash-Next (80B)</td>
+<td>RTX 3090 (24 GB)</td>
+<td>Experimental CUDA pack (EXL3 3.05 bpw)</td>
+<td class="align-right">66–72 at 4K</td>
+<td class="align-right">23–29</td>
+<td class="align-right">262,144</td>
+<td>configured limit</td>
+</tr>
+<tr>
+<td>Inkling 2 Mini</td>
+<td>M4 Max (36 GB)</td>
+<td>safetensors</td>
+<td class="align-right">about 255 at 2K</td>
+<td class="align-right">31.1 at 2K</td>
+<td class="align-right">262,144</td>
+<td>independently qualified context</td>
+</tr>
+<tr>
+<td>Mellum 2.1</td>
+<td>M4 Max (36 GB)</td>
+<td><code>Q8_0</code></td>
+<td class="align-right">unverified at 4K</td>
+<td class="align-right">106.2 at 4K (upper bound unverified)</td>
+<td class="align-right">32,768</td>
+<td>independently qualified context</td>
+</tr>
+<tr>
+<td>Flint</td>
+<td>M4 Max (36 GB)</td>
+<td>MLX <code>int4</code></td>
+<td class="align-right">unverified at 4K</td>
+<td class="align-right">unverified at 4K</td>
+<td class="align-right">32,768</td>
+<td>configured limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>The basis column says what each context figure is. A configured limit is what the engine's configuration allows. An independently qualified context is one an independent qualification covers. Admitted capacity is what startup admission accepted. None of them is a measured inference result. The Nemotron Bolt figure is the value <code>models.md</code> records as typical on a 24 GB card with an auto-sized context. It is not a measured inference result. The source states the KV cache format for two rows: 8-bit for Raon-1-mini and 16-bit for Inkling 2 Mini on the M4 Max.</p>
+<p>A range is the spread across the runs in the source. The source does not record what differs between them.</p>
+<p>Qwen3.8 Flash-Next has 80B parameters, so its weights do not fit in 24 GB of VRAM. The engine streams the expert weights from host RAM, which limits both speeds. Its VRAM requirement is unverified.</p>
+<h2 id="numerical-quality">Numerical quality</h2>
+<p>The source reports that the 8-bit KV cache changes the output of the model slightly. The perplexity figures behind that statement are unverified. At 256K the 16-bit cache does not fit, so there is no 16-bit figure.</p>
+<p>A retrieval test in the same run places 8 facts in the prompt and asks for all 8. It passed 8 of 8 at every length from 32K to 256K with the 8-bit cache.</p>
+<p>For your own checks, fifi exposes <code>POST /v1/score</code> to return raw model probabilities, per-token log-probabilities, entropy and bits per byte for a prompt and continuation. See the <a href="/docs/reference/http-api/#scoring">HTTP API reference</a>.</p>
+<h2 id="how-to-reproduce">How to reproduce</h2>
+<p>These scripts live under <code>scripts/</code> in the source repository and are not included in this publication:</p>
+<ul>
+<li><code>scripts/bench_long_context.py</code> measures one cold request at a chosen prompt length.</li>
+<li><code>scripts/bench_prefix_returns.py</code> measures a cold conversation, a repeat, a competing conversation, and a return to the first.</li>
+<li><code>scripts/bench_mixed_load.py</code> measures two overlapping chat clients.</li>
+</ul>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/explanation/prefix-reuse/"><small>← Previous</small><span>Prefix &amp; state reuse</span></a><a class="docs-pager-link next" href="/docs/explanation/kld-vs-llamacpp/"><small>Next →</small><span>KLD vs llama.cpp</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#at-a-glance">At a glance</a></li><li class="toc-top"><a href="#what-the-terms-mean">What the terms mean</a></li><li class="toc-top"><a href="#prompt-reading-and-token-generation-on-one-rtx-3090-24-gb">Prompt reading and token generation on one RTX 3090 (24 GB)</a></li><li class="toc-sub"><a href="#prompt-speed">Prompt speed</a></li><li class="toc-sub"><a href="#token-speed-by-context-length">Token speed by context length</a></li><li class="toc-top"><a href="#context-capacity-on-one-24-gb-card">Context capacity on one 24 GB card</a></li><li class="toc-top"><a href="#state-reuse-across-turns">State reuse across turns</a></li><li class="toc-top"><a href="#concurrent-requests">Concurrent requests</a></li><li class="toc-top"><a href="#prompt-reading-token-generation-and-memory-on-an-apple-m4-max-36-gb">Prompt reading, token generation and memory on an Apple M4 Max (36 GB)</a></li><li class="toc-top"><a href="#conditions-across-other-models">Conditions across other models</a></li><li class="toc-top"><a href="#numerical-quality">Numerical quality</a></li><li class="toc-top"><a href="#how-to-reproduce">How to reproduce</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How conversation reuse works — fifi Docs</title>
+    <meta name="description" content="Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/prefix-reuse/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="How conversation reuse works — fifi Docs">
+    <meta property="og:description" content="Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first…">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/prefix-reuse/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How conversation reuse works — fifi Docs">
+    <meta name="twitter:description" content="Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "How conversation reuse works \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/prefix-reuse/",
+      "description": "Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "How conversation reuse works \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Prefix & state reuse",
+          "item": "https://fifillm.com/docs/explanation/prefix-reuse/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">How conversation reuse works</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/" aria-current="page" class="active">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Prefix &amp; state reuse</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/prefix-reuse.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="how-conversation-reuse-works">How conversation reuse works</h1>
+<p>Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first token then grows with the length of the conversation.</p>
+<p>With reuse, the engine saves its state after each finished turn and at block boundaries. When the next request starts with the same tokens, the engine restores that state and reads only the new tokens. <a href="/docs/explanation/benchmarks/#state-reuse-across-turns">Benchmarks</a> lists the measured wait.</p>
+<h2 id="turning-reuse-on">Turning reuse on</h2>
+<ul>
+<li>Set <code>"prefix_reuse": true</code> in the configuration file to turn reuse on.</li>
+<li>Omit the key in a <code>--config</code> file (or launch with <code>fifisrv serve --model</code>) and the family default applies. It is <strong>on</strong> for <code>qwen3_6_35b_a3b</code> CUDA (unless <code>tiered</code> or <code>Q36_P2P_PREFIX=1</code>), <code>qwen3_8_flash_next</code> CUDA, <code>gemma4</code> Bolt CUDA, <code>inkling2_loop</code> CUDA, <code>raon1</code> CUDA, <code>flint</code> GGUF on CUDA and Apple Silicon Metal, and <code>qwen3_6_35b_a3b</code> Apple Silicon MLX when host memory fits. It is <strong>off</strong> elsewhere. Flint MLX and Inkling 2 Mini native Metal still require their environment opt-in gates.</li>
+<li>Set <code>"prefix_reuse": false</code> in a <code>--config</code> file (or on an engine entry) to disable reuse explicitly.</li>
+<li>An engine entry's own <code>prefix_reuse</code> overrides the top-level file setting.</li>
+</ul>
+<h2 id="matching-the-prompt">Matching the prompt</h2>
+<p>Reuse requires the new prompt's token IDs to match a saved prefix.</p>
+<ul>
+<li><strong>Warm turns</strong> (<code>ENGINESRV_WARM_TURNS</code>, on by default). The engine remembers the previous turn's tokenized prompt. Appending a new message then tokenizes only the delta. Seeded retries (<code>ENGINESRV_SEED_RESENDS</code>, on by default) keep the freshly rendered token IDs for identical retries. <code>ENGINESRV_RESEND_EXTRA_BYTES</code> above zero keeps one displaced conversation's tokenization.</li>
+<li><strong>Block checkpoints</strong> (<code>ENGINESRV_PREFIX_BLOCK_MATCH</code>, on by default). The engine saves a rolling checkpoint at a <code>4,096</code>-token boundary (<code>ENGINESRV_PREFIX_BLOCK_TOKENS</code>) before the end of the prompt. On pooled CUDA and multi-lineage Metal executors, each conversation lineage keeps its own rolling block checkpoint without overwriting concurrent sessions. If a client edits or regenerates the tail of a long conversation, the engine restores from the last block boundary. It does not recompute from token zero.</li>
+<li><strong>Reasoning replay</strong> (<code>ENGINESRV_THINK_REPLAY</code>, on by default across reasoning families). The engine keeps prior assistant thinking blocks across tool-call loops, so chat templates produce stable token prefixes. <code>ENGINESRV_NOTICE_TOOLWRAP</code> wraps mid-loop system notices as tool responses where the template requires it.</li>
+<li><strong>Token scoring</strong> (<code>POST /v1/score</code>). When <code>include_prompt_logprobs</code> is false, scoring uses the same prompt prefix store as generation, restoring a matching prefix and saving a newly computed one. Setting <code>include_prompt_logprobs: true</code> bypasses restore so every prompt token is scored from fresh prefill.</li>
+</ul>
+<h2 id="where-saved-prefixes-live">Where saved prefixes live</h2>
+<ul>
+<li><strong>Apple Silicon (Metal and MLX).</strong> On native Metal (<code>qwen3_6_35b_a3b</code>, <code>mellum2_1</code>, and <code>inkling2_mini</code>), <code>MetalTokenStepper</code> and <code>MetalInklingPrefixCache</code> checkpoint attention KV rings plus recurrent DeltaNet or short-convolution state within <code>metal_prefix_reuse_budget</code>. This cuts a 32K follow-up turn from 34.3 s to 1.10 s on Qwen3.6 and from 586 s to 1.75 s on Inkling 2 Mini. A resident prefill adds a 4.1x speedup on the suffix. On MLX, saved prefixes share <code>session_cap_bytes</code> (default <code>prefix_store_entries = 6</code>). For Qwen3.6 MLX, a <code>kv_cache</code> configuration enables canonical <code>step-state-v2</code> incremental <code>4,096</code>-row <code>PageChunk</code> NVMe disk persistence. Flint MLX refuses the config key and opts in with <code>FIFI_FLINT_PREFIX_REUSE=1</code> plus an explicit <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code>; canonical MLX snapshots are on by default there (<code>FIFI_MLX_CANONICAL_SNAPSHOT=0</code> rolls back).</li>
+<li><strong>NVIDIA CUDA.</strong> The most recent prefix stays on the GPU until another overwrites it. Up to eight prefixes reside in pinned host RAM (<code>Q36_CUDA_PINNED_PREFIX_BYTES</code>). On Ampere+ discrete GPUs, Qwen3.6, scoped auto-pooled Raon-1 (<code>&gt;= 20 GiB</code> VRAM), and mixed-state Inkling 2 Loop (<code>&gt;= 20 GiB</code> VRAM with host headroom) pair prefix reuse with <strong>pressure-aware session parking</strong> (<code>FIFI_HONEYCOMB_SESSION_PARK=auto</code>) and semantic anchors. The engine evicts idle sessions under VRAM watermark pressure and restores them in coalesced DMA waves. On Inkling 2 Loop CUDA, direct Honeycomb parking uses <code>1</code> live host copy plus Honeycomb's bounded host park budget (<code>SessionParkHostDemand</code>) instead of 3 extra legacy host-snapshot copies (<code>FIFI_HONEYCOMB_SESSION_PARK=0</code> rolls back cleanly).</li>
+<li><strong>NVMe disk persistence (<code>kv_cache</code>).</strong> The engine configures this by default whenever <code>prefix_reuse</code> is on for Qwen3.6 CUDA and Bolt CUDA. The directory is <code>~/.cache/fifi/kv/&lt;family&gt;</code>, and the quota is 25% of free disk up to <code>64 GiB</code>. An explicit <code>kv_cache</code> configuration enables it on Raon-1 CUDA, Inkling 2 Loop CUDA, Flash-Next GGUF CUDA (<code>qwen3_8_flash_next</code>), Flash-Next MLX (<code>qwen3_8_flash_next</code>, <code>step-state-v2</code>, rollback <code>FIFI_MLX_CANONICAL_SNAPSHOT=0</code>), SenseNova-Loop-9B CUDA (<code>FIFI_SENSENOVA_CUDA=1</code> with <code>prefix_reuse</code>), Nemotron 3.5 (<code>prefix_reuse</code>), Qwen3.6 MLX, and Flint GGUF CUDA/Metal. Flash-Next GGUF CUDA and Flash-Next MLX also accept <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code>, and Flint MLX opts in through <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code> with prefix reuse enabled. SenseNova CPU (<code>FIFI_SENSENOVA_CUDA</code> unset) refuses <code>kv_cache</code>. The engine verifies every snapshot on read with CRC32C, SHA-256, and cryptographic load-identity digests.</li>
+<li><strong>Breakeven restore cost gate</strong> (<code>FIFI_KV_DISK_COST_GATE</code>, on by default). The engine compares the estimated NVMe read plus suffix prefill time against a cold full-prompt recomputation. It uses calibrated device read and prefill rates. On a model with large fixed sliding-window state, a restore can cost more than a cold prompt. On Inkling 2 Mini at about 1.3K tokens on an RTX 3090, restoring <code>411–742 MB</code> from NVMe takes <code>2.76 s</code> and a cold prefill takes <code>0.68 s</code>. The gate then runs a cold prefill on short turns and keeps the disk checkpoint for long contexts. <a href="/docs/explanation/benchmarks/#state-reuse-across-turns">Benchmarks</a> lists the cold-restart waits: <code>0.82 s</code> at 33K and <code>1.31 s</code> at 128K.</li>
+</ul>
+<p>Disk snapshots contain the exact prompt tokens and model activations. Disable <code>kv_cache</code> (<code>"enabled": false</code> or <code>FIFI_KV_CACHE=0</code>) when prompts must never touch persistent storage.</p>
+<h2 id="support-matrix">Support matrix</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Model and backend</th>
+<th>In-memory prefix reuse</th>
+<th>NVMe disk persistence (<code>kv_cache</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3.6, CUDA</td>
+<td><strong>Qualified, default-on</strong> (unless <code>tiered</code> or <code>kv_offload_host_bytes</code>)</td>
+<td><strong>Qualified, default-on</strong> (<code>~/.cache/fifi/kv</code>, <code>FIFI_KV_CACHE=0</code> disables)</td>
+</tr>
+<tr>
+<td>Qwen3.6, Apple Silicon (Metal)</td>
+<td><strong>Qualified</strong> (<code>"prefix_reuse": true</code>, up to 256K default-on / 512K opt-in)</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>Qwen3.6, Apple Silicon (MLX)</td>
+<td><strong>Implemented, auto-enabled</strong> when <code>session_cap_bytes</code> fits</td>
+<td><strong>Implemented</strong> (<code>step-state-v2</code> incremental <code>PageChunk</code>, opt-in <code>kv_cache</code>)</td>
+</tr>
+<tr>
+<td>Inkling 2 Mini, Apple Silicon (Metal)</td>
+<td><strong>Qualified, default-on</strong> on M4 Max <code>&lt;= 262,144</code> when <code>"prefix_reuse": true</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>Inkling 2 Loop, CUDA / CPU</td>
+<td><strong>Qualified, default-on</strong> on CUDA (<code>&gt;= 20 GiB</code> discrete Ampere+ auto Honeycomb direct parking; opt-in on CPU)</td>
+<td><strong>Qualified on CUDA</strong> (opt-in <code>kv_cache</code> or <code>FIFI_INKLING_KV_DISK=1</code>)</td>
+</tr>
+<tr>
+<td>Raon-1-mini, CUDA</td>
+<td><strong>Qualified, default-on</strong> on CUDA (auto-pooled session parking on <code>&gt;= 20 GiB</code> Ampere+)</td>
+<td><strong>Qualified</strong> (opt-in <code>kv_cache</code>, <code>step-state-v2</code>)</td>
+</tr>
+<tr>
+<td>Bolt (<code>gemma4</code>), CUDA</td>
+<td><strong>Qualified, default-on</strong> (host copies funded from free RAM)</td>
+<td><strong>Qualified, default-on</strong> (<code>~/.cache/fifi/kv</code>)</td>
+</tr>
+<tr>
+<td>Mellum 2.1, Apple Silicon (Metal)</td>
+<td><strong>Qualified</strong> (opt-in <code>"prefix_reuse": true</code>, zero recurrent overhead)</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>Qwen3.8-Flash-Next, CUDA</td>
+<td><strong>Qualified, default-on</strong> on CUDA</td>
+<td><strong>Qualified</strong> (<code>step-state-v2</code>, opt-in via <code>kv_cache</code> config or <code>FIFI_KV_CACHE*</code> environment across non-staged and staged GGUF starts)</td>
+</tr>
+<tr>
+<td>Qwen3.8-Flash-Next, Apple Silicon (MLX)</td>
+<td>Implemented (opt-in <code>"prefix_reuse": true</code>)</td>
+<td>Implemented (<code>step-state-v2</code>, opt-in <code>kv_cache</code> or <code>FIFI_KV_CACHE*</code>, rollback <code>FIFI_MLX_CANONICAL_SNAPSHOT=0</code>)</td>
+</tr>
+<tr>
+<td>SenseNova-Loop-9B, CUDA</td>
+<td>Implemented (opt-in <code>"prefix_reuse": true</code>, <code>FIFI_SENSENOVA_CUDA=1</code>)</td>
+<td>Implemented (<code>step-state-v2</code>, opt-in <code>kv_cache</code> or <code>FIFI_KV_CACHE*</code>)</td>
+</tr>
+<tr>
+<td>Flint GGUF, CUDA &amp; Apple Silicon (Metal)</td>
+<td><strong>Qualified, default-on</strong> (rollback <code>FIFI_FLINT_PREFIX_REUSE=0</code> or <code>"prefix_reuse": false</code>)</td>
+<td><strong>Qualified</strong> (<code>step-state-v2</code>, opt-in <code>kv_cache</code>)</td>
+</tr>
+<tr>
+<td>Flint, Apple Silicon (MLX safetensors)</td>
+<td>Experimental (<code>"prefix_reuse": true</code> + <code>FIFI_FLINT_PREFIX_REUSE=1</code>)</td>
+<td>Implemented (<code>step-state-v2</code> incremental <code>PageChunk</code> when reuse is on; environment <code>FIFI_KV_CACHE*</code>, not the <code>kv_cache</code> config key)</td>
+</tr>
+<tr>
+<td>Nemotron 3.5 Super, CUDA / CPU</td>
+<td>Implemented (opt-in <code>"prefix_reuse": true</code>)</td>
+<td>Implemented (<code>step-state-v2</code>, opt-in <code>kv_cache</code> or <code>FIFI_KV_CACHE*</code> with <code>"prefix_reuse": true</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="observing-reuse-in-api-responses-and-logs">Observing reuse in API responses and logs</h2>
+<p>Generation replies report the prompt tokens they reused.</p>
+<ul>
+<li><code>/v1/chat/completions</code> reports <code>reused_tokens</code> and <code>prompt_tokens_details.cached_tokens</code>.</li>
+<li><code>/v1/responses</code> reports <code>usage.input_tokens_details.cached_tokens</code>.</li>
+<li><code>/v1/messages</code> reports <code>cache_read_input_tokens</code>.</li>
+<li><code>/v1/score</code> does not report reuse in its response body; its request log line carries <code>reused_tokens</code> and the <code>prefix_*</code> fields.</li>
+</ul>
+<p>Request log lines, <code>/metrics</code>, and <code>/v1/recent-requests</code> also report <code>prefix_entries</code> and <code>prefix_bytes</code>. These are the committed payload bytes. On pinned-slot CUDA pools, the physical host allocation equals the full slot capacity.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/explanation/memory/"><small>← Previous</small><span>Memory planning</span></a><a class="docs-pager-link next" href="/docs/explanation/benchmarks/"><small>Next →</small><span>Benchmarks</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#turning-reuse-on">Turning reuse on</a></li><li class="toc-top"><a href="#matching-the-prompt">Matching the prompt</a></li><li class="toc-top"><a href="#where-saved-prefixes-live">Where saved prefixes live</a></li><li class="toc-top"><a href="#support-matrix">Support matrix</a></li><li class="toc-top"><a href="#observing-reuse-in-api-responses-and-logs">Observing reuse in API responses and logs</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

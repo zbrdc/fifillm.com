@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run Qwen3.6 — fifi Docs</title>
+    <meta name="description" content="Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/how-to/qwen36/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Run Qwen3.6 — fifi Docs">
+    <meta property="og:description" content="Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the…">
+    <meta property="og:url" content="https://fifillm.com/docs/how-to/qwen36/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Run Qwen3.6 — fifi Docs">
+    <meta name="twitter:description" content="Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Run Qwen3.6 \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/how-to/qwen36/",
+      "description": "Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Run Qwen3.6 \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Run Qwen3.6",
+          "item": "https://fifillm.com/docs/how-to/qwen36/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Run Qwen3.6</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/" aria-current="page" class="active">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Run Qwen3.6</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/qwen36.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="run-qwen36">Run Qwen3.6</h1>
+<p>Run <code>Qwen3.6-35B-A3B</code> on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF).
+A first build of fifi needs the <a href="/docs/getting-started/">getting-started tutorial</a>.</p>
+<h2 id="on-a-mac-apple-silicon">On a Mac (Apple Silicon)</h2>
+<p>fifi supports two Apple Silicon execution paths for <code>Qwen3.6-35B-A3B</code>:</p>
+<ul>
+<li><strong>Native Metal (<code>--features native-metal</code>, GGUF)</strong>: <strong>Enabled by default on Apple M4 Max</strong> (<code>&gt;= 28 GiB</code> recommended Metal working set) up to <code>262,144</code> context. <code>FIFI_Q36_METAL=0</code> rolls back to MLX. <code>FIFI_Q36_METAL=1</code> opts in on other Apple Silicon SKUs, or with <code>FIFI_STEP_YARN_FACTOR=2.0</code> up to 512K. This path uses zero-copy <code>mmap</code> GGUF weights, the <code>Int8G32</code> Q8 KV cache, and single-sequence <code>SerialDecode</code>.</li>
+<li><strong>MLX (<code>--features native-mlx</code>, 4-bit safetensors)</strong>: Default on 16–24 GB or non-M4-Max Apple Silicon Macs. The default is also MLX for an MLX-only safetensors pack. The backend supports compiled multi-sequence decoding with a positive <code>max_seqs</code>. Automatic starts target the memory-funded session count, and the shared decode-window driver chunks it at the exact eight-row kernel bound. The backend also supports <code>step-state-v2</code> NVMe disk prefix caching. An experimental disk-streamed expert profile also serves on 16 GB Macs at 4,096 context.</li>
+</ul>
+<p>Prerequisites on macOS:</p>
+<ul>
+<li>Xcode and command-line tools (<code>xcode-select --install</code>), plus <code>brew install cmake</code> for a <code>native-mlx</code> build.</li>
+<li>Network access on the first <code>native-mlx</code> build (fetches MLX sources) and <code>pip install -U huggingface_hub</code> for model downloads.</li>
+</ul>
+<h3 id="option-a-native-metal-with-gguf-m4-max-36-gb">Option A: Native Metal with GGUF (M4 Max 36 GB+)</h3>
+<ol>
+<li>Download the GGUF checkpoint (<code>Q4_K_M</code> or another quantization from <code>ggml-org/Qwen3.6-35B-A3B-GGUF</code>):</li>
+</ol>
+<p><code>sh
+   hf download ggml-org/Qwen3.6-35B-A3B-GGUF Qwen3.6-35B-A3B-Q4_K_M.gguf --local-dir ~/models/qwen3.6-gguf</code></p>
+<ol>
+<li>Build with <code>native-metal</code> (or <code>native-metal,native-mlx</code> to include MLX fallback) and serve:</li>
+</ol>
+<p><code>sh
+   cd fifi/engine
+   cargo build --release --bin fifisrv --features native-metal,native-mlx
+   export ENGINESRV_API_KEY=my-secret-key
+   target/release/fifisrv serve --model ~/models/qwen3.6-gguf/Qwen3.6-35B-A3B-Q4_K_M.gguf --context 32768</code></p>
+<p>Without <code>context_limit</code> on native Metal, Qwen3.6 defaults to <code>32,768</code> tokens and supports up to <code>262,144</code> by default on M4 Max.</p>
+<h3 id="option-b-mlx-4-bit-with-the-shipped-36-gb-config">Option B: MLX 4-bit with the shipped 36 GB config</h3>
+<ol>
+<li>Download the 20.4 GB MLX pack:</li>
+</ol>
+<p><code>sh
+   hf download mlx-community/Qwen3.6-35B-A3B-4bit --local-dir ~/models/qwen3.6-mlx-4bit</code></p>
+<ol>
+<li>Build with <code>native-mlx</code>, set <code>model_dir</code> and <code>tokenizer_dir</code> in <code>config/qwen36-mac-studio-36gb.json</code>, and start:</li>
+</ol>
+<p><code>sh
+   cd fifi/engine
+   cargo build --release --bin fifisrv --features native-mlx
+   export ENGINESRV_API_KEY=my-secret-key
+   target/release/fifisrv --config config/qwen36-mac-studio-36gb.json</code></p>
+<ol>
+<li>Wait until <code>curl http://127.0.0.1:18791/ready</code> returns <code>{"status":"ready"}</code>. Requests use <code>"model": "fifi-q36"</code>.</li>
+</ol>
+<h2 id="on-an-nvidia-gpu-rtx-3090-24-gb-example">On an NVIDIA GPU (RTX 3090 24 GB example)</h2>
+<p>Prerequisites on Linux:</p>
+<ul>
+<li>NVIDIA driver and CUDA 12 toolkit (<code>nvcc --version</code> reporting release 12.x, and CUDA 12.8+ for <code>INFERENCE_CUDA_ARCHS=120</code> on RTX 50 series).</li>
+<li>
+<p>Hugging Face CLI (<code>pip install -U huggingface_hub</code>), or let <code>fifisrv serve --model ggml-org/Qwen3.6-35B-A3B-GGUF</code> download into the hub cache.</p>
+</li>
+<li>
+<p>Download a GGUF checkpoint. <code>Q4_K_M</code> (<code>20,419,565,568</code> bytes) is the pinned default qualified checkpoint, while <code>Q36_ALLOW_UNPINNED_GGUF=1</code> (on by default) also serves other Qwen3.6 GGUF quantizations such as <code>UD-IQ4_XS</code> and <code>UD-IQ3_XXS</code>:</p>
+</li>
+</ul>
+<p><code>sh
+   hf download ggml-org/Qwen3.6-35B-A3B-GGUF Qwen3.6-35B-A3B-Q4_K_M.gguf --local-dir ~/models/qwen3.6</code></p>
+<ol>
+<li>Download the pinned tokenizer files for a <code>--config</code> file with an explicit <code>tokenizer_dir</code>:</li>
+</ol>
+<p><code>sh
+   hf download mlx-community/Qwen3.6-35B-A3B-4bit \
+     tokenizer.json tokenizer_config.json chat_template.jinja generation_config.json \
+     --local-dir ~/models/qwen3.6</code></p>
+<p>Without <code>tokenizer_dir</code> on a GGUF path, <code>fifi</code> reads the embedded tokenizer from the GGUF header.</p>
+<ol>
+<li>Build with the CUDA backend:</li>
+</ol>
+<p><code>sh
+   cd fifi/engine
+   cargo build --release --bin fifisrv --features native-cuda</code></p>
+<p>For faster single-architecture builds, set <code>INFERENCE_CUDA_ARCHS</code> (for example <code>INFERENCE_CUDA_ARCHS=86</code> for RTX 30 series or <code>89</code> for RTX 40 series).</p>
+<ol>
+<li>Choose a shipped profile from <code>config/</code> (or run <code>fifisrv serve --model ~/models/qwen3.6/Qwen3.6-35B-A3B-Q4_K_M.gguf</code> for automatic VRAM context sizing):</li>
+</ol>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th class="align-right">Context</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qwen36-cuda-3090-kv8-prefix.json</code></td>
+<td class="align-right">180,224</td>
+<td>Default desktop 24 GB profile (<code>Int8G32</code> Q8 KV, and it tolerates up to <code>1.5 GiB</code> used by other GPU apps).</td>
+</tr>
+<tr>
+<td><code>qwen36-cuda-3090-kv8-prefix-131k.json</code></td>
+<td class="align-right">131,072</td>
+<td>Fastest long-prompt startup with extra VRAM margin.</td>
+</tr>
+<tr>
+<td><code>qwen36-cuda-3090-kv8-prefix-262k.json</code></td>
+<td class="align-right">262,144</td>
+<td>Full 256K ceiling (use <code>UD-IQ4_XS</code> / <code>UD-IQ3_XXS</code> alongside a desktop GUI, or a headless 24 GB card).</td>
+</tr>
+<tr>
+<td><code>qwen36-rtx3090-24gb-fp16kv.json</code></td>
+<td class="align-right">98,304</td>
+<td>16-bit FP16 KV cache on specialist <code>QwenResidentStep</code> (port <code>18795</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="/docs/explanation/benchmarks/#context-capacity-on-one-24-gb-card">Benchmarks</a> for quantization comparisons.</p>
+<ol>
+<li>Update <code>model_dir</code> and <code>tokenizer_dir</code> in your chosen profile, then start the server:</li>
+</ol>
+<p><code>sh
+   export ENGINESRV_API_KEY=my-secret-key
+   target/release/fifisrv --config config/qwen36-cuda-3090-kv8-prefix.json</code></p>
+<p>To verify the GGUF SHA-256 digest at load, set <code>Q36_VERIFY_GGUF_SHA256=1</code> or <code>qwen36.gguf_sha256</code>. One <code>fifisrv</code> process runs at most one in-process Qwen3.6 CUDA engine (use <a href="/docs/how-to/single-gpu-residency/">dynamic single-GPU residency</a> to rotate multiple models).</p>
+<h2 id="conversation-prefix-reuse">Conversation prefix reuse</h2>
+<p>All shipped CUDA profiles enable <code>"prefix_reuse": true</code> (and default-on NVMe <code>kv_cache</code> spill plus Ampere+ idle-session parking).
+On Apple Silicon MLX, an omitted <code>prefix_reuse</code> auto-enables reuse on hosts with sufficient memory. The shipped <code>qwen36-mac-studio-36gb.json</code> sets <code>"prefix_reuse": false</code> explicitly to keep <code>session_cap_bytes</code> at <code>4 GiB</code>. To enable reuse at <code>262,144</code> tokens on MLX, set <code>"prefix_reuse": true</code> and raise <code>session_cap_bytes</code> to at least <code>5770117120</code>. On native Metal, <code>"prefix_reuse": true</code> checkpoints Q8 KV and DeltaNet state within Metal's remaining working-set budget. Reuse is an optimization. Clients still need to send conversation history with each request.</p>
+<h2 id="troubleshooting-startup-refusals">Troubleshooting startup refusals</h2>
+<p>A failure of every configured engine to load makes <code>fifisrv</code> print the refusal on standard error and exit with a non-zero code. The server does not stay up unready.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Log message mentions</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GGUF architecture or tensor set</td>
+<td>A truncated file, a file that is not a Qwen3.6 GGUF, or a non-pinned quant refused by <code>Q36_ALLOW_UNPINNED_GGUF=0</code></td>
+<td>Verify the file with <code>fifisrv check &lt;path&gt;</code> or re-download from <code>ggml-org/Qwen3.6-35B-A3B-GGUF</code>.</td>
+</tr>
+<tr>
+<td>tokenizer file or SHA-256</td>
+<td><code>tokenizer_dir</code> files are missing or do not match the pinned release</td>
+<td>Download the four tokenizer files from <code>mlx-community/Qwen3.6-35B-A3B-4bit</code>, or omit <code>tokenizer_dir</code> to use the embedded GGUF tokenizer.</td>
+</tr>
+<tr>
+<td>free GPU memory / cuda admission</td>
+<td>Requested context + workspace exceed free VRAM</td>
+<td>Close other GPU processes (<code>nvidia-smi</code>), pick a smaller context profile, or use <code>UD-IQ4_XS</code> / <code>UD-IQ3_XXS</code>.</td>
+</tr>
+<tr>
+<td><code>session_cap_bytes</code></td>
+<td>MLX prefix reuse needs room for live state plus one saved prefix</td>
+<td>Raise <code>session_cap_bytes</code> (for example <code>5770117120</code> at 262K Q8) or set <code>"prefix_reuse": false</code>.</td>
+</tr>
+</tbody>
+</table></div>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/single-gpu-residency/"><small>← Previous</small><span>Share one GPU</span></a><a class="docs-pager-link next" href="/docs/how-to/nemotron/"><small>Next →</small><span>Run Nemotron 3.5 Super</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#on-a-mac-apple-silicon">On a Mac (Apple Silicon)</a></li><li class="toc-sub"><a href="#option-a-native-metal-with-gguf-m4-max-36-gb">Option A: Native Metal with GGUF (M4 Max 36 GB+)</a></li><li class="toc-sub"><a href="#option-b-mlx-4-bit-with-the-shipped-36-gb-config">Option B: MLX 4-bit with the shipped 36 GB config</a></li><li class="toc-top"><a href="#on-an-nvidia-gpu-rtx-3090-24-gb-example">On an NVIDIA GPU (RTX 3090 24 GB example)</a></li><li class="toc-top"><a href="#conversation-prefix-reuse">Conversation prefix reuse</a></li><li class="toc-top"><a href="#troubleshooting-startup-refusals">Troubleshooting startup refusals</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,425 @@
+[
+  {
+    "title": "fifi Documentation Overview",
+    "url": "/docs/",
+    "section": "Start",
+    "excerpt": "Quick start, Diataxis documentation, and OpenAPI 3.1 API reference for fifi and fifisrv."
+  },
+  {
+    "title": "Getting started",
+    "url": "/docs/getting-started/",
+    "section": "Start",
+    "excerpt": "Build fifi, start its server, and send your first requests. You do not need a GPU or a model download: the built-in fake engine answers every request with a…",
+    "headings": "What you need | 1. Install Rust | 2. Get the source and build | 3. Write a config file | 4. Start the server | 5. Check that it is ready | 6. Send a chat request | 7. Stream the reply | 8. Use the Anthropic-style API | 9. Stop the server | What you did | Next steps"
+  },
+  {
+    "title": "fifisrv HTTP API Reference (OpenAPI 3.1)",
+    "url": "/docs/api/",
+    "section": "API Reference",
+    "excerpt": "Interactive spec covering 37 paths, 44 operations, and 80 schemas."
+  },
+  {
+    "title": "GET /health",
+    "url": "/docs/api/#get-health",
+    "section": "API Endpoint",
+    "excerpt": "Liveness probe"
+  },
+  {
+    "title": "GET /ready",
+    "url": "/docs/api/#get-ready",
+    "section": "API Endpoint",
+    "excerpt": "Readiness probe"
+  },
+  {
+    "title": "GET /metrics",
+    "url": "/docs/api/#get-metrics",
+    "section": "API Endpoint",
+    "excerpt": "Prometheus metrics (server extension)"
+  },
+  {
+    "title": "GET /v1/models",
+    "url": "/docs/api/#get-v1-models",
+    "section": "API Endpoint",
+    "excerpt": "List models"
+  },
+  {
+    "title": "POST /v1/web-session",
+    "url": "/docs/api/#post-v1-web-session",
+    "section": "API Endpoint",
+    "excerpt": "Exchange a bearer API key for a loopback HttpOnly web session cookie (server extension)"
+  },
+  {
+    "title": "DELETE /v1/web-session",
+    "url": "/docs/api/#delete-v1-web-session",
+    "section": "API Endpoint",
+    "excerpt": "Revoke the current loopback web session cookie (server extension)"
+  },
+  {
+    "title": "GET /v1/system",
+    "url": "/docs/api/#get-v1-system",
+    "section": "API Endpoint",
+    "excerpt": "Process and host facts (server extension)"
+  },
+  {
+    "title": "POST /v1/chat/completions",
+    "url": "/docs/api/#post-v1-chat-completions",
+    "section": "API Endpoint",
+    "excerpt": "Chat completion"
+  },
+  {
+    "title": "POST /v1/messages",
+    "url": "/docs/api/#post-v1-messages",
+    "section": "API Endpoint",
+    "excerpt": "Anthropic Messages"
+  },
+  {
+    "title": "POST /v1/messages/count_tokens",
+    "url": "/docs/api/#post-v1-messages-count-tokens",
+    "section": "API Endpoint",
+    "excerpt": "Anthropic count_tokens"
+  },
+  {
+    "title": "POST /v1/completions",
+    "url": "/docs/api/#post-v1-completions",
+    "section": "API Endpoint",
+    "excerpt": "Text completion"
+  },
+  {
+    "title": "POST /v1/responses",
+    "url": "/docs/api/#post-v1-responses",
+    "section": "API Endpoint",
+    "excerpt": "Stateless OpenAI Responses API"
+  },
+  {
+    "title": "POST /v1/decision",
+    "url": "/docs/api/#post-v1-decision",
+    "section": "API Endpoint",
+    "excerpt": "Structured classification decision (server extension)"
+  },
+  {
+    "title": "POST /v1/score",
+    "url": "/docs/api/#post-v1-score",
+    "section": "API Endpoint",
+    "excerpt": "Conditional token and sequence scoring (server extension)"
+  },
+  {
+    "title": "POST /v1/token/encode",
+    "url": "/docs/api/#post-v1-token-encode",
+    "section": "API Endpoint",
+    "excerpt": "Tokenize text or chat messages (server extension)"
+  },
+  {
+    "title": "POST /v1/token/decode",
+    "url": "/docs/api/#post-v1-token-decode",
+    "section": "API Endpoint",
+    "excerpt": "Detokenize ids (server extension)"
+  },
+  {
+    "title": "POST /v1/apply-template",
+    "url": "/docs/api/#post-v1-apply-template",
+    "section": "API Endpoint",
+    "excerpt": "Render the chat template (server extension)"
+  },
+  {
+    "title": "POST /v1/spell-check",
+    "url": "/docs/api/#post-v1-spell-check",
+    "section": "API Endpoint",
+    "excerpt": "Report suspected misspellings (server extension)"
+  },
+  {
+    "title": "GET /v1/sampler-trace",
+    "url": "/docs/api/#get-v1-sampler-trace",
+    "section": "API Endpoint",
+    "excerpt": "Sampler trace of one reply (server extension)"
+  },
+  {
+    "title": "GET /v1/telemetry",
+    "url": "/docs/api/#get-v1-telemetry",
+    "section": "API Endpoint",
+    "excerpt": "GPU telemetry (server extension)"
+  },
+  {
+    "title": "GET /v1/recent-requests",
+    "url": "/docs/api/#get-v1-recent-requests",
+    "section": "API Endpoint",
+    "excerpt": "Recent request rows (server extension)"
+  },
+  {
+    "title": "GET /v1/logs",
+    "url": "/docs/api/#get-v1-logs",
+    "section": "API Endpoint",
+    "excerpt": "Server event ring (server extension)"
+  },
+  {
+    "title": "GET /v1/route-trace",
+    "url": "/docs/api/#get-v1-route-trace",
+    "section": "API Endpoint",
+    "excerpt": "Router staging trace (server extension)"
+  },
+  {
+    "title": "GET /v1/engines",
+    "url": "/docs/api/#get-v1-engines",
+    "section": "API Endpoint",
+    "excerpt": "List engines (server extension)"
+  },
+  {
+    "title": "POST /v1/engines",
+    "url": "/docs/api/#post-v1-engines",
+    "section": "API Endpoint",
+    "excerpt": "Start one engine at runtime (server extension)"
+  },
+  {
+    "title": "DELETE /v1/engines/{id}",
+    "url": "/docs/api/#delete-v1-engines-id",
+    "section": "API Endpoint",
+    "excerpt": "Stop one runtime-added engine (server extension)"
+  },
+  {
+    "title": "GET /v1/slo",
+    "url": "/docs/api/#get-v1-slo",
+    "section": "API Endpoint",
+    "excerpt": "Inspect runtime SLO configuration and status for all engines (server extension)"
+  },
+  {
+    "title": "GET /v1/engines/{id}/slo",
+    "url": "/docs/api/#get-v1-engines-id-slo",
+    "section": "API Endpoint",
+    "excerpt": "Inspect runtime SLO configuration and status for one engine (server extension)"
+  },
+  {
+    "title": "PUT /v1/engines/{id}/slo",
+    "url": "/docs/api/#put-v1-engines-id-slo",
+    "section": "API Endpoint",
+    "excerpt": "Replace runtime SLO configuration for one engine (server extension)"
+  },
+  {
+    "title": "PATCH /v1/engines/{id}/slo",
+    "url": "/docs/api/#patch-v1-engines-id-slo",
+    "section": "API Endpoint",
+    "excerpt": "Partially update runtime SLO configuration for one engine (server extension)"
+  },
+  {
+    "title": "POST /v1/engines/{id}/stage",
+    "url": "/docs/api/#post-v1-engines-id-stage",
+    "section": "API Endpoint",
+    "excerpt": "Start advisory predictive page-cache staging for a dormant managed engine (server extension)"
+  },
+  {
+    "title": "GET /v1/engines/{id}/moe-heat",
+    "url": "/docs/api/#get-v1-engines-id-moe-heat",
+    "section": "API Endpoint",
+    "excerpt": "Read cumulative per-(layer, expert) MoE routing-heat counts for one engine (server extension)"
+  },
+  {
+    "title": "GET /v1/cassettes",
+    "url": "/docs/api/#get-v1-cassettes",
+    "section": "API Endpoint",
+    "excerpt": "List MoE cassette state across all in-process engines (server extension)"
+  },
+  {
+    "title": "GET /v1/engines/{id}/cassettes",
+    "url": "/docs/api/#get-v1-engines-id-cassettes",
+    "section": "API Endpoint",
+    "excerpt": "List loaded MoE cassettes for one engine (server extension)"
+  },
+  {
+    "title": "POST /v1/engines/{id}/cassettes",
+    "url": "/docs/api/#post-v1-engines-id-cassettes",
+    "section": "API Endpoint",
+    "excerpt": "Validate and register a MoE cassette bundle from disk (server extension)"
+  },
+  {
+    "title": "POST /v1/engines/{id}/cassettes/select",
+    "url": "/docs/api/#post-v1-engines-id-cassettes-select",
+    "section": "API Endpoint",
+    "excerpt": "Switch the active MoE cassette at a step boundary (server extension)"
+  },
+  {
+    "title": "DELETE /v1/engines/{id}/cassettes/{cassette_id}",
+    "url": "/docs/api/#delete-v1-engines-id-cassettes-cassette-id",
+    "section": "API Endpoint",
+    "excerpt": "Unload an inactive MoE cassette from an engine (server extension)"
+  },
+  {
+    "title": "GET /v1/hf/search",
+    "url": "/docs/api/#get-v1-hf-search",
+    "section": "API Endpoint",
+    "excerpt": "Search the Hugging Face hub (server extension)"
+  },
+  {
+    "title": "GET /v1/hf/cache",
+    "url": "/docs/api/#get-v1-hf-cache",
+    "section": "API Endpoint",
+    "excerpt": "The local hub cache (server extension)"
+  },
+  {
+    "title": "DELETE /v1/hf/cache",
+    "url": "/docs/api/#delete-v1-hf-cache",
+    "section": "API Endpoint",
+    "excerpt": "Remove a cached repository from the local hub cache (server extension)"
+  },
+  {
+    "title": "GET /v1/hf/tree",
+    "url": "/docs/api/#get-v1-hf-tree",
+    "section": "API Endpoint",
+    "excerpt": "One hub revision's file list (server extension)"
+  },
+  {
+    "title": "GET /v1/hf/downloads",
+    "url": "/docs/api/#get-v1-hf-downloads",
+    "section": "API Endpoint",
+    "excerpt": "Hub download job statuses (server extension)"
+  },
+  {
+    "title": "POST /v1/hf/downloads",
+    "url": "/docs/api/#post-v1-hf-downloads",
+    "section": "API Endpoint",
+    "excerpt": "Start a hub download job (server extension)"
+  },
+  {
+    "title": "DELETE /v1/hf/downloads/{id}",
+    "url": "/docs/api/#delete-v1-hf-downloads-id",
+    "section": "API Endpoint",
+    "excerpt": "Cancel a hub download job (server extension)"
+  },
+  {
+    "title": "HTTP API",
+    "url": "/docs/reference/http-api/",
+    "section": "Reference",
+    "excerpt": "fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…",
+    "headings": "Routes | Authentication and multi-tenancy | Sampler trace | Chat completions | Responses | Completions | Scoring | Token, template and spell-check routes | Messages | Monitor routes | Engine accounting rows | Errors and engine states"
+  },
+  {
+    "title": "Configuration file",
+    "url": "/docs/reference/configuration/",
+    "section": "Reference",
+    "excerpt": "fifisrv --config <file> reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config…",
+    "headings": "Top level | Engine entry | Local storage | CUDA FP16 prefill attention | Flash-Next MLX prefill | qwen36 | Prefix cache on disk | GGUF content pinning (CUDA) | Host-memory KV cache (CUDA) | Tiered experts (CUDA) | gemma4 | slo | flash_next | nemotron | residency | fake"
+  },
+  {
+    "title": "Environment variables",
+    "url": "/docs/reference/environment/",
+    "section": "Reference",
+    "excerpt": "Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .",
+    "headings": "Build | Server | Model stores and the hub | Apple Silicon | NVIDIA CUDA (Qwen3.6, Flash-Next, Bolt) | Other families"
+  },
+  {
+    "title": "Models",
+    "url": "/docs/reference/models/",
+    "section": "Reference",
+    "excerpt": "The table lists the family ids this build accepts. Inkling 2 Mini has two entries, inkling2_mini and inkling2_loop . qwen is accepted as an alias of the…",
+    "headings": "SenseNova-Loop | SenseNova-Decision | Tokenizer files | Weight formats | Context limits | Thinking and reasoning effort"
+  },
+  {
+    "title": "Serve a model without a config file",
+    "url": "/docs/how-to/serve-a-model/",
+    "section": "How-to guides",
+    "excerpt": "fifisrv serve starts a single model from a local path, a model name, or a Hugging Face repository. It runs the same startup validation and memory admission…",
+    "headings": "What --model accepts | Options | Downloads"
+  },
+  {
+    "title": "Connect a client",
+    "url": "/docs/how-to/clients/",
+    "section": "How-to guides",
+    "excerpt": "fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages…",
+    "headings": "Find the model name | OpenAI SDK (Chat Completions and Responses) | Anthropic SDK | Control thinking and reasoning effort | Use tools | Route to a specific engine or stick a session | Current API limitations"
+  },
+  {
+    "title": "Use the web UI",
+    "url": "/docs/how-to/web-ui/",
+    "section": "How-to guides",
+    "excerpt": "fifi ships a zero-framework TypeScript web UI ( web/ ) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.",
+    "headings": "1. Build the frontend | 2. Launch with fifisrv serve | 3. Authentication on loopback | Try chat tools | 4. Live status bar | How the readings are taken | Status bar settings | Diagnostics panel | 5. Request inspector | 6. Frontend development workflow"
+  },
+  {
+    "title": "Diagnostics: doctor, check, and the support bundle",
+    "url": "/docs/how-to/diagnostics/",
+    "section": "How-to guides",
+    "excerpt": "Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.",
+    "headings": "Which surface answers which question | The support bundle"
+  },
+  {
+    "title": "Share one GPU across multiple models",
+    "url": "/docs/how-to/single-gpu-residency/",
+    "section": "How-to guides",
+    "excerpt": "Dynamic single-GPU model residency lets one fifisrv coordinator serve multiple large models on a single CUDA GPU by loading them on demand. Eligible cached…",
+    "headings": "How it works | Shared NVMe cache isolation | Example: Qwen3.6, Inkling 2 Mini, and Raon-1 on one 24 GB GPU | Inspecting switches and drain receipts | Proactive staging hint"
+  },
+  {
+    "title": "Run Qwen3.6",
+    "url": "/docs/how-to/qwen36/",
+    "section": "How-to guides",
+    "excerpt": "Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the…",
+    "headings": "On a Mac (Apple Silicon) | Option A: Native Metal with GGUF (M4 Max 36 GB+) | Option B: MLX 4-bit with the shipped 36 GB config | On an NVIDIA GPU (RTX 3090 24 GB example) | Conversation prefix reuse | Troubleshooting startup refusals"
+  },
+  {
+    "title": "Run Nemotron 3.5 Super",
+    "url": "/docs/how-to/nemotron/",
+    "section": "How-to guides",
+    "excerpt": "Nemotron 3.5 Super is a 120B-parameter mixture-of-experts model with 12B active parameters. fifi runs its NVFP4 checkpoint on Linux with an NVIDIA GPU. The…",
+    "headings": "Steps | Check results on the CPU | See also"
+  },
+  {
+    "title": "Run Flint",
+    "url": "/docs/how-to/flint/",
+    "section": "How-to guides",
+    "excerpt": "Flint (including Flint v1.1) is a mixture-of-experts model with 39.8B parameters, 2.5B of them active per token. fifi serves Flint GGUF checkpoints natively…",
+    "headings": "GGUF on NVIDIA CUDA (native-cuda) or Apple Silicon Metal (native-metal) | Safetensors on Apple Silicon MLX (native-mlx) | See also"
+  },
+  {
+    "title": "Run Inkling 2 Mini on Apple Silicon",
+    "url": "/docs/how-to/inkling/",
+    "section": "How-to guides",
+    "excerpt": "The inkling2_mini family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend ( --features native-metal ) is the default on…",
+    "headings": "Start with safetensors (recommended on M4 Max) | Start with GGUF (MLX path) | Memory and runtime controls | Check serving"
+  },
+  {
+    "title": "Run Inkling 2 Mini on CPU or CUDA",
+    "url": "/docs/how-to/inkling-loop/",
+    "section": "How-to guides",
+    "excerpt": "The inkling2_loop family runs Inkling 2 Mini on one NVIDIA CUDA GPU or on a 64-bit CPU. It serves raw completions, chat, and tool calls with one active…",
+    "headings": "Start with a configuration file | Common options"
+  },
+  {
+    "title": "Architecture",
+    "url": "/docs/explanation/architecture/",
+    "section": "Explanation",
+    "excerpt": "This page describes the structure of the fifi engine at commit d21c3a79e8 . It makes no performance claim. Benchmarks carries the measured numbers.",
+    "headings": "Subsystems | Request path | Admission | Execution contracts | Model families | State and reuse | Memory accounting | Kernels and backends"
+  },
+  {
+    "title": "How fifi plans memory",
+    "url": "/docs/explanation/memory/",
+    "section": "Explanation",
+    "excerpt": "fifi computes how much memory a model needs before loading it. A plan that does not fit makes the engine refuse to load, and the server log names the part…",
+    "headings": "What takes memory | Qwen3.6 KV cache | On Apple Silicon (Metal and MLX) | On NVIDIA CUDA | Progressive physical KV on constrained GPUs | Host-RAM cold KV attention (experimental, opt-in) | On NVIDIA Jetson / Tegra unified memory (nvmap_page_pool) | Bolt (gemma4) | Flint (Apple Silicon MLX) | Nemotron 3.5 Super"
+  },
+  {
+    "title": "How conversation reuse works",
+    "url": "/docs/explanation/prefix-reuse/",
+    "section": "Explanation",
+    "excerpt": "Chat clients send the whole conversation again on every turn. Without reuse, the engine reads every token of that history again. The wait for the first…",
+    "headings": "Turning reuse on | Matching the prompt | Where saved prefixes live | Support matrix | Observing reuse in API responses and logs"
+  },
+  {
+    "title": "Benchmarks",
+    "url": "/docs/explanation/benchmarks/",
+    "section": "Explanation",
+    "excerpt": "This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run…",
+    "headings": "At a glance | What the terms mean | Prompt reading and token generation on one RTX 3090 (24 GB) | Prompt speed | Token speed by context length | Context capacity on one 24 GB card | State reuse across turns | Concurrent requests | Prompt reading, token generation and memory on an Apple M4 Max (36 GB) | Conditions across other models | Numerical quality | How to reproduce"
+  },
+  {
+    "title": "fifi and llama.cpp next-token divergence",
+    "url": "/docs/explanation/kld-vs-llamacpp/",
+    "section": "Explanation",
+    "excerpt": "This report compares next-token probability distributions between fifi and llama.cpp on identical weights and token sequences.",
+    "headings": "Setup | Results | Findings | Limits"
+  },
+  {
+    "title": "Current status",
+    "url": "/docs/explanation/status/",
+    "section": "Explanation",
+    "excerpt": "As of 15 December 2026, fifi tracks four distinct engineering states for every model and optimization path: merged (in tree), measured (benchmarked on…",
+    "headings": "Capability support | Per-family qualification matrix | Operational guardrails and explicit refusals"
+  }
+]

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connect a client — fifi Docs</title>
+    <meta name="description" content="fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/how-to/clients/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Connect a client — fifi Docs">
+    <meta property="og:description" content="fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages…">
+    <meta property="og:url" content="https://fifillm.com/docs/how-to/clients/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Connect a client — fifi Docs">
+    <meta name="twitter:description" content="fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Connect a client \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/how-to/clients/",
+      "description": "fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Connect a client \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect a client",
+          "item": "https://fifillm.com/docs/how-to/clients/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Connect a client</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/" aria-current="page" class="active">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Connect a client</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/clients.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="connect-a-client">Connect a client</h1>
+<p><code>fifisrv</code> speaks the OpenAI Chat Completions API (<code>/v1/chat/completions</code>), the stateless OpenAI Responses API (<code>/v1/responses</code>), and the Anthropic Messages API (<code>/v1/messages</code>). Standard SDKs and coding agents connect with their base URL and API key pointed at the server.
+The examples below use <code>http://127.0.0.1:18791</code> and <code>fifi-q36</code>. Replace <code>my-secret-key</code> with the server's configured API key. <code>fifisrv serve</code> prints the path of a generated loopback key at startup. Read the key from that file.</p>
+<h2 id="find-the-model-name">Find the model name</h2>
+<div class="docs-code-block"><pre><code class="language-sh">curl http://127.0.0.1:18791/v1/models -H &quot;Authorization: Bearer $ENGINESRV_API_KEY&quot;
+</code></pre></div>
+<p>Each entry's <code>id</code> is a valid <code>model</code> name: <code>engines[].model</code>, or <code>engines[].family</code> without <code>model</code>.</p>
+<h2 id="openai-sdk-chat-completions-and-responses">OpenAI SDK (Chat Completions and Responses)</h2>
+<div class="docs-code-block"><pre><code class="language-python">from openai import OpenAI
+
+client = OpenAI(base_url=&quot;http://127.0.0.1:18791/v1&quot;, api_key=&quot;my-secret-key&quot;)
+
+reply = client.chat.completions.create(
+    model=&quot;fifi-q36&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Write a haiku about cats.&quot;}],
+)
+print(reply.choices[0].message.content)
+
+resp = client.responses.create(
+    model=&quot;fifi-q36&quot;,
+    input=&quot;Summarize why integer KV quantization saves memory bandwidth.&quot;,
+)
+print(resp.output_text)
+</code></pre></div>
+<p>Add <code>stream=True</code> on either route to stream server-sent events. CLI tools built on the OpenAI SDK read <code>OPENAI_BASE_URL</code> and <code>OPENAI_API_KEY</code>:</p>
+<div class="docs-code-block"><pre><code class="language-sh">export OPENAI_BASE_URL=http://127.0.0.1:18791/v1
+export OPENAI_API_KEY=my-secret-key
+</code></pre></div>
+<h2 id="anthropic-sdk">Anthropic SDK</h2>
+<div class="docs-code-block"><pre><code class="language-python">import anthropic
+
+client = anthropic.Anthropic(base_url=&quot;http://127.0.0.1:18791&quot;, api_key=&quot;my-secret-key&quot;)
+
+message = client.messages.create(
+    model=&quot;fifi-q36&quot;,
+    max_tokens=1024,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Write a haiku about cats.&quot;}],
+)
+print(message.content[0].text)
+</code></pre></div>
+<p>The <code>/v1/messages</code> routes accept <code>x-api-key</code> or <code>Authorization: Bearer</code>. Tools built on the Anthropic SDK usually read <code>ANTHROPIC_BASE_URL</code> and <code>ANTHROPIC_API_KEY</code>.</p>
+<h2 id="control-thinking-and-reasoning-effort">Control thinking and reasoning effort</h2>
+<p>Models with reasoning support expose their exact capabilities under <code>engines[].capabilities.thinking</code> on <code>GET /v1/system</code>:</p>
+<ul>
+<li><strong>OpenAI Chat Completions</strong>: send <code>"reasoning_effort"</code> (for example <code>"none"</code> or <code>"high"</code>), <code>"chat_template_kwargs": {"enable_thinking": false}</code>, or <code>"x-thinking": "off"</code>. <code>"on"</code> and <code>"default"</code> also work. Pass extensions via <code>extra_body</code> in Python. Reasoning text returns in <code>reasoning_content</code>.</li>
+<li><strong>OpenAI Responses</strong>: send <code>"reasoning": {"effort": "high"}</code> (or <code>"none"</code>). Reasoning items return as <code>type: "reasoning"</code>.</li>
+<li><strong>Anthropic Messages</strong>: send <code>"thinking": {"type": "enabled"}</code> (or <code>"adaptive"</code> / <code>"disabled"</code>). Reasoning returns in <code>thinking</code> content blocks.</li>
+</ul>
+<h2 id="use-tools">Use tools</h2>
+<p>Send function tools in the standard format of each API. <code>tool_choice</code> accepts <code>"auto"</code> and <code>"none"</code>.</p>
+<h2 id="route-to-a-specific-engine-or-stick-a-session">Route to a specific engine or stick a session</h2>
+<p>With multiple engines that share a <code>model</code> name, the server picks the first matching entry.
+- Send <code>"x-engine": "q36"</code> in the request body to target an engine by <code>id</code>.
+- Send <code>"x-session": "my-session-id"</code> (<code>1</code> to <code>128</code> ASCII graphic characters) to bind that session ID to the chosen engine in an in-memory LRU map (256 entries). Subsequent requests with the same <code>x-session</code> stick to that engine. An unbound <code>x-session</code> without <code>model</code> or <code>x-engine</code> returns <code>404</code>.</p>
+<h2 id="current-api-limitations">Current API limitations</h2>
+<ul>
+<li><strong>No constrained JSON / grammar decoding</strong>: <code>response_format</code> of <code>json_object</code> or <code>json_schema</code> (and <code>text.format</code> schemas on <code>/v1/responses</code>) returns <code>400</code>.</li>
+<li><strong>No forced tool calls</strong>: <code>tool_choice</code> values of <code>"required"</code>, <code>"any"</code>, <code>"tool"</code>, or a named function return <code>400</code>.</li>
+<li><strong>Stateless Responses API only</strong>: <code>/v1/responses</code> requires <code>store</code> to be <code>false</code> or omitted. <code>previous_response_id</code>, <code>conversation</code>, <code>background: true</code>, and hosted built-in tools return <code>400</code>.</li>
+</ul>
+<p>See the <a href="/docs/reference/http-api/">HTTP API reference</a> for every route and field.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/serve-a-model/"><small>← Previous</small><span>Serve without a config</span></a><a class="docs-pager-link next" href="/docs/how-to/web-ui/"><small>Next →</small><span>Use the web UI</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#find-the-model-name">Find the model name</a></li><li class="toc-top"><a href="#openai-sdk-chat-completions-and-responses">OpenAI SDK (Chat Completions and Responses)</a></li><li class="toc-top"><a href="#anthropic-sdk">Anthropic SDK</a></li><li class="toc-top"><a href="#control-thinking-and-reasoning-effort">Control thinking and reasoning effort</a></li><li class="toc-top"><a href="#use-tools">Use tools</a></li><li class="toc-top"><a href="#route-to-a-specific-engine-or-stick-a-session">Route to a specific engine or stick a session</a></li><li class="toc-top"><a href="#current-api-limitations">Current API limitations</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

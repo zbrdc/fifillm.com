@@ -32,6 +32,7 @@ done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+python3 scripts/build_docs.py --check
 python3 scripts/cassette_ctl.py build
 python3 scripts/cassette_ctl.py validate
 
@@ -154,6 +155,17 @@ SH
 echo "Verifying public HTTPS endpoints..."
 for url in \
   https://fifillm.com/ \
+  https://fifillm.com/docs/ \
+  https://fifillm.com/docs/getting-started/ \
+  https://fifillm.com/docs/api/ \
+  https://fifillm.com/docs/docs.css \
+  https://fifillm.com/docs/docs.js \
+  https://fifillm.com/docs/openapi.yaml \
+  https://fifillm.com/docs/openapi.json \
+  https://fifillm.com/docs/search-index.json \
+  https://fifillm.com/docs/reference/http-api/ \
+  https://fifillm.com/docs/reference/configuration/ \
+  https://fifillm.com/docs/explanation/architecture/ \
   https://fifillm.com/analytics.js \
   https://fifillm.com/theme.js \
   https://fifillm.com/tools/ \

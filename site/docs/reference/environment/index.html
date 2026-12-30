@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Environment variables — fifi Docs</title>
+    <meta name="description" content="Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/reference/environment/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Environment variables — fifi Docs">
+    <meta property="og:description" content="Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .">
+    <meta property="og:url" content="https://fifillm.com/docs/reference/environment/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Environment variables — fifi Docs">
+    <meta name="twitter:description" content="Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Environment variables \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/reference/environment/",
+      "description": "Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Environment variables \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Environment variables",
+          "item": "https://fifillm.com/docs/reference/environment/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Environment variables</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/" aria-current="page" class="active">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Environment variables</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/environment.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="environment-variables">Environment variables</h1>
+<p>Set serving variables before starting <code>fifisrv</code>, unless an entry says otherwise.
+The API key variable comes from <code>api_key_env</code> in the <a href="/docs/reference/configuration/">configuration file</a>.</p>
+<p>Two kinds of values appear below:</p>
+<ul>
+<li>An unset <strong>switch</strong> keeps its default. A set switch is on only for <code>1</code>, <code>true</code>, or <code>on</code> (ignoring spaces and case). Any other value turns it off.</li>
+<li>A variable with <strong>accepted values</strong> refuses startup when set to anything else, unless the table says otherwise.</li>
+</ul>
+<p>Internal diagnostics, tracing, and experimental kernel flags are not part of this reference.</p>
+<h2 id="build">Build</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFERENCE_CUDA_ARCHS</code></td>
+<td><code>75,86,89</code> (<code>72</code> on aarch64)</td>
+<td>GPU architecture targets of CUDA kernels for <code>cargo build --features native-cuda</code>. The default covers RTX 20, 30, and 40 series. A single target such as <code>86</code> builds faster and smaller. Modern targets (<code>75</code> and newer) build on CUDA 12.1+ and CUDA 13+; legacy <code>72</code> (Jetson Xavier) requires CUDA 12.x. Native <code>120</code> for RTX 50 series needs CUDA 12.8 or newer.</td>
+</tr>
+<tr>
+<td><code>FIFI_CUDA_LINEINFO</code></td>
+<td>unset (off)</td>
+<td>Adds <code>-lineinfo</code> to <code>nvcc</code> flags during <code>cargo build --features native-cuda</code> for <code>compute-sanitizer</code> and profilers. Leave unset for standard builds. Rebuild to change.</td>
+</tr>
+</tbody>
+</table></div>
+<p>NVIDIA documents <a href="https://developer.nvidia.com/cuda/gpus">GPU compute capabilities</a>, <a href="https://docs.nvidia.com/cuda/archive/12.8.1/blackwell-compatibility-guide/index.html">PTX compatibility rules</a>, and <a href="https://docs.nvidia.com/cuda/archive/12.8.2/cuda-features-archive/index.html">CUDA 12.8 compiler support for SM 120</a>.</p>
+<h2 id="server">Server</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENGINESRV_WARM_TURNS</code></td>
+<td>on (switch)</td>
+<td>With <code>prefix_reuse</code>, remembers the last conversation's tokens so the next turn only tokenizes new messages.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_SEED_RESENDS</code></td>
+<td>on (switch)</td>
+<td>With warm turns on, keeps token IDs of a freshly rendered prompt so an identical retry skips rendering and tokenization.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_RESEND_EXTRA_BYTES</code></td>
+<td><code>0</code></td>
+<td>With seeded resends on, keeps one displaced conversation's token result if its allocation fits this per-engine byte budget.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_PREFIX_BLOCK_MATCH</code></td>
+<td>on (switch)</td>
+<td>With <code>prefix_reuse</code>, saves one block checkpoint at a multiple of <code>ENGINESRV_PREFIX_BLOCK_TOKENS</code> before the conversation end.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_PREFIX_BLOCK_TOKENS</code></td>
+<td>4,096</td>
+<td>Spacing of block cut points, in tokens. Values below 1 select the default.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_CACHE_USAGE</code></td>
+<td>on</td>
+<td>Report reused prompt tokens in API usage fields. Only <code>1</code>, <code>true</code>, and <code>on</code> keep it on when set.</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_THINK_REPLAY</code></td>
+<td>on (switch)</td>
+<td>Keep reasoning that clients resend with earlier assistant turns across tool-calling loops on reasoning-capable families (<code>0</code> forces off).</td>
+</tr>
+<tr>
+<td><code>ENGINESRV_NOTICE_TOOLWRAP</code></td>
+<td>on (switch)</td>
+<td>With think replay on, render system messages after an assistant turn as tool responses so chat templates preserve prior reasoning.</td>
+</tr>
+<tr>
+<td><code>FIFI_STEP_YARN_FACTOR</code></td>
+<td>unset</td>
+<td>Opt-in RoPE YaRN scaling factor (for example <code>2.0</code> for 512K context) on shared-step Qwen3.6 CUDA/Metal and Flash-Next CUDA starts.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="model-stores-and-the-hub">Model stores and the hub</h2>
+<p>Read by <code>fifisrv serve</code> when <code>--model</code> is a name, and by the model page of the web console. See <a href="/docs/how-to/serve-a-model/">Serve a model without a config file</a>.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIFI_MODELS_DIR</code></td>
+<td><code>~/models</code></td>
+<td>The models directory, searched first for a model named without a path.</td>
+</tr>
+<tr>
+<td><code>OLLAMA_MODELS</code></td>
+<td><code>~/.ollama/models</code></td>
+<td>The Ollama store, searched second.</td>
+</tr>
+<tr>
+<td><code>FIFI_HF_HUB</code></td>
+<td>unset</td>
+<td>Location of the Hugging Face hub cache. Wins over <code>HF_HUB_CACHE</code>, which wins over <code>HF_HOME/hub</code>.</td>
+</tr>
+<tr>
+<td><code>FIFI_HF_ENDPOINT</code></td>
+<td>unset</td>
+<td>Hub address for a mirror. Wins over <code>HF_ENDPOINT</code>.</td>
+</tr>
+<tr>
+<td><code>HF_TOKEN</code></td>
+<td>unset</td>
+<td>Access token for gated or private repositories. Reads <code>HUGGING_FACE_HUB_TOKEN</code> when unset.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="apple-silicon">Apple Silicon</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIFI_MLX_AUTO_BUDGET</code></td>
+<td>off, on for Inkling</td>
+<td><code>1</code> sizes prefill from Metal's recommended working set at startup for one MLX model per server. <code>0</code> opts out for Inkling unless a ceiling is set.</td>
+</tr>
+<tr>
+<td><code>FIFI_MLX_WORKING_SET_MIB</code></td>
+<td>unset</td>
+<td>Positive integer ceiling for an MLX memory budget, in MiB. Caps the budget at the lowest of host budget, Metal working set, and this value.</td>
+</tr>
+<tr>
+<td><code>FIFI_INKLING2_MINI_MLX</code></td>
+<td>on</td>
+<td>Unset or <code>1</code> enables the Apple Silicon MLX fallback for <a href="/docs/how-to/inkling/">Inkling 2 Mini text serving</a> when native Metal is not selected (<code>0</code> disables).</td>
+</tr>
+<tr>
+<td><code>FIFI_Q36_METAL</code></td>
+<td>automatic</td>
+<td>Native Metal serving for Qwen3.6-35B-A3B on Apple Silicon: automatic default-on on qualified Apple M4 Max (<code>&gt;= 28 GiB</code> working set, <code>&lt;= 262,144</code> context); <code>0</code> rolls back to MLX, <code>1</code> opts in on other Apple Silicon SKUs or contexts.</td>
+</tr>
+<tr>
+<td><code>FIFI_MELLUM_METAL</code></td>
+<td>automatic</td>
+<td>Native Metal serving for Mellum 2.1 on Apple Silicon: automatic default-on on qualified Apple M4 Max (<code>&gt;= 28 GiB</code> working set, <code>&lt;= 32,768</code> context); <code>0</code> rolls back to MLX, <code>1</code> opts in above 32K or on other SKUs.</td>
+</tr>
+<tr>
+<td><code>FIFI_MUSE_METAL</code></td>
+<td>automatic</td>
+<td>Native Metal GGUF serving for Muse Glimmer 1.5 on Apple Silicon. Automatic default-on on qualified Apple M4 Max (<code>&gt;= 28 GiB</code> working set, <code>&lt;= 262,144</code> context). <code>0</code> disables. <code>1</code> opts in on other Apple Silicon SKUs (<code>--features native-metal</code>).</td>
+</tr>
+<tr>
+<td><code>FIFI_INKLING2_MINI_METAL</code></td>
+<td>automatic</td>
+<td>Native Metal serving for Inkling 2 Mini safetensors on Apple Silicon: automatic default-on on qualified Apple M4 Max (<code>&gt;= 28 GiB</code> working set, <code>&lt;= 262,144</code> F16 context); <code>0</code> rolls back to MLX, <code>1</code> opts in above 256K or on other SKUs.</td>
+</tr>
+<tr>
+<td><code>FIFI_INKLING2_MINI_METAL_PREFIX_REUSE</code></td>
+<td>automatic</td>
+<td>Native Metal prefix reuse for Inkling 2 Mini: automatic default-on inside the qualified M4 Max <code>&lt;= 262,144</code> envelope when <code>prefix_reuse</code> is enabled; <code>0</code> disables, <code>1</code> opts in outside the envelope.</td>
+</tr>
+<tr>
+<td><code>FIFI_MLX_CANONICAL_SNAPSHOT</code></td>
+<td>on</td>
+<td>Canonical <code>step-state-v2</code> incremental <code>PageChunk</code> snapshots for MLX disk persistence, with an explicit <code>FIFI_KV_CACHE</code> setting. Applies to Qwen3.6 MLX and, with <code>FIFI_FLINT_PREFIX_REUSE=1</code>, Flint MLX. <code>0</code>, <code>false</code>, <code>off</code> or <code>no</code> rolls back to whole-layer <code>Pages</code>.</td>
+</tr>
+<tr>
+<td><code>FIFI_Q36_MLX_DISK_EXPERTS</code></td>
+<td>automatic</td>
+<td>Where Qwen3.6 keeps routed experts (<code>1</code> forces disk streaming, <code>0</code> forces residency, unset chooses automatically from the budget).</td>
+</tr>
+<tr>
+<td><code>Q36_CACHE_LIMIT</code></td>
+<td>none</td>
+<td>Fallback for <code>cache_limit_bytes</code>, in bytes.</td>
+</tr>
+<tr>
+<td><code>Q36_FUSED_PREFILL</code></td>
+<td>on</td>
+<td>Fused kernels for prompt processing (<code>0</code>, <code>false</code>, <code>off</code>, or <code>no</code> turn them off).</td>
+</tr>
+<tr>
+<td><code>Q36_FLASH_PREFILL</code></td>
+<td>on</td>
+<td>Fused flash-prefill kernel for composite prefix attention. <code>0</code> turns it off.</td>
+</tr>
+<tr>
+<td><code>Q36_FLASH_DELTA</code></td>
+<td>on</td>
+<td>Flash-delta chunked WY-form kernel for prefill chunks &gt;= 16 rows (<code>0</code>, <code>false</code>, <code>off</code>, or <code>no</code> turn it off).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nvidia-cuda-qwen36-flash-next-bolt">NVIDIA CUDA (Qwen3.6, Flash-Next, Bolt)</h2>
+<p>For disk prefix-cache variables (<code>FIFI_KV_CACHE_*</code>), see <a href="/docs/reference/configuration/#prefix-cache-on-disk">Prefix cache on disk</a>.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Accepted values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Q36_VERIFY_GGUF_SHA256</code></td>
+<td><code>0</code></td>
+<td><code>0</code>, <code>1</code></td>
+<td><code>1</code> checks the built-in GGUF SHA-256 at load. Explicit <code>qwen36.gguf_sha256</code> overrides this.</td>
+</tr>
+<tr>
+<td><code>Q36_ALLOW_UNPINNED_GGUF</code></td>
+<td><code>1</code></td>
+<td><code>0</code>, <code>1</code></td>
+<td><code>0</code> serves only the pinned file. <code>1</code> or unset serves the directory's largest valid <code>.gguf</code> when the pinned file is absent.</td>
+</tr>
+<tr>
+<td><code>Q36_CUDA_CHUNK_PREFILL</code></td>
+<td><code>1</code></td>
+<td><code>0</code>, <code>1</code></td>
+<td><code>0</code> processes the prompt one token at a time instead of in chunks (specialist <code>QwenResidentStep</code>). The shared <code>LoopStep</code> route chunks every prefill and refuses an explicit <code>0</code> at start, naming <code>FIFI_Q36_SHARED_STEP=0</code>. Start-up refuses an unrecognized value before the start decides whether the int8 cache is usable; that decision would otherwise count it as <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>Q36_CUDA_CHUNK_ROWS</code></td>
+<td><code>1024</code></td>
+<td><code>16</code>, <code>128</code>, <code>512</code>, <code>1024</code>, <code>2048</code></td>
+<td>Prompt chunk size in rows on both shared <code>LoopStep</code> and specialist <code>QwenResidentStep</code> (<code>piece_rows * hidden &lt;= 4,194,304</code>).</td>
+</tr>
+<tr>
+<td><code>Q36_CUDA_PINNED_PREFIX</code></td>
+<td>on</td>
+<td>only <code>1</code> is on</td>
+<td>Any other value keeps saved prefixes in pageable host memory and turns off the GPU copy.</td>
+</tr>
+<tr>
+<td><code>Q36_CUDA_PINNED_PREFIX_BYTES</code></td>
+<td>smaller of 9 slots and half of available host memory</td>
+<td>byte count</td>
+<td>Size of the pinned host pool for saved prefixes (up to 8 retained prefixes). <code>0</code> keeps none.</td>
+</tr>
+<tr>
+<td><code>Q36_CUDA_PAGED_DEVICE_FIRST</code></td>
+<td><code>0</code></td>
+<td><code>0</code>, <code>1</code></td>
+<td>With <code>kv_offload_host_bytes</code>: keep as much of the KV cache on the GPU as fits after a 1 GiB reserve.</td>
+</tr>
+<tr>
+<td><code>FLASH_NEXT_ARTIFACT_MANIFEST</code></td>
+<td>unset</td>
+<td>path</td>
+<td>Path of the Flash-Next artifact manifest, read once at engine start.</td>
+</tr>
+<tr>
+<td><code>FLASH_NEXT_CACHE_LIMIT</code></td>
+<td>unset</td>
+<td>byte count</td>
+<td>Flash-Next cache limit in bytes, read once at engine start.</td>
+</tr>
+<tr>
+<td><code>INFERENCE_FLASH_NEXT_PREFIX_RESUME</code></td>
+<td>on</td>
+<td>switch</td>
+<td>Prefix reuse for Flash-Next CUDA (<code>0</code>/<code>false</code>/<code>off</code> opt out). Needs <code>prefix_reuse</code> enabled or unset. An unrecognized value turns it off.</td>
+</tr>
+<tr>
+<td><code>FIFI_BOLT_ATTN_SPLIT</code></td>
+<td>on</td>
+<td>switch</td>
+<td>Split decode attention for Bolt resident CUDA and <code>GemmaStep</code> (<code>0</code> or <code>off</code> restores single-pass kernel).</td>
+</tr>
+<tr>
+<td><code>FIFI_BOLT_ATTN_SPLITS</code></td>
+<td>device-derived</td>
+<td><code>1</code> to <code>128</code></td>
+<td>Overrides Bolt resident CUDA and <code>GemmaStep</code> decode attention split count. Changes prefix keys on Bolt resident CUDA.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="other-families">Other families</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Accepted values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIFI_SENSENOVA_CUDA</code></td>
+<td>off</td>
+<td>only <code>1</code> is on</td>
+<td>Serves SenseNova-Loop from one CUDA device instead of the CPU (needs <code>native-cuda</code>).</td>
+</tr>
+<tr>
+<td><code>FIFI_FLINT_MLX_CONTEXT_LIMIT</code></td>
+<td><code>32768</code></td>
+<td><code>513..=262144</code> (integer)</td>
+<td>Flint context limit on Apple Silicon, admitted continuously against physical unified memory capacity and weights. Malformed, out-of-range, or un-admittable values refuse startup cleanly.</td>
+</tr>
+<tr>
+<td><code>FIFI_FLINT_MLX_BATCH_PREFILL</code></td>
+<td><code>1024</code></td>
+<td><code>1024</code>, <code>512</code>, <code>0</code></td>
+<td>Flint prompt chunk size (<code>0</code> = one token at a time). Any other value selects 512.</td>
+</tr>
+<tr>
+<td><code>FIFI_FLINT_PREFIX_REUSE</code></td>
+<td>on (GGUF CUDA/Metal); off (MLX)</td>
+<td>switch</td>
+<td>Automatic on qualified Flint GGUF (CUDA/Metal) when <code>prefix_reuse</code> is omitted (<code>0</code> rolls back), with optional disk persistence when <code>kv_cache</code> is configured. On Flint MLX safetensors, remains opt-in (<code>1</code> + <code>"prefix_reuse": true</code>), with disk persistence armed through <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code>.</td>
+</tr>
+<tr>
+<td><code>FIFI_FLINT_PREFIX_BUDGET_BYTES</code></td>
+<td>physical memory minus weights and reserve</td>
+<td>positive byte count</td>
+<td>Memory cap for Flint prefix snapshots. <code>0</code> or an unreadable value refuses startup.</td>
+</tr>
+<tr>
+<td><code>FIFI_NEM35_CPU_NEON</code></td>
+<td>off</td>
+<td><code>1</code></td>
+<td>Uses Arm NEON NVFP4 dot product in the mapped CPU expert pool for Nemotron 3.5 on Apple Silicon.</td>
+</tr>
+</tbody>
+</table></div>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/reference/configuration/"><small>← Previous</small><span>Configuration file</span></a><a class="docs-pager-link next" href="/docs/reference/models/"><small>Next →</small><span>Models</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#build">Build</a></li><li class="toc-top"><a href="#server">Server</a></li><li class="toc-top"><a href="#model-stores-and-the-hub">Model stores and the hub</a></li><li class="toc-top"><a href="#apple-silicon">Apple Silicon</a></li><li class="toc-top"><a href="#nvidia-cuda-qwen36-flash-next-bolt">NVIDIA CUDA (Qwen3.6, Flash-Next, Bolt)</a></li><li class="toc-top"><a href="#other-families">Other families</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuration file — fifi Docs</title>
+    <meta name="description" content="fifisrv --config &lt;file&gt; reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/reference/configuration/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Configuration file — fifi Docs">
+    <meta property="og:description" content="fifisrv --config &lt;file&gt; reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config…">
+    <meta property="og:url" content="https://fifillm.com/docs/reference/configuration/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Configuration file — fifi Docs">
+    <meta name="twitter:description" content="fifisrv --config &lt;file&gt; reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Configuration file \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/reference/configuration/",
+      "description": "fifisrv --config <file> reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Configuration file \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Configuration file",
+          "item": "https://fifillm.com/docs/reference/configuration/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Configuration file</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/" aria-current="page" class="active">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Configuration file</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/configuration.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="configuration-file">Configuration file</h1>
+<p><code>fifisrv --config &lt;file&gt;</code> reads one JSON file.
+Startup refuses unknown keys, out-of-range values, and models that do not fit in memory.
+Use <code>fifisrv config validate &lt;file&gt;</code>, <code>fifisrv --check-config &lt;file&gt;</code>, or <code>fifisrv config effective &lt;file&gt;</code> to check a configuration without loading weights.</p>
+<p>Example files live in <a href="https://github.com/zbrdc/fifi/blob/main/engine/config/README.md"><code>engine/config</code></a>.</p>
+<h2 id="top-level">Top level</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listen</code></td>
+<td>yes</td>
+<td></td>
+<td>Loopback address and port, for example <code>127.0.0.1:18791</code> (<code>127.0.0.1</code> or <code>::1</code> only). Startup refuses port <code>8788</code>.</td>
+</tr>
+<tr>
+<td><code>api_key_env</code></td>
+<td>yes</td>
+<td></td>
+<td>Name of the environment variable holding the primary operator API key. Startup fails if unset or empty.</td>
+</tr>
+<tr>
+<td><code>tenant_keys_env</code></td>
+<td>no</td>
+<td><code>{}</code></td>
+<td>Map of <code>tenant_id</code> (<code>[A-Za-z0-9_-]{1,64}</code>, <code>"default"</code> reserved) to environment variable names holding per-tenant bearer keys. Isolates <code>/v1/sampler-trace</code> rings per tenant and restricts <code>/v1/slo*</code> to the primary operator key.</td>
+</tr>
+<tr>
+<td><code>prefix_reuse</code></td>
+<td>no</td>
+<td>unset</td>
+<td>Reuses finished conversation prefixes. Unset uses each family's qualified default: on for Qwen3.6 CUDA (unless <code>tiered</code> or <code>Q36_P2P_PREFIX=1</code>), Flash-Next CUDA, Bolt (<code>gemma4</code>) CUDA, Inkling 2 Loop CUDA, Raon-1 CUDA, Muse Glimmer CUDA, Flint GGUF on CUDA and Apple Silicon Metal, and Qwen3.6 on Apple Silicon MLX when host memory fits; off elsewhere. <code>true</code> or <code>false</code> sets every engine that omits its own <code>prefix_reuse</code>; Flint still honors <code>FIFI_FLINT_PREFIX_REUSE</code>, and Inkling 2 Mini native Metal still requires its qualified envelope.</td>
+</tr>
+<tr>
+<td><code>sample_trace</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Permits requests on <code>/v1/chat/completions</code> to arm candidate-probability capture via <code>"x-sample-trace": true</code>.</td>
+</tr>
+<tr>
+<td><code>supervised_engines</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Enables dynamic engine start/stop (<code>POST /v1/engines</code> and <code>DELETE /v1/engines/{id}</code>), spawning supervised worker processes for families whose device allocations persist for the process lifetime.</td>
+</tr>
+<tr>
+<td><code>residency</code></td>
+<td>no</td>
+<td>off</td>
+<td>Opt-in single-GPU dynamic model residency. Swaps supervised worker processes on demand while persisting each model's prefixes on disk. See <a href="#residency"><code>residency</code></a> and <a href="/docs/how-to/single-gpu-residency/">Share one GPU across multiple models</a>.</td>
+</tr>
+<tr>
+<td><code>web_dir</code></td>
+<td>no</td>
+<td></td>
+<td>Path to built web frontend (<code>web/dist</code>). Serves public <code>GET /</code> (<code>index.html</code>) and <code>GET /assets/...</code> plus loopback <code>/v1/web-session</code>. Requires <code>index.html</code>.</td>
+</tr>
+<tr>
+<td><code>engines</code></td>
+<td>yes</td>
+<td></td>
+<td>Non-empty array of engine objects to serve.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="engine-entry">Engine entry</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td>Unique engine identifier. Clients can target it directly with <code>"x-engine"</code>.</td>
+</tr>
+<tr>
+<td><code>family</code></td>
+<td>yes</td>
+<td>Model family name. See <a href="/docs/reference/models/">Models</a>.</td>
+</tr>
+<tr>
+<td><code>model_dir</code></td>
+<td>yes</td>
+<td>Checkpoint directory or <code>.gguf</code> file on local storage. See <a href="#local-storage">Local storage</a>.</td>
+</tr>
+<tr>
+<td><code>tokenizer_dir</code></td>
+<td>no (for embedded GGUF)</td>
+<td>Directory holding <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, <code>chat_template.jinja</code>, and <code>generation_config.json</code>, or a <code>.gguf</code> file with an embedded vocabulary. May be omitted when <code>model_dir</code> is a <code>.gguf</code> file or a directory holding a GGUF with an embedded tokenizer; required otherwise. An explicit <code>""</code> is always refused. For <code>nemochonk</code>, <code>tokenizer_dir</code> must be a directory holding the official Tekken v15 <code>tekken.json</code>; when omitted it defaults to the model directory (or the GGUF file's parent directory), and an explicit GGUF path resolves to its parent. Embedded GGUF tokenizer metadata is compared with that asset and any mismatch or missing asset is refused.</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>no</td>
+<td>Public model name in <code>/v1/models</code> and API requests. Defaults to <code>family</code>.</td>
+</tr>
+<tr>
+<td><code>context_limit</code></td>
+<td>no</td>
+<td>Engine-level context limit in tokens for <code>fake</code> (default <code>4,096</code>), <code>inkling2_mini</code> (default <code>1,024</code>, up to <code>1,048,576</code>), <code>inkling2_loop</code> (auto-planned on CUDA up to <code>1,048,576</code>; <code>8,192</code> on CPU), <code>raon1</code> (<code>2,048</code> to <code>262,144</code>), <code>sensenova</code>, <code>nemochonk</code> (default and ceiling from the checkpoint <code>params.json</code> <code>max_position_embeddings</code> or GGUF <code>nemochonk.context_length</code>; <code>1,048,576</code> declared for the pinned preview; GGUF CUDA or host CPU, checkpoint host CPU; not qualified), and <code>mellum2_1</code> (default <code>32,768</code>, up to <code>131,072</code>). Use <code>qwen36.context_limit</code>, <code>flash_next.context</code>, or <code>nemotron.context_limit</code> for those families.</td>
+</tr>
+<tr>
+<td><code>qwen36</code></td>
+<td>no</td>
+<td><a href="#qwen36">Qwen3.6 and Qwen3.8-27B options</a>.</td>
+</tr>
+<tr>
+<td><code>gemma4</code></td>
+<td>no</td>
+<td><a href="#gemma4">Bolt (<code>gemma4</code>) options</a>.</td>
+</tr>
+<tr>
+<td><code>flash_next</code></td>
+<td>no</td>
+<td><a href="#flash_next">Flash-Next options</a>, including <a href="#flash-next-mlx-prefill">MLX prefill</a>.</td>
+</tr>
+<tr>
+<td><code>nemotron</code></td>
+<td><code>nemotron35</code> only</td>
+<td><a href="#nemotron">Nemotron 3.5 Super options</a>.</td>
+</tr>
+<tr>
+<td><code>fake</code></td>
+<td>no</td>
+<td><a href="#fake">Test engine options</a>.</td>
+</tr>
+<tr>
+<td><code>kv_cache</code></td>
+<td>no</td>
+<td>On-disk prefix cache options (<code>dir</code>, <code>quota_bytes</code>, <code>enabled</code>). Cannot be combined with <code>qwen36.kv_cache</code> or <code>gemma4.kv_cache</code> on the same entry. See <a href="#prefix-cache-on-disk">Prefix cache on disk</a>.</td>
+</tr>
+<tr>
+<td><code>slo</code></td>
+<td>no</td>
+<td>Per-engine latency SLO observation, admission, and adaptive prefill chunking. See <a href="#slo"><code>slo</code></a>.</td>
+</tr>
+<tr>
+<td><code>think_replay</code></td>
+<td>no</td>
+<td><code>false</code> drops prior assistant reasoning from rendered prompts for this engine (<code>true</code> is rejected; omit for the default).</td>
+</tr>
+<tr>
+<td><code>notice_toolwrap</code></td>
+<td>no</td>
+<td><code>false</code> renders system messages after assistant turns as plain system text (<code>true</code> is rejected; omit for the default).</td>
+</tr>
+<tr>
+<td><code>prefix_reuse</code></td>
+<td>no</td>
+<td><code>true</code> or <code>false</code> for this engine only, overriding top-level <code>prefix_reuse</code> and the family default.</td>
+</tr>
+<tr>
+<td><code>spell_check</code></td>
+<td>no</td>
+<td>File name of a Hunspell <code>.dic</code> word list (the <code>.aff</code> rules beside it, same stem, apply when present). Turns on <code>POST /v1/spell-check</code>, which reports every <strong>unknown</strong> lowercase or capitalized word of three to 64 characters in <code>text</code> or in <strong>user</strong> message content that sits between whitespace, prose quotes, brackets or Markdown emphasis and punctuation, with up to three nearest words. Code blocks, inline code, tokens holding a path, domain, file name or URL, acronyms, CamelCase, identifiers, elisions and names with a one-letter prefix are never reported. The engine never changes a prompt: whether to apply a suggestion is the client's decision. A dictionary cannot tell a typo from a domain term it does not know (<code>numpy</code> is reported next to <code>lumpy</code> with <code>en_US</code>), so use one that matches the prompt's language and layer the technical names with <code>spell_check_terms</code>. UTF-8 and Latin-1 dictionaries load; any other declared encoding is refused. Absent, or unreadable: the route answers 400 and the engine starts and serves normally.</td>
+</tr>
+<tr>
+<td><code>spell_check_terms</code></td>
+<td>no</td>
+<td>Word lists layered onto the engine's <code>spell_check</code> dictionary, so that it knows every word of each and the report never carries them (<code>fifi</code>, <code>gguf</code>, <code>prefill</code>, <code>json</code>, <code>yaml</code> are not reported beside <code>recieve</code>). Omitted (the default): the three lists the engine ships, embedded in the binary so no checkout is needed at run time: <code>inference.dic</code> (model families, engines, runtimes, formats and the vocabulary of inference such as <code>prefill</code>, <code>logits</code>, <code>tokenizer</code>), <code>file-extensions.dic</code> (extensions and dotfile names written without the dot, such as <code>json</code>, <code>yaml</code>, <code>gitignore</code>) and <code>computing.dic</code> (computing vocabulary, abbreviations, tools and platforms such as <code>env</code>, <code>ctx</code>, <code>cuda</code>, <code>worktree</code>). <code>[]</code>: the dictionary alone. A non-empty list: those files instead of the shipped ones. A word list is UTF-8 text with one term per line: 3 to 64 lowercase letters, because a lowercase term also covers the capitalized form and the policy never reports a run with a digit, a dot, a hyphen, an underscore or another capital letter (<code>.gguf</code>, <code>exl3</code>, <code>PyTorch</code> need no line). A term carries no inflection, so a plural that occurs in prose gets its own line. The rules for a new line are in <code>engine/dictionaries/README.md</code>. A list without <code>spell_check</code> fails the configuration check. A word list that cannot be read, or a line that is not a term, turns the spell check off for that engine: the path, the file and the line are on stderr, and <code>GET /v1/system</code> shows <code>spell_check</code> as <code>off: &lt;reason&gt;</code> naming the file and the line but never a directory; the engine starts and serves normally. The reply names the word lists it loaded (<code>word_lists</code>) and its digest covers their bytes.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="local-storage">Local storage</h3>
+<p>Model weights must reside on local storage.
+Startup refuses any <code>model_dir</code> on a network filesystem (NFS, SMB, AFP, WebDAV, sshfs, Ceph), an empty automount, or a symlink pointing to one.
+If startup cannot prove local storage, the engine fails to load.
+Startup skips this check for <code>tokenizer_dir</code> because it holds only small text files.</p>
+<h3 id="cuda-fp16-prefill-attention">CUDA FP16 prefill attention</h3>
+<p>FP16 prefill attention uses the default PTX path.
+Set <code>FIFI_CUDA_ATTN_PREFILL_ADAPT=1</code> to pick tensor-core or compact SIMT kernels from device shared-memory and thread limits (requires compatible PTX via <a href="/docs/reference/environment/#build"><code>INFERENCE_CUDA_ARCHS</code></a>).</p>
+<h2 id="flash-next-mlx-prefill">Flash-Next MLX prefill</h2>
+<p>Set <code>flash_next.prefill_budget_bytes</code> to enable chunked prompt processing on MLX (omitting it processes one token at a time).
+Startup chooses the largest fitting chunk up to <code>flash_next.prefill_chunk</code> (default <code>16</code>, range <code>1</code>–<code>2,048</code>).
+The wave-cap, prefix-budget, and decode-cache tuning flags (<code>FIFI_FLASH_NEXT_MLX_*</code>) are internal and not documented here.</p>
+<h2 id="qwen36"><code>qwen36</code></h2>
+<p>Options for <code>qwen3_6_35b_a3b</code> and <code>qwen3_8_27b_dense</code>.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Backend</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>context_limit</code></td>
+<td>Metal, MLX, CUDA</td>
+<td>Metal <code>32,768</code>, MLX <code>262,144</code>, CUDA GGUF auto up to <code>262,144</code></td>
+<td>Context limit in tokens (minimum <code>2</code>). Single-card CUDA GGUF auto-sizes to the largest multiple of <code>1,024</code> that fits free VRAM; MLX shrinks to host budget when probed. Explicit values stay fixed.</td>
+</tr>
+<tr>
+<td><code>kv_dtype</code></td>
+<td>Metal, MLX, CUDA</td>
+<td>CUDA <code>LoopStep</code> &amp; Metal <code>q8</code>; MLX <code>f32</code> (or <code>q8</code> in shipped profile); CUDA specialist auto</td>
+<td>KV cache format: <code>q8</code> (<code>Int8G32</code>), <code>f32</code> (stored as FP16 on CUDA), or <code>bf16</code> (MLX only). Explicit <code>"f32"</code> on CUDA selects FP16 KV on <code>QwenResidentStep</code> (<code>FIFI_STEP_KV_FORMAT=f16</code> selects FP16 on <code>LoopStep</code> / Metal).</td>
+</tr>
+<tr>
+<td><code>activation_dtype</code></td>
+<td>MLX</td>
+<td><code>bf16</code></td>
+<td>Decode activations: <code>bf16</code> or <code>f32</code>. Ignored on CUDA.</td>
+</tr>
+<tr>
+<td><code>cache_limit_bytes</code></td>
+<td>MLX</td>
+<td>host-derived (<code>memory / 9</code>, <code>1</code> to <code>8 GiB</code>) or <code>Q36_CACHE_LIMIT</code></td>
+<td>MLX allocator cache limit in bytes.</td>
+</tr>
+<tr>
+<td><code>session_cap_bytes</code></td>
+<td>MLX</td>
+<td><code>4 GiB</code></td>
+<td>Memory cap for live session and saved prefixes.</td>
+</tr>
+<tr>
+<td><code>prefill_budget_bytes</code></td>
+<td>MLX</td>
+<td>host-derived (<code>memory - OS floor</code>) or off</td>
+<td>Memory budget for chunked prefill. Without it, prefill runs one token per step.</td>
+</tr>
+<tr>
+<td><code>prefill_session_reserve_bytes</code></td>
+<td>MLX</td>
+<td>derived</td>
+<td>Free memory reserved during prefill. Requires <code>prefill_budget_bytes</code>.</td>
+</tr>
+<tr>
+<td><code>prefill_chunk</code></td>
+<td>MLX</td>
+<td><code>256</code></td>
+<td>Maximum prompt chunk size, <code>1</code> to <code>2,048</code> rows.</td>
+</tr>
+<tr>
+<td><code>compile</code></td>
+<td>MLX</td>
+<td><code>true</code> (probed MoE without speculation), else <code>false</code></td>
+<td>Compile the decode step with <code>mlx_compile</code>. Ignored on CUDA.</td>
+</tr>
+<tr>
+<td><code>compile_program_limit</code></td>
+<td>MLX</td>
+<td><code>8</code></td>
+<td>Compiled program key budget per adapter (minimum <code>1</code>). Refused on CUDA.</td>
+</tr>
+<tr>
+<td><code>max_seqs</code></td>
+<td>MLX, CUDA</td>
+<td>CUDA plain GGUF and MLX compiled MoE target the global session count funded by the pool/context/memory plan; else <code>1</code></td>
+<td>Concurrent decode sequences (positive count on CUDA or MLX; no family-wide count ceiling). Explicit <code>1</code> selects single-session execution; values above <code>1</code> require MoE routing without speculation (and <code>compile: true</code>, <code>prefill_chunk &gt;= 4</code>, and a funded aggregate budget on MLX). The shared decode-window driver chunks any funded count above the exact eight-row kernel bound.</td>
+</tr>
+<tr>
+<td><code>prefix_store_entries</code></td>
+<td>MLX, CUDA</td>
+<td>MLX <code>6</code>, CUDA <code>6</code> (pooled) or <code>2</code> (single)</td>
+<td>Saved prefixes kept when <code>prefix_reuse</code> is on (<code>1</code> to <code>4,096</code>). Honored by MLX and shared <code>LoopStep</code>; ignored by specialist <code>QwenResidentStep</code>.</td>
+</tr>
+<tr>
+<td><code>weight_format</code></td>
+<td>CUDA</td>
+<td><code>gguf</code></td>
+<td>Checkpoint format (<code>gguf</code> only; <code>exl3</code> and other values are refused).</td>
+</tr>
+<tr>
+<td><code>gguf_sha256</code></td>
+<td>CUDA GGUF</td>
+<td>off</td>
+<td>Expected 64-hex-digit SHA-256 of the GGUF file. Refused on MLX. See <a href="#gguf-content-pinning-cuda">content pinning</a>.</td>
+</tr>
+<tr>
+<td><code>capture</code></td>
+<td>CUDA</td>
+<td><code>true</code> (<code>false</code> on tiered/banked)</td>
+<td>Run each single-row decode step as a CUDA graph (<code>false</code> forces eager launches). Ignored on MLX.</td>
+</tr>
+<tr>
+<td><code>cuda_devices</code></td>
+<td>CUDA</td>
+<td><code>[0]</code></td>
+<td>Ascending CUDA device indices (at most <code>4</code>). Direct multi-card execution requires identical compute capability and peer access, and disables <code>tiered</code>, <code>kv_offload_host_bytes</code>, <code>capture</code>, and speculation. Supervised and residency-managed workers (<code>host-resource-ownership.md</code>, "Worker lifetime and queued cancellation") reject multiple devices even when the host ledger is disabled.</td>
+</tr>
+<tr>
+<td><code>kv_offload_host_bytes</code></td>
+<td>CUDA</td>
+<td>off</td>
+<td>Keep the KV cache in host RAM up to this byte cap. See <a href="#host-memory-kv-cache-cuda">Host-memory KV cache</a>.</td>
+</tr>
+<tr>
+<td><code>kv_cache</code></td>
+<td>CUDA, MLX</td>
+<td>on for CUDA (<code>$XDG_CACHE_HOME/fifi/kv</code>)</td>
+<td>Disk prefix cache config (<code>dir</code>, <code>quota_bytes</code>, <code>enabled</code>). See <a href="#prefix-cache-on-disk">Prefix cache on disk</a>.</td>
+</tr>
+<tr>
+<td><code>tiered</code></td>
+<td>CUDA</td>
+<td>off</td>
+<td>Keep selected expert slots in VRAM and run remaining experts on CPU. See <a href="#tiered-experts-cuda">Tiered experts</a>.</td>
+</tr>
+<tr>
+<td><code>draft_mode</code></td>
+<td>MLX</td>
+<td><code>disabled</code></td>
+<td>Speculative draft source on MLX GGUF: <code>disabled</code>, <code>ngram</code>, or <code>mtp</code> (not usable yet). Refused on CUDA.</td>
+</tr>
+<tr>
+<td><code>num_draft_tokens</code></td>
+<td>MLX</td>
+<td><code>2</code></td>
+<td>Maximum draft tokens per check window (<code>1</code> to <code>16</code>).</td>
+</tr>
+<tr>
+<td><code>dynamic_draft_tokens</code></td>
+<td>MLX</td>
+<td><code>false</code></td>
+<td>Shorten check windows dynamically from MTP confidence (<code>ngram</code> ignores it).</td>
+</tr>
+<tr>
+<td><code>draft_confidence</code></td>
+<td>MLX</td>
+<td><code>0.4</code></td>
+<td>Minimum cumulative confidence product (<code>0</code> to <code>1</code>) when <code>dynamic_draft_tokens</code> is <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>draft_max_rows</code></td>
+<td>MLX</td>
+<td><code>8</code></td>
+<td>Maximum rows per check window, including pending token (<code>2</code> to <code>64</code>, max <code>8</code> when <code>draft_mode</code> is active).</td>
+</tr>
+<tr>
+<td><code>hybrid_draft_tokens</code></td>
+<td>MLX</td>
+<td><code>0</code></td>
+<td>Draft tokens copied from repeated context passages (<code>0</code>, or <code>ngram_match_min</code> to <code>256</code>).</td>
+</tr>
+<tr>
+<td><code>ngram_match_min</code></td>
+<td>MLX</td>
+<td><code>2</code></td>
+<td>Minimum repeated tail length for n-gram drafting (<code>1</code> to <code>64</code>).</td>
+</tr>
+<tr>
+<td><code>mtp_model_dir</code></td>
+<td>MLX</td>
+<td>none</td>
+<td>Pack directory holding <code>mtp.*</code> tensors. Required when <code>draft_mode</code> is <code>mtp</code>, refused otherwise.</td>
+</tr>
+<tr>
+<td><code>draft_rollback</code></td>
+<td>MLX</td>
+<td><code>host</code></td>
+<td>Rollback method (<code>host</code> only).</td>
+</tr>
+<tr>
+<td><code>draft_verify</code></td>
+<td>MLX</td>
+<td><code>eager</code></td>
+<td>Draft check mode (<code>eager</code> only).</td>
+</tr>
+</tbody>
+</table></div>
+<p>CUDA refuses <code>prefill_budget_bytes</code>, <code>prefill_session_reserve_bytes</code>, <code>compile_program_limit</code>, and all <code>draft_*</code> / <code>num_draft_tokens</code> / <code>hybrid_draft_tokens</code> / <code>ngram_match_min</code> / <code>mtp_model_dir</code> keys.
+MLX ignores <code>capture</code> and refuses <code>tiered</code> and <code>gguf_sha256</code>.</p>
+<h3 id="prefix-cache-on-disk">Prefix cache on disk</h3>
+<p><code>kv_cache</code> persists saved prefixes to local disk for Qwen3.6/Qwen3.8, Flash-Next GGUF CUDA and MLX (<code>qwen3_8_flash_next</code>), Bolt (<code>gemma4</code>), Raon-1, MiniCPM5, Inkling 2 Loop, Inkling 2 Mini, Mellum 2.1, SenseNova (<code>FIFI_SENSENOVA_CUDA=1</code> with <code>prefix_reuse</code>), Nemotron 3.5 (<code>prefix_reuse</code>), Flint GGUF, and Muse Glimmer. Set <code>kv_cache</code> on the engine entry (or <code>qwen36.kv_cache</code> / <code>gemma4.kv_cache</code>, never both).</p>
+<p>Flint MLX refuses the <code>kv_cache</code> configuration key and arms its opt-in disk tier through <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code> with <code>FIFI_FLINT_PREFIX_REUSE=1</code>. Flash-Next MLX also accepts <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code> with <code>prefix_reuse</code>, and canonical MLX snapshots default on (<code>FIFI_MLX_CANONICAL_SNAPSHOT=0</code> rolls back). SenseNova CPU (<code>FIFI_SENSENOVA_CUDA</code> unset) refuses <code>kv_cache</code>.</p>
+<div class="docs-code-block"><pre><code class="language-json">&quot;kv_cache&quot;: { &quot;dir&quot;: &quot;/var/cache/fifi/kv&quot;, &quot;quota_bytes&quot;: 21474836480 }
+</code></pre></div>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dir</code></td>
+<td><code>$XDG_CACHE_HOME/fifi/kv/&lt;family&gt;</code></td>
+<td>Absolute owner-only (<code>0700</code>) directory on local storage supporting <code>O_DIRECT</code> (Linux). Startup creates it if missing and probes I/O rates.</td>
+</tr>
+<tr>
+<td><code>quota_bytes</code></td>
+<td>25% of free space (<code>4 GiB</code> min, <code>64 GiB</code> max)</td>
+<td>Maximum disk usage, at least <code>1 GiB</code>. Startup evicts oldest entries if usage exceeds <code>quota_bytes</code>.</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>true</code></td>
+<td><code>false</code> disables disk writes unless <code>FIFI_KV_CACHE=1</code> overrides it.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Environment overrides: <code>FIFI_KV_CACHE</code> (<code>0</code>/<code>1</code>), <code>FIFI_KV_CACHE_DIR</code>, <code>FIFI_KV_CACHE_QUOTA_BYTES</code>, and <code>FIFI_KV_CACHE_HOST_BYTES</code> (legacy <code>Q36_KV_CACHE_*</code> names also work).
+Pass <code>--purge-kv-cache</code> before <code>--config</code> or <code>serve</code> to delete existing <code>kv-*.fifikv</code> snapshots at startup.</p>
+<p>Entries hold exact tokens and state, verified on read with CRC32C, SHA-256, and load-identity digests, skipping saves under <code>1,024</code> positions and keeping <code>512 MiB</code> free on disk.</p>
+<h3 id="gguf-content-pinning-cuda">GGUF content pinning (CUDA)</h3>
+<p>Set <code>qwen36.gguf_sha256</code> to a 64-hex-digit SHA-256 digest to bind startup to exact GGUF file bytes.
+Startup verifies the digest before loading weights and refuses mismatches (overriding <code>Q36_VERIFY_GGUF_SHA256</code>).</p>
+<h3 id="host-memory-kv-cache-cuda">Host-memory KV cache (CUDA)</h3>
+<p><code>kv_offload_host_bytes</code> keeps the KV cache in host RAM for contexts exceeding VRAM.
+Requires <code>"kv_dtype": "q8"</code>, <code>"capture": false</code>, <code>"prefix_reuse": false</code>, and <code>Q36_CUDA_CHUNK_PREFILL=0</code> (routes to <code>QwenResidentStep</code>).
+Set <code>Q36_CUDA_PAGED_DEVICE_FIRST=1</code> to keep as much KV cache in VRAM as fits after a <code>1 GiB</code> reserve.</p>
+<p>Planned step admission uses the shared tier split: positions that fit on the device stay there, the remainder is assigned to authorized host RAM and local NVMe capacity in whole positions, and a plan whose remainder exceeds that capacity is refused rather than truncated. Unknown or unavailable spill capacity counts as zero.</p>
+<h3 id="tiered-experts-cuda">Tiered experts (CUDA)</h3>
+<p><code>tiered</code> keeps a fixed number of expert slots per layer in VRAM and runs other experts on CPU from the memory-mapped model file (<code>QwenResidentStep</code>).
+Tiered mode refuses <code>capture: true</code> and <code>kv_dtype: q8</code>, processes prompts one token per step unless <code>Q36_TIERED_CHUNK=1</code>, and keeps no saved prefixes by default.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slots</code></td>
+<td>required</td>
+<td>Exact count (<code>8</code> to <code>256</code>) or <code>"auto"</code> (largest count leaving <code>1 GiB</code> free VRAM).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>6</code></td>
+<td>CPU worker threads, <code>1</code> to <code>8</code>.</td>
+</tr>
+<tr>
+<td><code>timeout_ms</code></td>
+<td><code>10,000</code></td>
+<td>Maximum wait per layer's CPU experts in milliseconds (<code>1</code> to <code>600,000</code>).</td>
+</tr>
+<tr>
+<td><code>preload</code></td>
+<td><code>true</code></td>
+<td><code>true</code> fills slots before the first token; <code>false</code> fills on demand.</td>
+</tr>
+<tr>
+<td><code>swaps_milli</code></td>
+<td><code>250</code></td>
+<td>Bank swaps per token in thousandths (<code>0</code> to <code>8,000</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gemma4"><code>gemma4</code></h2>
+<p>Options for Nemotron Bolt E4B (<code>family: "gemma4"</code>).</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_seqs</code></td>
+<td><code>"auto"</code> (funded by the session pool)</td>
+<td>Concurrent decode sequences (positive count, or <code>"auto"</code>). Values above <code>1</code> disable single-token CUDA graph capture; decode windows still execute in exact chunks of at most eight rows.</td>
+</tr>
+<tr>
+<td><code>prompt_rows</code></td>
+<td>device-derived</td>
+<td>Prompt tokens processed per prefill chunk (<code>8</code> to <code>4,096</code>).</td>
+</tr>
+<tr>
+<td><code>kv_cache</code></td>
+<td>on (<code>$XDG_CACHE_HOME/fifi/kv</code>)</td>
+<td>Disk prefix cache options (<code>dir</code>, <code>quota_bytes</code>, <code>enabled</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="slo"><code>slo</code></h2>
+<p>Per-engine latency SLO observation, admission control, and adaptive prefill chunking (<code>engines[].slo</code>). Runtime updates are also available via <code>PUT</code> / <code>PATCH /v1/engines/{id}/slo</code>.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode</code></td>
+<td><code>"enforce"</code> when <code>ttft_ms</code>/<code>tpot_ms</code> set, <code>"observe"</code> when <code>adaptive_chunk</code> set, else <code>"off"</code></td>
+<td><code>"off"</code>, <code>"observe"</code>, <code>"enforce"</code>, or <code>"auto"</code>.</td>
+</tr>
+<tr>
+<td><code>ttft_ms</code></td>
+<td>unset</td>
+<td>Target time-to-first-token threshold in milliseconds (<code>&gt; 0</code>).</td>
+</tr>
+<tr>
+<td><code>tpot_ms</code></td>
+<td>unset</td>
+<td>Target time-per-output-token threshold in milliseconds (<code>&gt; 0</code>).</td>
+</tr>
+<tr>
+<td><code>prefill_chunk</code></td>
+<td>unset</td>
+<td>Explicit prefill chunk bound in tokens (<code>&gt;= 1</code>) to bound decode head-of-line stalls.</td>
+</tr>
+<tr>
+<td><code>adaptive_chunk</code></td>
+<td><code>false</code> (<code>true</code> when <code>itl_target_ms</code> is set)</td>
+<td>Adjust prefill chunk size dynamically from observed inter-token latency.</td>
+</tr>
+<tr>
+<td><code>itl_target_ms</code></td>
+<td>unset</td>
+<td>Target decode inter-token latency in milliseconds (<code>&gt; 0</code>) for adaptive chunking.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="flash_next"><code>flash_next</code></h2>
+<p>Options for <code>qwen3_8_flash_next</code> (experimental).</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cuda_decode</code></td>
+<td><code>true</code> on <code>native-cuda</code> Linux unless MLX keys exist, else <code>false</code></td>
+<td>Serves the model on CUDA.</td>
+</tr>
+<tr>
+<td><code>prefill_chunk</code></td>
+<td><code>16</code></td>
+<td>Rows per chunked-prefill piece, <code>1</code> to <code>2,048</code>.</td>
+</tr>
+<tr>
+<td><code>prefill_rows</code></td>
+<td><code>256</code></td>
+<td>Rows per device prefill step, <code>1</code> to <code>2,048</code> (<code>1</code> selects per-token prefill).</td>
+</tr>
+<tr>
+<td><code>ring_rows</code></td>
+<td><code>32</code></td>
+<td>Shared prefill expert-ring row threshold on CUDA (<code>1</code> to <code>2,048</code>).</td>
+</tr>
+<tr>
+<td><code>expert_stats</code></td>
+<td>unset</td>
+<td>Optional path to a popularity-profile JSON file for pre-warming hot experts.</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>auto-planned (<code>&gt;= 4,096</code>)</td>
+<td>KV positions on CUDA, a multiple of <code>4</code> from <code>4</code> to <code>262,144</code>.</td>
+</tr>
+<tr>
+<td><code>kv_format</code></td>
+<td><code>f16</code></td>
+<td>KV storage on card (<code>f16</code> only; <code>int8</code> is refused).</td>
+</tr>
+<tr>
+<td><code>max_seqs</code></td>
+<td><code>1</code></td>
+<td>CUDA GGUF only: positive concurrent decode sessions hosted by the pooled executor. Each session owns an independent Flash-Next state arena and PLE feed over the shared weights. Decode windows run in exact chunks of at most eight rows: stateless projections, hyper reads, the router and the head run over the rows, while stateful mixer kernels and routed experts stay per row over each session's own state. Values above <code>1</code> are refused on the MLX path.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nemotron"><code>nemotron</code></h2>
+<p><code>nemotron35</code> requires <code>backend</code>, <code>context_limit</code>, and <code>prefill_chunk</code>. You may omit <code>cache_entries</code> and <code>max_seqs</code>.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend</code></td>
+<td><code>"cuda"</code>, <code>"cpu_reference"</code></td>
+<td><code>cuda</code> requires <code>--features native-cuda</code> on Linux. Unconstrained greedy (<code>temperature: 0</code>) stays on the device argmax fast path; non-greedy, logit modifiers, <code>logprobs</code> and constrained requests use the shared host sampler (implemented and fixture-tested, not live-qualified). <code>cpu_reference</code> runs on CPU.</td>
+</tr>
+<tr>
+<td><code>context_limit</code></td>
+<td><code>1</code> or more</td>
+<td>Context limit in tokens.</td>
+</tr>
+<tr>
+<td><code>cache_entries</code></td>
+<td><code>1</code> or more, or omitted</td>
+<td>Decoded expert tensors in host RAM. Omitting it auto-sizes to 85% of available host budget and trims the <code>12 GiB</code> CUDA cache request to fit VRAM.</td>
+</tr>
+<tr>
+<td><code>prefill_chunk</code></td>
+<td><code>1</code> to <code>context_limit</code></td>
+<td>Prompt tokens per step.</td>
+</tr>
+<tr>
+<td><code>max_seqs</code></td>
+<td><code>1</code> (default) or positive</td>
+<td>Concurrent decode sessions over one shared stack. Each session owns independent Mamba recurrent and attention K/V state while weights, expert caches and the projector are shared. Decode windows run in exact chunks of at most eight rows: Mamba and attention stay per row over each session's own state, while the routed MoE uses its multi-row exact path. Hybrid CPU-routed stacks fall back to sequential one-row steps.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="residency"><code>residency</code></h2>
+<p>Opt-in single-GPU dynamic model-residency manager. Omitting <code>residency</code> leaves automatic model swapping off.
+See <a href="/docs/how-to/single-gpu-residency/">Share one GPU across multiple models</a> for an end-to-end three-model example.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_resident</code></td>
+<td>yes</td>
+<td></td>
+<td>Maximum concurrently loaded workers (<code>1</code> to <code>4</code>; values above <code>1</code> require <code>&gt;= 2</code> engines, explicit <code>co_resident_admission: true</code> or <code>FIFI_RESIDENCY_CO_RESIDENT=1</code>, and distinct enabled <code>kv_cache.dir</code> paths).</td>
+</tr>
+<tr>
+<td><code>co_resident_admission</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Opt-in switch for <code>max_resident</code> of <code>2</code> to <code>4</code> enforcing serialized <code>switch_lock</code> loader-derived pre-spawn checkpoint resolution, discrete VRAM + <code>ResourceLedger</code> + <code>HostLedger</code> aggregate admission (failing closed on unified-memory hosts), and HTTP <code>409</code> <code>memory_plan</code> refusal before spawning while keeping live residents intact. Stays default-off until RTX 3090 qualification passes; <code>false</code> or <code>FIFI_RESIDENCY_CO_RESIDENT=0</code> preserves single-resident rollback.</td>
+</tr>
+<tr>
+<td><code>initial_engine</code></td>
+<td>no</td>
+<td>unset</td>
+<td>Optional engine <code>id</code> to preload at coordinator startup; when unset, all engines start dormant until requested.</td>
+</tr>
+<tr>
+<td><code>drain_timeout_secs</code></td>
+<td>no</td>
+<td><code>120</code></td>
+<td>Maximum seconds to wait for a graceful worker shutdown and disk-cache durability drain before <code>SIGKILL</code> (<code>1</code> to <code>600</code>).</td>
+</tr>
+<tr>
+<td><code>load_timeout_secs</code></td>
+<td>no</td>
+<td><code>300</code></td>
+<td>Maximum seconds to wait for a newly spawned worker to report <code>/ready</code> (<code>5</code> to <code>900</code>).</td>
+</tr>
+<tr>
+<td><code>vram_tolerance_mib</code></td>
+<td>no</td>
+<td><code>256</code></td>
+<td>Allowed post-unload VRAM delta above the startup baseline in MiB (<code>0</code> to <code>16,384</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fake"><code>fake</code></h2>
+<p>Test engine that replies with fixed text and loads no weights.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reply</code></td>
+<td><code>Hello from the fake engine.</code></td>
+<td>Text returned in every reply.</td>
+</tr>
+<tr>
+<td><code>token_delay_ms</code></td>
+<td><code>0</code></td>
+<td>Delay before each token, in milliseconds.</td>
+</tr>
+</tbody>
+</table></div>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/reference/http-api/"><small>← Previous</small><span>HTTP API guide</span></a><a class="docs-pager-link next" href="/docs/reference/environment/"><small>Next →</small><span>Environment variables</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#top-level">Top level</a></li><li class="toc-top"><a href="#engine-entry">Engine entry</a></li><li class="toc-sub"><a href="#local-storage">Local storage</a></li><li class="toc-sub"><a href="#cuda-fp16-prefill-attention">CUDA FP16 prefill attention</a></li><li class="toc-top"><a href="#flash-next-mlx-prefill">Flash-Next MLX prefill</a></li><li class="toc-top"><a href="#qwen36">qwen36</a></li><li class="toc-sub"><a href="#prefix-cache-on-disk">Prefix cache on disk</a></li><li class="toc-sub"><a href="#gguf-content-pinning-cuda">GGUF content pinning (CUDA)</a></li><li class="toc-sub"><a href="#host-memory-kv-cache-cuda">Host-memory KV cache (CUDA)</a></li><li class="toc-sub"><a href="#tiered-experts-cuda">Tiered experts (CUDA)</a></li><li class="toc-top"><a href="#gemma4">gemma4</a></li><li class="toc-top"><a href="#slo">slo</a></li><li class="toc-top"><a href="#flash_next">flash_next</a></li><li class="toc-top"><a href="#nemotron">nemotron</a></li><li class="toc-top"><a href="#residency">residency</a></li><li class="toc-top"><a href="#fake">fake</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -5,6 +5,10 @@
 ## Pages
 
 - [Home](https://fifillm.com/): Local LLM & AI inference engine overview, featured models, build commands, and quick start.
+- [Documentation Portal](https://fifillm.com/docs/): Full Read-the-Docs style documentation (getting started, reference, how-to guides, and explanation) with instant client-side search.
+- [HTTP API Reference (OpenAPI 3.1)](https://fifillm.com/docs/api/): Interactive reference covering all 37 paths, 44 operations, and 80 schemas served by `fifisrv`.
+- [OpenAPI 3.1 YAML](https://fifillm.com/docs/openapi.yaml): Downloadable machine-readable OpenAPI 3.1.0 specification.
+- [OpenAPI 3.1 JSON](https://fifillm.com/docs/openapi.json): Downloadable JSON OpenAPI 3.1.0 specification.
 - [Tools Hub](https://fifillm.com/tools/): Free browser-local utilities for planning VRAM, estimating decode speed (tok/s), and inspecting GGUF headers (zero uploads).
 - [LLM VRAM & KV-Cache Calculator](https://fifillm.com/tools/vram-calculator/): Interactive calculator estimating weights, 8-bit vs 16-bit KV cache, max context, and starter `fifisrv` commands.
 - [LLM Tokens per Second & Bandwidth Estimator](https://fifillm.com/tools/tokens-per-second/): Roofline decode speed estimator using GPU, Apple Silicon, or DDR5 memory bandwidth, active MoE parameters, quantization, and KV cache length.

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagnostics: doctor, check, and the support bundle — fifi Docs</title>
+    <meta name="description" content="Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/how-to/diagnostics/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Diagnostics: doctor, check, and the support bundle — fifi Docs">
+    <meta property="og:description" content="Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.">
+    <meta property="og:url" content="https://fifillm.com/docs/how-to/diagnostics/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Diagnostics: doctor, check, and the support bundle — fifi Docs">
+    <meta name="twitter:description" content="Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Diagnostics: doctor, check, and the support bundle \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/how-to/diagnostics/",
+      "description": "Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Diagnostics: doctor, check, and the support bundle \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Diagnostics & doctor",
+          "item": "https://fifillm.com/docs/how-to/diagnostics/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Diagnostics: doctor, check, and the support bundle</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/" aria-current="page" class="active">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Diagnostics &amp; doctor</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/diagnostics.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="diagnostics-doctor-check-and-the-support-bundle">Diagnostics: doctor, check, and the support bundle</h1>
+<p>Use these commands to diagnose why fifi will not run, before or after a failure.
+None loads model weights, starts a server, or touches the network.</p>
+<div class="docs-code-block"><pre><code class="language-text">fifisrv doctor [--config &lt;path&gt;] [--json | --bundle &lt;file&gt;]
+fifisrv check &lt;model_dir-or-gguf&gt; [--tokenizer-dir &lt;dir&gt;] [--family &lt;name&gt;]
+                 [--context &lt;tokens&gt;] [--kv &lt;f32|bf16|q8&gt;] [--json]
+fifisrv config validate &lt;path&gt; [--json]
+fifisrv config effective &lt;path&gt; [--json]
+fifisrv --check-config [--config] &lt;path&gt;
+</code></pre></div>
+<h2 id="which-surface-answers-which-question">Which surface answers which question</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Would this configuration file start?</td>
+<td><code>fifisrv config validate &lt;path&gt; [--json]</code> — the same preflight <code>--check-config</code> runs</td>
+</tr>
+<tr>
+<td>What would <code>fifisrv serve --model</code> start?</td>
+<td><code>fifisrv serve --model &lt;path&gt; --print-config</code> (never downloads a model)</td>
+</tr>
+<tr>
+<td>Can this build and this machine serve it?</td>
+<td><code>fifisrv doctor [--json]</code> and <code>fifisrv check &lt;model_dir-or-gguf&gt;</code></td>
+</tr>
+<tr>
+<td>What is a running server doing now?</td>
+<td><code>GET /v1/system</code> (facts, settings and capabilities), <code>GET /metrics</code> (counters and gauges), <code>GET /v1/logs</code> (the lifecycle ring)</td>
+</tr>
+<tr>
+<td>What happened at startup?</td>
+<td>the banner on standard error, and the same lifecycle lines in <code>GET /v1/logs</code></td>
+</tr>
+<tr>
+<td>What should I attach to an issue?</td>
+<td><code>fifisrv doctor --bundle &lt;file&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>GET /v1/logs</code> holds lifecycle lines only: listening, engine registration, hub download progress,
+and failures. Each line carries counts, names, and clocks. The ring never holds a key, a prompt, or
+a reply. The hardware capability record is a diagnostic. The engine computes it on every start and
+prints it only with <code>FIFI_CAPABILITY_RECORD</code> set to <code>1</code>, <code>true</code>, or <code>on</code>.</p>
+<ul>
+<li><code>doctor</code> — what this build can serve on this machine: compiled backends,
+  CUDA device and free VRAM, host RAM and threads. With <code>--config</code>, it also
+  checks that file (<code>--json</code> and <code>--bundle</code> are mutually exclusive).</li>
+<li><code>check</code> — a model directory or one <code>.gguf</code> file: compatibility verdict,
+  the checks behind it, and a memory estimate where supported. The estimate
+  also proposes the largest context that fits and the number of sequences that
+  context could hold. Both are proposals. Load-time admission decides. An explicit
+  file excludes the other weight files in the directory and takes its tokenizer
+  and geometry from its own header. A directory reads side files only with
+  <code>--tokenizer-dir</code>. For Qwen3.6 CUDA, the weight check names the
+  selected GGUF and the estimate uses its byte count. Exit 0 reports a servable
+  model.</li>
+<li><code>config validate &lt;path&gt; [--json]</code> — the same startup preflight as
+  <code>--check-config</code>, run against a file: JSON syntax, schema bounds, loopback
+  listen address, <code>api_key_env</code> and <code>tenant_keys_env</code> presence, <code>web_dir/index.html</code>,
+  and the model and tokenizer directories. It does not touch GPUs or bind a port.
+  Exit 0 reports a configuration that would start.</li>
+<li><code>config effective</code> — the resolved configuration with the origin of every
+  value (<code>config file</code>, <code>environment</code>, <code>derived</code>, <code>default</code>, or
+  <code>ignored on this backend</code>).</li>
+<li><code>--check-config</code> — the same preflight at startup, printing a
+  <code>PreflightSummary</code> JSON object and exiting <code>0</code> without touching GPUs or
+  binding a port. <code>fifisrv doctor --config &lt;path&gt;</code> reports the same facts.</li>
+</ul>
+<h2 id="the-support-bundle">The support bundle</h2>
+<p>From the repository root, for example:</p>
+<div class="docs-code-block"><pre><code class="language-bash">fifisrv doctor --bundle fifi-bundle.json --config engine/config/qwen36-cuda-3090-kv8-prefix.json
+</code></pre></div>
+<p>This writes one JSON document you can attach to an issue. It works with no GPU,
+no model, and no running server. The bundle records those facts as unavailable
+and never guesses. The writer never overwrites an existing file. It writes a
+<code>.part</code> sibling, then renames it atomically.</p>
+<p>What is inside:</p>
+<ul>
+<li><code>fifi</code> — version and platform. <code>os</code> — the distribution's <code>PRETTY_NAME</code>.</li>
+<li><code>hardware</code> — the same probe <code>doctor</code> runs, every value labeled
+  <code>measured</code> or <code>unavailable</code>.</li>
+<li><code>engines</code> — for each configured engine: the preflight report <code>check</code>
+  prints, and the effective settings rows <code>config effective</code> prints,
+  each with its origin. A broken config or an unreadable model directory
+  degrades to an <code>unavailable</code> note for that engine. The writer still outputs
+  the rest of the bundle.</li>
+<li><code>manifest</code> — which sections the tool collected, marked unavailable, or did not
+  request.</li>
+<li><code>summary</code> — the same text the CLI prints.</li>
+</ul>
+<p>The bundle omits API keys and all environment values except the allowlisted
+<code>Q36_CACHE_LIMIT</code> that the settings rows read. It omits prompts and completions
+(no request data enters), logs (attach yours separately), and model or tokenizer
+contents. Home directory paths become <code>~</code> everywhere, including paths quoted
+inside refusal messages. Loading stages exist only in a running server, so the
+bundle records that section as unavailable rather than inventing it.</p>
+<p>Inspect the file before sharing it:</p>
+<div class="docs-code-block"><pre><code class="language-bash">jq .summary fifi-bundle.json
+jq '.engines[0].preflight.checks' fifi-bundle.json
+</code></pre></div>
+<p>A trimmed sample (schema <code>fifi-diagnostic-bundle/1</code>, synthetic values):</p>
+<div class="docs-code-block"><pre><code class="language-json">{
+  &quot;bundle_schema&quot;: &quot;fifi-diagnostic-bundle/1&quot;,
+  &quot;generated&quot;: {&quot;measured&quot;: true, &quot;unix_seconds&quot;: 1762200000},
+  &quot;fifi&quot;: {&quot;version&quot;: &quot;0.1.0&quot;, &quot;platform&quot;: {&quot;os&quot;: &quot;linux&quot;, &quot;arch&quot;: &quot;x86_64&quot;}},
+  &quot;hardware&quot;: {
+    &quot;backends&quot;: {&quot;cuda_compiled&quot;: true, &quot;mlx_compiled&quot;: false, &quot;none_compiled&quot;: false},
+    &quot;cuda&quot;: {
+      &quot;device_count&quot;: {&quot;measured&quot;: 1},
+      &quot;first_device_free_bytes&quot;: {&quot;measured&quot;: 21474836480},
+      &quot;first_device_total_bytes&quot;: {&quot;measured&quot;: 24220051456}
+    },
+    &quot;host&quot;: {&quot;mem_total_bytes&quot;: {&quot;measured&quot;: 67426263040}, &quot;cpu_threads&quot;: 24}
+  },
+  &quot;engines&quot;: [
+    {
+      &quot;id&quot;: &quot;q36&quot;,
+      &quot;family&quot;: &quot;qwen3_6_35b_a3b&quot;,
+      &quot;model_dir&quot;: &quot;~/models/qwen36&quot;,
+      &quot;preflight&quot;: {
+        &quot;verdict&quot;: &quot;ready&quot;,
+        &quot;checks&quot;: [
+          {&quot;name&quot;: &quot;gguf header&quot;, &quot;status&quot;: &quot;pass&quot;, &quot;detail&quot;: &quot;model.gguf: 32 B&quot;},
+          {&quot;name&quot;: &quot;backend&quot;, &quot;status&quot;: &quot;pass&quot;, &quot;detail&quot;: &quot;cuda&quot;}
+        ],
+        &quot;next_step&quot;: &quot;start the engine&quot;
+      },
+      &quot;effective_settings&quot;: [
+        {&quot;key&quot;: &quot;kv_dtype&quot;, &quot;value&quot;: &quot;q8&quot;, &quot;origin&quot;: &quot;config file&quot;},
+        {&quot;key&quot;: &quot;context_limit&quot;, &quot;value&quot;: &quot;32768&quot;, &quot;origin&quot;: &quot;default&quot;}
+      ]
+    }
+  ],
+  &quot;manifest&quot;: [
+    {&quot;name&quot;: &quot;hardware&quot;, &quot;status&quot;: &quot;collected&quot;},
+    {&quot;name&quot;: &quot;engines&quot;, &quot;status&quot;: &quot;collected&quot;, &quot;count&quot;: 1},
+    {&quot;name&quot;: &quot;startup_stages&quot;, &quot;status&quot;: &quot;unavailable&quot;},
+    {&quot;name&quot;: &quot;logs&quot;, &quot;status&quot;: &quot;not_collected&quot;}
+  ]
+}
+</code></pre></div>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/web-ui/"><small>← Previous</small><span>Use the web UI</span></a><a class="docs-pager-link next" href="/docs/how-to/single-gpu-residency/"><small>Next →</small><span>Share one GPU</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#which-surface-answers-which-question">Which surface answers which question</a></li><li class="toc-top"><a href="#the-support-bundle">The support bundle</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -6,7 +6,7 @@
     <title>Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi</title>
     <meta
       name="description"
-      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta name="google-site-verification" content="JYHTbJojxFYvn1y1268vGAMIgB1UCj1Vw_WNo2ec2sg">
     <meta name="author" content="Dan Campos">
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       property="og:description"
-      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta property="og:url" content="https://fifillm.com/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
@@ -29,7 +29,7 @@
     <meta name="twitter:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       name="twitter:description"
-      content="Run Qwen, Nemotron, Mistral NemoChonk, Gemma &amp; open LLMs offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
@@ -52,7 +52,7 @@
             "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
             "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
-            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "inLanguage": "en",
             "author": {
               "@type": "Person",
@@ -72,7 +72,7 @@
             "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
             "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
-            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Linux, macOS",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -95,6 +95,7 @@
       <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
       <nav aria-label="Primary">
         <a href="#models">Models</a>
+        <a href="/docs/">Docs</a>
         <a href="/tools/">Tools</a>
         <a href="/guides/">Guides</a>
         <a href="/cassettes/">Cassettes</a>
@@ -118,7 +119,7 @@
         <div>
           <small>Free and open source</small>
           <h1>Run local LLMs<br>on Mac, CUDA<br>&amp; <span>Vulkan.</span></h1>
-          <p>fifi is an open-source Rust inference engine for local AI, synthetic intelligence (SI), and open models including Qwen, Nemotron, Mistral NemoChonk, Gemma, and Flint — chat offline or connect coding assistants.</p>
+          <p>fifi is an open-source Rust inference engine for local AI, synthetic intelligence (SI), and open models including Qwen, Nemotron, Muse Glimmer, Mistral NemoChonk, Gemma, and Flint — chat offline or connect coding assistants.</p>
           <div class="actions">
             <a href="#start" class="btn dark">Get started ↓</a>
             <a class="btn" href="#models">Explore models</a>
@@ -225,6 +226,10 @@
             <tr data-host="nvidia">
               <td><a href="/guides/supported-models-and-backends/#gemma">Nemotron Bolt E4B</a> <span>Gemma 4 arch</span></td>
               <td data-nvidia="CUDA">CUDA</td>
+            </tr>
+            <tr data-host="apple nvidia">
+              <td><a href="/guides/supported-models-and-backends/#muse">Muse Glimmer</a> <span>1.5 · 30B dense</span></td>
+              <td data-apple="Metal" data-nvidia="CUDA">Metal · CUDA</td>
             </tr>
           </tbody>
         </table>
@@ -366,6 +371,7 @@
 
     <footer>
       <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
       <a href="/tools/">Tools</a>
       <a href="/guides/">Guides</a>
       <a href="/cassettes/">Cassettes</a>

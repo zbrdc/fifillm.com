@@ -1,0 +1,5122 @@
+openapi: 3.1.0
+info:
+  title: fifi fifisrv API
+  version: 0.1.0
+  description: |-
+    The HTTP API of `fifisrv`, the fifi server: an LLM inference server for
+    Apple Silicon (MLX/Metal) and NVIDIA CUDA with OpenAI-compatible Chat
+    Completions, Completions, and stateless Responses APIs and an
+    Anthropic-compatible Messages API.
+
+    One server process runs the engines listed in its configuration file.
+    Each engine holds one model and has its own context limit.
+
+    Request fields whose names start with `x-` are extensions of this server.
+    The chat path ignores request fields that this document does not define.
+    The Messages paths ignore them too and log their names.
+
+    A path that the server does not serve returns 404 with code `not_found`.
+    A path called with a method that it does not accept also returns 404.
+
+    Cache usage fields: by default, usage objects report the prompt tokens
+    that a cached prefix served (`prompt_tokens_details` on the chat path,
+    `cache_read_input_tokens` and `cache_creation_input_tokens` on the
+    Messages paths). The server environment variable `ENGINESRV_CACHE_USAGE`
+    controls them. When it is not set, or is set to exactly `1`, `true`, or
+    `on`, the fields are present. Any other value, including an empty value,
+    removes them, and Messages `input_tokens` then counts the whole prompt.
+    The server reads the variable once per process.
+servers:
+  - url: http://127.0.0.1:18791
+    description: >-
+      Default `fifisrv serve` address. With `--config`, the server listens on
+      the loopback address and port that the `listen` key sets.
+security:
+  - apiKey: []
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: >-
+        Send `Authorization: Bearer <key>`. Every path except /health, /ready,
+        and static / and /assets/* (when web_dir is enabled) requires an API
+        key or a loopback fifi_session cookie. With `--config`, the server
+        reads keys from `api_key_env` (and optional `tenant_keys_env`) and
+        refuses to start if unset; on `fifisrv serve` with ENGINESRV_API_KEY
+        unset, it creates or reuses `~/.config/fifi/loopback-key`. A request
+        with more than one Authorization header gets 401.
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: >-
+        The Anthropic client header. /v1/messages and
+        /v1/messages/count_tokens accept it as an alternative to the bearer
+        token. When a request sets x-api-key, the server checks only that
+        header: a wrong or unreadable value, or more than one x-api-key
+        header, gets 401 even when the bearer token is valid.
+  responses:
+    Unauthorized:
+      description: >-
+        The bearer token is missing or wrong. The code is unauthorized.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BadRequest:
+      description: >-
+        Code bad_request: the request fails a schema or bounds check, and
+        error.message names the field. A body larger than 16 MiB also gets
+        bad_request. Code context_length_exceeded: the prompt is below the
+        context limit of the engine but larger than its memory pool can hold
+        now. error.message then reads "prompt is too long: N tokens > M
+        maximum", where M is the largest prompt that fits now.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: >-
+        Code not_found: no engine serves the requested model, no engine has
+        the x-engine id, or the request sends an unbound x-session with neither
+        model nor x-engine.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    CapacityConflict:
+      description: >-
+        The request does not fit the engine. Code context_limit: the prompt
+        has as many tokens as the context limit of the engine, or more. The
+        server checks this before it queues the job, and error.message reads
+        "prompt is too long: N tokens > M maximum", where M is the context
+        limit minus one. Code memory_plan: the engine cannot reserve the
+        memory that the request needs.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    CheckpointFailure:
+      description: >-
+        Code checkpoint_failure: saved model or cache state failed to load or
+        failed its identity check.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Overloaded:
+      description: >-
+        Code overloaded: the queue of the engine is full, or the engine is
+        stopped.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BackendFailure:
+      description: >-
+        Code backend_error: model execution failed, or the engine failed to
+        load or stopped after a native backend failure. The message is always
+        "Model execution failed."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BackendError"
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [message, code]
+          properties:
+            message:
+              type: string
+            code:
+              type: string
+              description: >-
+                The failure class. Only GET /ready returns not_ready.
+              enum:
+                - bad_request
+                - unauthorized
+                - not_found
+                - memory_plan
+                - context_limit
+                - context_length_exceeded
+                - checkpoint_failure
+                - overloaded
+                - not_ready
+                - backend_error
+        usage:
+          $ref: "#/components/schemas/Usage"
+          description: >-
+            Present only on the OpenAI-style routes (/v1/chat/completions,
+            /v1/completions, and their streams) when a request had started
+            running before it failed: the work the job had done. A validation
+            error and every Anthropic-route error keep it absent.
+    BackendError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [message, code]
+          properties:
+            message:
+              type: string
+              const: Model execution failed.
+            code:
+              type: string
+              const: backend_error
+        usage:
+          $ref: "#/components/schemas/Usage"
+          description: >-
+            Present only when the request had started running before the
+            failure: the work the job had done. Absent on a refusal before
+            any job started.
+    Model:
+      type: object
+      required: [id, object, created, owned_by, engines]
+      properties:
+        id:
+          type: string
+          description: >-
+            Model name. Send this value as the model field of a request.
+        object:
+          type: string
+          const: model
+        created:
+          type: integer
+          description: Unix time in seconds when the server started.
+        owned_by:
+          type: string
+          const: local
+        engines:
+          type: array
+          items:
+            $ref: "#/components/schemas/Engine"
+          description: >-
+            Server extension. The engines that serve this model, in the order
+            of the configuration file.
+    Engine:
+      type: object
+      required: [id, model, state]
+      properties:
+        id:
+          type: string
+          description: >-
+            The engine id from the configuration file. Send it as x-engine to
+            select this engine.
+        model:
+          type: string
+        state:
+          type: string
+          enum: [loading, ready, busy, error, stopped, native-failed]
+          description: >-
+            loading: the engine is starting. ready: it is idle. busy: it is
+            running a job. error: it failed to load. stopped: it has shut
+            down. native-failed: the native
+            backend failed, and the engine takes no more jobs. A request to
+            an engine in state error or native-failed gets 500 backend_error.
+        load_stage:
+          type: string
+          description: >-
+            Server extension. The start phase the engine last announced
+            (for example "loading weights"), present only while state is
+            loading. The names come from the family's own start phases;
+            there is no percentage and no invented sequence, and a ready
+            or failed engine has no stage.
+        error:
+          $ref: "#/components/schemas/EngineError"
+    EngineError:
+      type: object
+      required: [code, stage, message, retry]
+      description: >-
+        Server extension. Why an engine failed, present only when a
+        failure has been recorded for it. This is an authenticated
+        operator surface: unlike inference error responses, which keep
+        backend failures opaque, the message carries the engine-generated
+        cause (paths, byte counts, backend statuses). It never carries
+        request content or credentials, which no load path receives. The
+        public /ready route still reports states without causes.
+      properties:
+        code:
+          type: string
+          description: >-
+            The stable code shared with HTTP error responses
+            (bad_request, memory_plan, context_limit,
+            context_length_exceeded, checkpoint_failure, backend_error),
+            or internal_error for panics and broken executor invariants.
+        stage:
+          type: string
+          description: >-
+            Where it failed: load, admission, configuration, runtime,
+            internal, or a backend operation name such as
+            "cuda initialize".
+        message:
+          type: string
+          description: The recorded cause, in the words the loader refused with.
+        retry:
+          type: string
+          enum: [after_correction, unknown]
+          description: >-
+            after_correction: the cause sits in files, configuration, or
+            free resources, so fixing it and starting again is the retry
+            (this build has no in-place engine restart). unknown: no
+            evidence retrying helps.
+        suggestion:
+          type: string
+          description: >-
+            The corrective action the code justifies, when one is known.
+            Absent when no evidence-backed action exists.
+    SystemInfo:
+      type: object
+      required: [version, backends_compiled, host, engines]
+      properties:
+        version:
+          type: string
+        backends_compiled:
+          type: array
+          items:
+            type: string
+            enum: [cuda, metal, mlx]
+          description: Empty when no GPU backend is compiled in.
+        capabilities:
+          $ref: "#/components/schemas/ServerCapabilities"
+        host:
+          type: object
+          required:
+            - cpu_threads
+            - mem_total_bytes
+            - mem_available_bytes
+            - cpu_times
+            - proc_io
+          properties:
+            cpu_threads:
+              type: integer
+              minimum: 1
+            mem_total_bytes:
+              description: >-
+                Total RAM in bytes, or an unavailable object with the reason.
+            mem_available_bytes:
+              description: >-
+                Available RAM in bytes at answer time, or an unavailable object
+                with the reason.
+            cpu_times:
+              description: >-
+                Aggregate /proc/stat jiffies (user through steal, without
+                duplicate guest time). Null when unavailable.
+              type:
+                - array
+                - "null"
+              minItems: 4
+              maxItems: 8
+              items:
+                type: integer
+                minimum: 0
+            proc_io:
+              description: >-
+                This process's block-level read and write bytes from
+                /proc/self/io, or null when unavailable. These counters
+                exclude reads served from the page cache.
+              type:
+                - object
+                - "null"
+              properties:
+                read_bytes:
+                  type: integer
+                  minimum: 0
+                write_bytes:
+                  type: integer
+                  minimum: 0
+              required: [read_bytes, write_bytes]
+        engines:
+          type: array
+          items:
+            type: object
+            required: [id, model, state, context_limit]
+            properties:
+              id:
+                type: string
+              model:
+                type: string
+              family:
+                type: string
+                description: Family identifier the engine started as.
+              state:
+                type: string
+                enum: [loading, ready, busy, error, stopped, native-failed]
+              queued:
+                type: integer
+                minimum: 0
+              context_limit:
+                type: integer
+                minimum: 0
+              settings:
+                type: array
+                description: >-
+                  The retained per-key resolved configuration rows of this
+                  engine: the `config effective` view over the settings it
+                  actually started with, computed once at start. Empty for
+                  families whose per-key origins are not composed. A row whose
+                  setting failed to load carries `off: <reason>` as its value,
+                  naming the file and never a directory (spell_check).
+                items:
+                  $ref: "#/components/schemas/EffectiveSetting"
+              sampling_defaults:
+                $ref: "#/components/schemas/EngineSamplingDefaults"
+              capabilities:
+                $ref: "#/components/schemas/EngineCapabilities"
+              scheduler:
+                $ref: "#/components/schemas/EngineScheduler"
+              execution:
+                $ref: "#/components/schemas/MlxExecution"
+              expert_placement:
+                $ref: "#/components/schemas/ExpertPlacement"
+    ServerCapabilities:
+      type: object
+      description: >-
+        Authoritative server-wide capability flags and runtime launch options
+        per derivable family.
+      required:
+        - sample_trace
+        - supervised_engines
+        - route_trace
+        - grammar_constrained
+      properties:
+        sample_trace:
+          type: boolean
+        supervised_engines:
+          type: boolean
+        route_trace:
+          type: boolean
+        grammar_constrained:
+          type: boolean
+        launch_families:
+          type: object
+          additionalProperties:
+            type: object
+            required: [context_limit, kv_dtypes]
+            properties:
+              context_limit:
+                type: boolean
+              kv_dtypes:
+                type: array
+                items:
+                  type: string
+    EngineSamplingDefaults:
+      type: object
+      description: >-
+        Engine-owned sampling defaults resolved from generation_config.json or
+        the contract defaults. Applied whenever a chat request omits a field.
+        repetition_penalty is the neutral 1.0 unless the server started with
+        FIFI_SAMPLING_FILE_EXTENSIONS=1 and the file set it. repetition_penalty
+        and sampling_file_extensions are absent on builds before they were added.
+      required: [temperature, top_p, top_k]
+      properties:
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 2
+        top_p:
+          type: number
+          minimum: 0
+          maximum: 1
+        top_k:
+          type: integer
+          minimum: 0
+        repetition_penalty:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 4
+        sampling_file_extensions:
+          type: boolean
+          description: >-
+            Whether the generation_config.json extensions policy read this engine's
+            file. With it on, do_sample false made temperature 0 (greedy) the
+            default and the file's repetition_penalty is the default of a request
+            that omits it; with it off the file is a source of temperature, top_p
+            and top_k only.
+    ThinkingCapability:
+      type: object
+      description: Authoritative per-engine thinking and reasoning-effort capability.
+      required: [supported, toggleable, default, efforts]
+      properties:
+        supported:
+          type: boolean
+        toggleable:
+          type: boolean
+        default:
+          type: string
+          enum: ["on", "off", model]
+        efforts:
+          type: array
+          items:
+            type: string
+            enum: [none, minimal, low, medium, high, xhigh]
+    EngineCapabilities:
+      type: object
+      description: Authoritative per-engine runtime capabilities.
+      required:
+        - prefix_reuse
+        - route_trace
+        - token_scoring
+        - decision
+        - context_limit_override
+        - kv_dtypes
+        - thinking
+      properties:
+        prefix_reuse:
+          type: boolean
+        route_trace:
+          type: boolean
+        token_scoring:
+          type: boolean
+          description: >-
+            True only when the loaded executor implements `ExecutorOps::score`.
+            The `POST /v1/score` route refuses an engine that advertises false
+            rather than fabricating a score.
+        decision:
+          type: boolean
+          description: >-
+            True only when the loaded executor implements `ExecutorOps::decision`.
+            The `POST /v1/decision` route refuses an engine that advertises false.
+        context_limit_override:
+          type: boolean
+        kv_dtypes:
+          type: array
+          items:
+            type: string
+        thinking:
+          $ref: "#/components/schemas/ThinkingCapability"
+    EngineScheduler:
+      type: object
+      description: >-
+        Point-in-time live/queued depth alongside cumulative counters since
+        engine start from the batch worker.
+      required:
+        - live
+        - queued
+        - max_window
+        - windows
+        - sessions_reused
+        - admitted
+        - deferred
+        - rejected
+        - preempted_recompute
+        - preempted_swap
+      properties:
+        live:
+          type: integer
+          minimum: 0
+        queued:
+          type: integer
+          minimum: 0
+        max_window:
+          type: integer
+          minimum: 0
+        windows:
+          type: integer
+          minimum: 0
+        sessions_reused:
+          type: integer
+          minimum: 0
+        admitted:
+          type: integer
+          minimum: 0
+        deferred:
+          type: integer
+          minimum: 0
+        rejected:
+          type: integer
+          minimum: 0
+        preempted_recompute:
+          type: integer
+          minimum: 0
+        preempted_swap:
+          type: integer
+          minimum: 0
+    ExpertPlacement:
+      type: object
+      required: [mode]
+      description: >-
+        Expert bank and backing sizes at startup, when the backend reports
+        them. Copies can overlap. This is not live residency or a total
+        model size. Unknown fields are absent.
+      properties:
+        mode:
+          type: string
+          enum: [resident, host_streamed, disk_streamed]
+        vram_bytes:
+          type: integer
+          minimum: 0
+          description: Device expert bank bytes.
+        ram_bytes:
+          type: integer
+          minimum: 0
+          description: >-
+            Pinned expert backing store bytes. Excludes staging and the
+            disk victim cache.
+        disk_bytes:
+          type: integer
+          minimum: 0
+          description: Expert weight bytes in the streaming source.
+        slots_per_layer:
+          type: integer
+          minimum: 0
+          description: Device expert slots per MoE layer.
+    MlxExecution:
+      type: object
+      description: >-
+        Startup plan reported by the loaded MLX worker. Absent during loading or
+        if the worker did not publish a plan.
+      required:
+        - backend
+        - configured_prefill_rows
+        - prefill_rows
+        - worker_piece_rows
+        - decisions
+      properties:
+        backend:
+          const: mlx
+        configured_prefill_rows:
+          type: integer
+          minimum: 1
+        prefill_rows:
+          type: integer
+          minimum: 1
+          description: >-
+            Admitted prefill row ceiling. A value of one selects one-token
+            steps.
+        worker_piece_rows:
+          type: integer
+          minimum: 1
+          description: >-
+            Maximum prompt rows passed to the executor at once. A piece can
+            contain multiple one-token steps.
+        decisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutionDecision"
+        memory:
+          $ref: "#/components/schemas/MlxPrefillMemory"
+    ExecutionDecision:
+      type: object
+      required: [name, chosen, alternatives, fixed_at]
+      properties:
+        name:
+          type: string
+        chosen:
+          type: string
+        fixed_at:
+          enum: [start, load]
+        alternatives:
+          type: array
+          items:
+            type: object
+            required: [option, verdict, reason]
+            properties:
+              option:
+                type: string
+              verdict:
+                type: string
+              reason:
+                type: string
+    MlxPrefillMemory:
+      type: object
+      required: [prefill_budget_bytes, remaining_bytes, base_charges]
+      properties:
+        prefill_budget_bytes:
+          type: integer
+          minimum: 0
+        remaining_bytes:
+          type: integer
+          minimum: 0
+          description: Workspace available after base charges.
+        base_charges:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        workspace:
+          type: object
+          description: >-
+            Staging charges and allowances within the remaining budget. These
+            can include a one-token decode stage priced against the device
+            budget.
+          additionalProperties:
+            type: integer
+            minimum: 0
+        device:
+          type: object
+          required: [metal_working_set_bytes, effective_device_budget_bytes]
+          properties:
+            metal_working_set_bytes:
+              type: integer
+              minimum: 1
+            effective_device_budget_bytes:
+              type: integer
+              minimum: 1
+            configured_device_ceiling_bytes:
+              type: integer
+              minimum: 1
+    EffectiveSetting:
+      type: object
+      required: [key, value, origin]
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+          description: >-
+            The resolved value, rendered exactly (bytes stay bytes). A Mac
+            switch row can carry an `(ignored: ...)` suffix that says why the
+            start does not act on the value, for example `false (ignored:
+            "true" is not 1)` or `true (ignored: device sizing is off)`.
+        origin:
+          type: string
+          enum:
+            - config_file
+            - environment
+            - derived
+            - default
+            - ignored_on_this_backend
+          description: Where the resolved value came from.
+    ChatRequest:
+      type: object
+      required: [messages]
+      properties:
+        model:
+          type: string
+          description: >-
+            A model name from GET /v1/models. The server sends the request to
+            the first engine that serves this model. x-engine overrides it. A
+            request that sets none of model, x-engine, and x-session gets
+            400.
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        tools:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tool"
+        tool_choice:
+          $ref: "#/components/schemas/ToolChoice"
+        response_format:
+          $ref: "#/components/schemas/ResponseFormat"
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 2
+          description: >-
+            0 selects greedy decoding. The default is the value in
+            generation_config.json of the serving model, else 0.7.
+        top_p:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: >-
+            The default is the value in generation_config.json of the serving
+            model, else 1.0.
+        top_k:
+          type: integer
+          minimum: 0
+          description: >-
+            0 turns top-k off. The default is the value in
+            generation_config.json of the serving model, else 0.
+        presence_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        frequency_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        min_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Keep tokens whose probability is at least `min_p` times the largest
+            kept probability. `0` disables min-p. Applied after `top_p`.
+        typical_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Entropy-aware typical sampling. Keep the tokens whose surprisal is
+            closest to the distribution entropy until this mass is reached. `1`
+            keeps every token.
+        repetition_penalty:
+          type: [number, "null"]
+          exclusiveMinimum: 0
+          maximum: 4
+          description: >-
+            Multiplicative penalty on tokens already generated by this request.
+            `1` is neutral. Values above 1 discourage repetition; values below 1
+            encourage it.
+        logit_bias:
+          type: [object, "null"]
+          additionalProperties:
+            type: number
+            minimum: -100
+            maximum: 100
+        seed:
+          type: [integer, "null"]
+          minimum: 0
+        logprobs:
+          type: [boolean, "null"]
+          default: false
+        top_logprobs:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 20
+        n:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 8
+          default: 1
+        stream_options:
+          oneOf:
+            - $ref: "#/components/schemas/StreamOptions"
+            - type: "null"
+        max_tokens:
+          type: integer
+          minimum: 1
+          description: >-
+            Omitted means the reply is bounded only by the engine's remaining
+            context. An explicit cap is lowered when the prompt plus max_tokens
+            would pass the context limit of the engine. With the experimental
+            `FIFI_RAON_SELF_CORRECT` switch enabled for a `raon1` model, a
+            non-streaming reply that failed an observable check is rerun on the
+            same conversation: the response is the rerun's reply and
+            `usage.completion_tokens` can reach max_tokens plus
+            min(4096, max_tokens).
+        min_tokens:
+          type: integer
+          minimum: 0
+          default: 0
+          description: >-
+            Suppresses end-of-sequence until this many non-EOS tokens have been
+            generated. Must not exceed the effective output cap; `0` disables
+            the floor.
+        stream:
+          type: boolean
+          default: false
+        x-thinking:
+          type: string
+          enum: [default, "on", "off"]
+          default: default
+          description: >-
+            Server extension. Sets the enable_thinking flag of the chat
+            template of the model. default keeps the default of the template.
+        chat_template_kwargs:
+          type: object
+          additionalProperties: false
+          properties:
+            enable_thinking:
+              type: boolean
+          description: >-
+            The thinking switch in the form that vLLM and SGLang accept.
+            enable_thinking true acts as x-thinking on, and false as
+            x-thinking off. Any other key gets 400. An enable_thinking value
+            that disagrees with an x-thinking of on or off gets 400.
+        reasoning_effort:
+          type: [string, "null"]
+          enum: [none, minimal, low, medium, high, xhigh, null]
+          description: >-
+            Reasoning effort level forwarded to the active engine's chat
+            protocol. Unsupported effort levels or toggles on models without
+            them return 400. Contradictions with x-thinking or
+            chat_template_kwargs.enable_thinking return 400.
+        x-sample-trace:
+          type: boolean
+          default: false
+          description: >-
+            Server extension. Arms sampler-trace capture for this reply: the
+            server records each sampled token's kept candidates and
+            probabilities and serves the packet at GET /v1/sampler-trace with
+            this reply's id. Refused with 400 unless the server's
+            sample_trace setting permits capture.
+        stop:
+          description: Stop strings. They match on the decoded text.
+          type: array
+          items:
+            type: string
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use (see GET
+            /v1/models). When it is set, the server ignores model. An unknown
+            id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that
+            serves its first request and returns to it afterwards. A
+            session id with no model or x-engine gets 404 until bound.
+    ToolFunction:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        parameters:
+          type: object
+        strict:
+          type: boolean
+          default: false
+          description: >-
+            Accepted but not enforced: the server does not constrain decoding
+            to the parameters schema. It parses tool calls from the model
+            output in all cases.
+    ResponseFormat:
+      description: >-
+        Output format. text applies no constraint. json_object and
+        json_schema enforce grammar-constrained JSON output matching the
+        schema when specified.
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              const: text
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              const: json_object
+        - type: object
+          required: [type, json_schema]
+          properties:
+            type:
+              type: string
+              const: json_schema
+            json_schema:
+              type: object
+              required: [name, schema]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                schema:
+                  type: object
+                strict:
+                  type: boolean
+                  default: false
+    Tool:
+      type: object
+      required: [type, function]
+      properties:
+        type:
+          type: string
+          const: function
+        function:
+          $ref: "#/components/schemas/ToolFunction"
+    ToolChoice:
+      description: >-
+        none removes the tools from the prompt. auto lets the model decide.
+        required and a named function enforce grammar-constrained tool calls.
+      oneOf:
+        - type: string
+          enum: [none, auto, required]
+        - type: object
+          required: [type, function]
+          properties:
+            type:
+              type: string
+              const: function
+            function:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+    ToolCall:
+      type: object
+      required: [id, type, function]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [function]
+        function:
+          type: object
+          required: [name, arguments]
+          properties:
+            name:
+              type: string
+            arguments:
+              type: string
+              description: >-
+                The arguments as JSON text. A completed call carries a JSON
+                object.
+    ToolCallDelta:
+      type: object
+      required: [index]
+      description: >-
+        One tool call entry in a stream. The server sends each completed call
+        as two entries with the same index. The first carries id, type,
+        function.name, and an empty function.arguments. The second carries
+        the whole function.arguments. A client that joins the arguments
+        strings of one index in stream order gets the full text.
+      properties:
+        index:
+          type: integer
+          minimum: 0
+          description: >-
+            Position of the call in the message. The first call has index 0.
+        id:
+          type: string
+        type:
+          type: string
+          const: function
+        function:
+          type: object
+          properties:
+            name:
+              type: string
+            arguments:
+              type: string
+              description: A fragment of the arguments JSON text.
+    ChatMessage:
+      type: object
+      required: [role]
+      allOf:
+        - if:
+            properties:
+              role:
+                const: tool
+          then:
+            required: [tool_call_id, content]
+            properties:
+              content:
+                type: [string, array]
+        - if:
+            properties:
+              role:
+                enum: [system, developer, user]
+          then:
+            required: [content]
+            properties:
+              content:
+                type: [string, array]
+        - if:
+            properties:
+              role:
+                const: assistant
+          then:
+            if:
+              not:
+                required: [tool_calls]
+            then:
+              required: [content]
+              properties:
+                content:
+                  type: [string, array]
+      properties:
+        role:
+          type: string
+          enum: [system, developer, user, assistant, tool]
+        content:
+          type: [string, array, "null"]
+          items:
+            type: object
+            required: [type, text]
+            properties:
+              type:
+                type: string
+                const: text
+              text:
+                type: string
+          description: >-
+            A string, or an array of text parts whose text the server joins
+            in order with no separator. Null is valid on an assistant message
+            that carries tool calls.
+        name:
+          description: >-
+            A participant name, passed to the chat template. The server
+            ignores a value that is not a string.
+        reasoning_content:
+          description: >-
+            The reasoning text of an earlier assistant turn. The server passes
+            it to the chat template of the model, which decides whether to
+            render it. The server ignores a value that is not a string.
+        tool_call_id:
+          type: string
+          description: >-
+            Required when role is tool. The value is the id of the assistant
+            tool call that this message answers. The content of a tool message
+            is the result text.
+        tool_calls:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolCall"
+    Usage:
+      type: object
+      required: [prompt_tokens, completion_tokens, total_tokens]
+      properties:
+        prompt_tokens:
+          type: integer
+          description: >-
+            All prompt tokens, including the ones that a cached prefix served.
+        completion_tokens:
+          type: integer
+        total_tokens:
+          type: integer
+          description: The sum of prompt_tokens and completion_tokens.
+        reused_tokens:
+          type: integer
+          description: >-
+            Server extension. Prompt tokens that a cached prefix served, so
+            the engine did not compute them again. It is 0 when a stop string
+            ended the reply before the engine finished the job.
+        prompt_tokens_details:
+          type: object
+          required: [cached_tokens]
+          properties:
+            cached_tokens:
+              type: integer
+              description: reused_tokens, capped at prompt_tokens.
+          description: >-
+            One of the cache usage fields: absent when ENGINESRV_CACHE_USAGE
+            turns them off (see the API description).
+    ResponseMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          const: assistant
+        content:
+          type: [string, "null"]
+          description: >-
+            Null when the message has tool calls and no text. It never
+            contains the text of a think block.
+        reasoning_content:
+          type: string
+          description: >-
+            Server extension. The text of the think block, without the think
+            tags. Absent when the reply has no think block.
+        tool_calls:
+          type: array
+          description: >-
+            Present when the model completed at least one tool call. The
+            server generates the id of each call.
+          items:
+            $ref: "#/components/schemas/ToolCall"
+    StreamOptions:
+      type: [object, "null"]
+      additionalProperties: false
+      properties:
+        include_usage:
+          type: [boolean, "null"]
+          default: true
+    TopLogprobItem:
+      type: object
+      required: [token, logprob, bytes]
+      properties:
+        token:
+          type: string
+        logprob:
+          type: number
+        bytes:
+          type: array
+          items:
+            type: integer
+    ContentLogprob:
+      type: object
+      required: [token, logprob, bytes, top_logprobs]
+      properties:
+        token:
+          type: string
+        logprob:
+          type: number
+        bytes:
+          type: array
+          items:
+            type: integer
+        top_logprobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopLogprobItem"
+    ChatLogprobs:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentLogprob"
+    CompletionLogprobs:
+      type: object
+      required: [text_offset, token_logprobs, top_logprobs, tokens]
+      properties:
+        text_offset:
+          type: array
+          items:
+            type: integer
+        token_logprobs:
+          type: array
+          items:
+            type: number
+        top_logprobs:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: number
+        tokens:
+          type: array
+          items:
+            type: string
+    Choice:
+      type: object
+      required: [index, message, finish_reason]
+      properties:
+        index:
+          type: integer
+        message:
+          $ref: "#/components/schemas/ResponseMessage"
+        logprobs:
+          oneOf:
+            - $ref: "#/components/schemas/ChatLogprobs"
+            - type: "null"
+        finish_reason:
+          type: string
+          enum: [stop, length, tool_calls]
+          description: >-
+            stop: end of sequence or a stop string matched. length: the reply
+            reached max_tokens or the context limit of the engine. tool_calls:
+            at least one tool call completed.
+    ChatCompletion:
+      type: object
+      required: [id, object, created, model, engine, choices, usage]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: chat.completion
+        created:
+          type: integer
+          description: Unix time in seconds when the completion started.
+        model:
+          type: string
+          description: Name of the model that served the request.
+        engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine that served the request.
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Choice"
+        usage:
+          $ref: "#/components/schemas/Usage"
+    ChoiceDelta:
+      type: object
+      properties:
+        role:
+          type: string
+          const: assistant
+          description: >-
+            The first chunk of a stream carries role assistant. Later chunks
+            omit it.
+        content:
+          type: string
+          description: Answer text. It never contains the text of a think block.
+        reasoning_content:
+          type: string
+          description: >-
+            Server extension. A fragment of the think block text, without the
+            think tags.
+        tool_calls:
+          type: array
+          description: >-
+            Tool call entries. A call appears here only after the server has
+            parsed all of it, and completed calls never appear in content. A
+            malformed call, or a call when the request lists no tools, stays
+            in content as raw text.
+          items:
+            $ref: "#/components/schemas/ToolCallDelta"
+    ChunkChoice:
+      type: object
+      required: [index, delta]
+      properties:
+        index:
+          type: integer
+        delta:
+          $ref: "#/components/schemas/ChoiceDelta"
+        logprobs:
+          oneOf:
+            - $ref: "#/components/schemas/ChatLogprobs"
+            - type: "null"
+        finish_reason:
+          type: string
+          enum: [stop, length, tool_calls]
+          description: >-
+            Present on the final chunk of each choice. The values are those of
+            Choice.finish_reason.
+    ChatCompletionChunk:
+      type: object
+      required: [id, object, created, model, engine, choices]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: chat.completion.chunk
+        created:
+          type: integer
+          description: Unix time in seconds when the completion started.
+        model:
+          type: string
+          description: Name of the model that served the request.
+        engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine that served the request.
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkChoice"
+        usage:
+          $ref: "#/components/schemas/Usage"
+          description: Present on the final chunk only.
+    ResponsesRequest:
+      type: object
+      required: [input]
+      properties:
+        model:
+          type: string
+          description: >-
+            Model name from GET /v1/models. Optional when only one engine is
+            configured or when x-engine selects the engine.
+        x-engine:
+          type: string
+          description: Server extension selecting a specific engine id.
+        x-session:
+          type: string
+          description: Server extension binding requests to one engine.
+        input:
+          description: >-
+            Either a plain string (converted to one user message) or an array
+            of structured input items (message, reasoning, function_call,
+            function_call_output).
+          oneOf:
+            - type: string
+            - type: array
+              minItems: 1
+              items:
+                type: object
+        instructions:
+          type: [string, "null"]
+          description: >-
+            Optional system instruction folded ahead of conversation messages.
+        store:
+          type: [boolean, "null"]
+          default: false
+          description: >-
+            Only stateless requests (false or omitted) are supported. Setting
+            store to true returns 400 bad_request.
+        previous_response_id:
+          type: ["null"]
+          description: >-
+            Not supported on this stateless server. Sending a non-null value
+            returns 400 bad_request.
+        tools:
+          type: [array, "null"]
+          items:
+            type: object
+          description: >-
+            Tool definitions of type function, custom, or namespace.
+        tool_choice:
+          description: >-
+            none disables tools, auto allows tool calls, required or a
+            function object forces grammar-constrained tool calling.
+        text:
+          type: [object, "null"]
+          properties:
+            format:
+              type: [object, "null"]
+        presence_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        frequency_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        min_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Keep tokens whose probability is at least `min_p` times the largest
+            kept probability. `0` disables min-p. Applied after `top_p`.
+        typical_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Entropy-aware typical sampling. Keep the tokens whose surprisal is
+            closest to the distribution entropy until this mass is reached. `1`
+            keeps every token.
+        repetition_penalty:
+          type: [number, "null"]
+          exclusiveMinimum: 0
+          maximum: 4
+          description: >-
+            Multiplicative penalty on tokens already generated by this request.
+            `1` is neutral. Values above 1 discourage repetition; values below 1
+            encourage it.
+        logit_bias:
+          type: [object, "null"]
+          additionalProperties:
+            type: number
+            minimum: -100
+            maximum: 100
+        max_output_tokens:
+          type: [integer, "null"]
+          minimum: 1
+          description: >-
+            Omitted or null means the reply is bounded only by the engine's
+            remaining context. An explicit cap is lowered when the input plus
+            max_output_tokens would pass the context limit of the engine.
+        min_tokens:
+          type: [integer, "null"]
+          minimum: 0
+          description: >-
+            Suppresses end-of-sequence until this many non-EOS tokens have been
+            generated. Must not exceed the effective output cap; `0` disables
+            the floor.
+        temperature:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 2
+        top_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+        top_k:
+          type: [integer, "null"]
+          minimum: 0
+        stream:
+          type: [boolean, "null"]
+          default: false
+        seed:
+          type: [integer, "null"]
+          minimum: 0
+        reasoning:
+          type: [object, "null"]
+          properties:
+            effort:
+              type: [string, "null"]
+              enum: [none, minimal, low, medium, high, xhigh, null]
+            summary:
+              type: [string, "null"]
+              enum: [auto, concise, detailed, null]
+        stop:
+          type: [array, "null"]
+          items:
+            type: string
+    ResponsesUsage:
+      type: object
+      required: [input_tokens, output_tokens, total_tokens]
+      properties:
+        input_tokens:
+          type: integer
+        output_tokens:
+          type: integer
+        total_tokens:
+          type: integer
+        input_tokens_details:
+          type: object
+          required: [cached_tokens]
+          properties:
+            cached_tokens:
+              type: integer
+    ResponsesOutputItem:
+      oneOf:
+        - type: object
+          required: [id, type, status, role, content]
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+              const: message
+            status:
+              type: string
+              enum: [in_progress, completed]
+            role:
+              type: string
+              const: assistant
+            content:
+              type: array
+              items:
+                type: object
+                required: [type, text]
+                properties:
+                  type:
+                    type: string
+                    const: output_text
+                  text:
+                    type: string
+                  annotations:
+                    type: array
+        - type: object
+          required: [id, type, status, summary, content]
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+              const: reasoning
+            status:
+              type: string
+              enum: [in_progress, completed]
+            summary:
+              type: array
+              items:
+                type: object
+            content:
+              type: array
+              items:
+                type: object
+        - type: object
+          required: [id, type, status, call_id, name, arguments]
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+              const: function_call
+            status:
+              type: string
+              enum: [in_progress, completed]
+            call_id:
+              type: string
+            name:
+              type: string
+            arguments:
+              type: string
+    ResponsesObject:
+      type: object
+      required: [id, object, created_at, status, model, store, output, usage]
+      properties:
+        id:
+          type: string
+          description: Response identifier prefixed with resp_.
+        object:
+          type: string
+          const: response
+        created_at:
+          type: integer
+          description: Unix time in seconds when generation started.
+        status:
+          type: string
+          enum: [in_progress, completed, incomplete, failed]
+        model:
+          type: string
+        engine:
+          type: string
+          description: Server extension naming the serving engine id.
+        store:
+          type: boolean
+          const: false
+        output:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResponsesOutputItem"
+        usage:
+          $ref: "#/components/schemas/ResponsesUsage"
+        incomplete_details:
+          type: [object, "null"]
+    AnthropicError:
+      type: object
+      required: [type, error]
+      properties:
+        type:
+          type: string
+          const: error
+        error:
+          type: object
+          required: [type, message]
+          properties:
+            type:
+              type: string
+              enum:
+                - invalid_request_error
+                - authentication_error
+                - not_found_error
+                - request_too_large
+                - api_error
+                - overloaded_error
+            message:
+              type: string
+    Message:
+      type: object
+      required:
+        - id
+        - type
+        - role
+        - model
+        - content
+        - stop_reason
+        - stop_sequence
+        - usage
+      properties:
+        id:
+          type: string
+          description: A unique id that starts with msg_.
+        type:
+          type: string
+          const: message
+        role:
+          type: string
+          const: assistant
+        model:
+          type: string
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageContentBlock"
+        stop_reason:
+          type:
+            - string
+            - "null"
+          enum: [end_turn, max_tokens, stop_sequence, tool_use, null]
+          description: >-
+            end_turn: end of sequence. stop_sequence: a stop string matched.
+            max_tokens: the reply reached max_tokens or the context limit of
+            the engine. tool_use: at least one tool call completed. Null only
+            in the message_start event of a stream.
+        stop_sequence:
+          type:
+            - string
+            - "null"
+          description: The stop string that matched, else null.
+        usage:
+          $ref: "#/components/schemas/MessageUsage"
+    MessageContentBlock:
+      oneOf:
+        - type: object
+          required: [type, text]
+          properties:
+            type:
+              type: string
+              const: text
+            text:
+              type: string
+        - type: object
+          required: [type, thinking, signature]
+          properties:
+            type:
+              type: string
+              const: thinking
+            thinking:
+              type: string
+            signature:
+              type: string
+              description: >-
+                Always empty. The server does not sign thinking blocks.
+        - type: object
+          required: [type, id, name, input]
+          properties:
+            type:
+              type: string
+              const: tool_use
+            id:
+              type: string
+            name:
+              type: string
+            input:
+              type: object
+    MessageUsage:
+      type: object
+      required: [input_tokens, output_tokens]
+      properties:
+        input_tokens:
+          type: integer
+          description: >-
+            With the cache usage fields on (the default), the prompt tokens
+            that no cached prefix served, so input_tokens +
+            cache_read_input_tokens + cache_creation_input_tokens is the whole
+            prompt. With the fields off, the whole prompt. The message_start
+            event of a stream always reports the whole prompt, because the
+            cached count is known only at the end.
+        output_tokens:
+          type: integer
+        cache_read_input_tokens:
+          type: integer
+          description: >-
+            Prompt tokens that a cached prefix served. 0 in message_start, and
+            0 when a stop string ended the reply before the engine finished
+            the job. Absent when the cache usage fields are off.
+        cache_creation_input_tokens:
+          type: integer
+          description: Always 0. Absent when the cache usage fields are off.
+    MessageRequest:
+      type: object
+      required: [model, max_tokens, messages]
+      properties:
+        model:
+          type: string
+          description: >-
+            A model name from GET /v1/models. The server sends the request to
+            the first engine that serves this model.
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/MessageRequestMessage"
+        max_tokens:
+          type: integer
+          minimum: 1
+          description: >-
+            Required. The server lowers it when the prompt plus max_tokens
+            would pass the context limit of the engine.
+        system:
+          description: >-
+            A string, or an array of text blocks. Plain strings are also
+            accepted as array items. It becomes a leading system message.
+            Null counts as omitted.
+        stop_sequences:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+          description: Stop strings. An empty string gets 400.
+        temperature:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 2
+          description: Same bounds and defaults as on the chat path.
+        top_p:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 1
+          description: Same bounds and defaults as on the chat path.
+        top_k:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Same bounds and defaults as on the chat path.
+        stream:
+          type:
+            - boolean
+            - "null"
+          default: false
+          description: >-
+            Selects the Messages event stream. Null counts as omitted.
+        thinking:
+          type:
+            - object
+            - "null"
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [enabled, adaptive, disabled]
+              description: >-
+                enabled and adaptive turn thinking on. disabled turns it off.
+                Without the thinking field, the default of the chat template
+                applies.
+            budget_tokens:
+              type: [integer, "null"]
+              minimum: 1
+              description: >-
+                Checked to be a positive integer. The server does not limit
+                thinking length by it.
+        tools:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/MessageTool"
+        tool_choice:
+          oneOf:
+            - $ref: "#/components/schemas/MessageToolChoice"
+            - type: "null"
+        metadata:
+          type:
+            - object
+            - "null"
+          description: Accepted and ignored.
+    MessageRequestMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, system]
+          description: >-
+            system is an extension. It adds a system message at its position.
+        content:
+          description: >-
+            A string, or an array of blocks. Text blocks join with a blank
+            line. user content takes text, image, document, and tool_result
+            blocks. Each tool_result becomes a tool message in its position;
+            is_error true puts "Error: " before its text. assistant content
+            takes text, thinking, redacted_thinking, and tool_use blocks.
+            Thinking text goes to the chat template of the model as reasoning
+            history, and the template decides whether to render it. The
+            server reads text only: a document with a text source adds its
+            text, and image blocks and other document blocks become short
+            text notes.
+    MessageTool:
+      type: object
+      required: [name, input_schema]
+      properties:
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        input_schema:
+          type: object
+          description: Becomes the function parameters in the chat template.
+    MessageToolChoice:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [auto, any, none, tool]
+          description: >-
+            auto lets the model decide. none removes the tools from the
+            prompt. any and tool enforce grammar-constrained tool calling.
+        name:
+          type: [string, "null"]
+        disable_parallel_tool_use:
+          type: [boolean, "null"]
+          description: Accepted and ignored.
+    CountTokensRequest:
+      type: object
+      required: [model, messages]
+      properties:
+        model:
+          type: string
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/MessageRequestMessage"
+        max_tokens:
+          type: integer
+          minimum: 1
+          description: >-
+            Optional. Checked as on /v1/messages (an integer of at least 1),
+            then ignored.
+        system:
+          description: >-
+            A string, or an array of text blocks. Plain strings are also
+            accepted as array items. It becomes a leading system message.
+            Null counts as omitted.
+        stop_sequences:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        temperature:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 2
+        top_p:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 1
+        top_k:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        stream:
+          type:
+            - boolean
+            - "null"
+          default: false
+          description: >-
+            Checked, then ignored. count_tokens never streams.
+        thinking:
+          type:
+            - object
+            - "null"
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [enabled, adaptive, disabled]
+              description: >-
+                enabled and adaptive turn thinking on. disabled turns it off.
+                The setting can change the rendered prompt and so the count.
+            budget_tokens:
+              type: [integer, "null"]
+              minimum: 1
+        tools:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/MessageTool"
+        tool_choice:
+          oneOf:
+            - $ref: "#/components/schemas/MessageToolChoice"
+            - type: "null"
+        metadata:
+          type:
+            - object
+            - "null"
+          description: Accepted and ignored.
+    CountTokensResponse:
+      type: object
+      required: [input_tokens]
+      properties:
+        input_tokens:
+          type: integer
+          description: The number of tokens in the rendered prompt.
+    CompletionRequest:
+      type: object
+      required: [prompt]
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        prompt:
+          type: string
+          minLength: 1
+          description: >-
+            One non-empty string. A list of strings or of token ids gets
+            400. The server tokenizes the prompt as written: no chat
+            template, no start-of-sequence token. Text that spells a
+            special token, such as <|im_end|>, is tokenized as that token;
+            the server does not escape it.
+        stream:
+          type: boolean
+          default: false
+        max_tokens:
+          type: integer
+          minimum: 1
+          description: >-
+            Omitted means the reply is bounded only by the engine's remaining
+            context. An explicit cap is lowered when the prompt plus max_tokens
+            would pass the context limit of the engine. This route does not read
+            max_completion_tokens; the OpenAI reference defines that field
+            only for chat completions.
+        min_tokens:
+          type: integer
+          minimum: 0
+          default: 0
+          description: >-
+            Suppresses end-of-sequence until this many non-EOS tokens have been
+            generated. Must not exceed the effective output cap; `0` disables
+            the floor.
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 2
+          description: >-
+            0 selects greedy decoding. The default is the value in
+            generation_config.json of the serving model, else 0.7.
+        top_p:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: >-
+            The default is the value in generation_config.json of the serving
+            model, else 1.0.
+        top_k:
+          type: integer
+          minimum: 0
+          description: >-
+            0 turns top-k off. The default is the value in
+            generation_config.json of the serving model, else 0.
+        presence_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        frequency_penalty:
+          type: [number, "null"]
+          minimum: -2
+          maximum: 2
+        min_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Keep tokens whose probability is at least `min_p` times the largest
+            kept probability. `0` disables min-p. Applied after `top_p`.
+        typical_p:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: >-
+            Entropy-aware typical sampling. Keep the tokens whose surprisal is
+            closest to the distribution entropy until this mass is reached. `1`
+            keeps every token.
+        repetition_penalty:
+          type: [number, "null"]
+          exclusiveMinimum: 0
+          maximum: 4
+          description: >-
+            Multiplicative penalty on tokens already generated by this request.
+            `1` is neutral. Values above 1 discourage repetition; values below 1
+            encourage it.
+        logit_bias:
+          type: [object, "null"]
+          additionalProperties:
+            type: number
+            minimum: -100
+            maximum: 100
+        seed:
+          type: [integer, "null"]
+          minimum: 0
+        logprobs:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 5
+        n:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 8
+          default: 1
+        stream_options:
+          oneOf:
+            - $ref: "#/components/schemas/StreamOptions"
+            - type: "null"
+        stop:
+          description: >-
+            One string or an array of strings, matched on the decoded
+            text. The stop text is not part of the reply.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+      description: >-
+        n accepts 1..=8 (default 1). echo true and non-null suffix or best_of
+        get 400. logprobs (0..=5), seed, presence_penalty, frequency_penalty,
+        logit_bias, and stream_options are validated and honored.
+    Completion:
+      type: object
+      required: [id, object, created, model, engine, choices]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: text_completion
+        created:
+          type: integer
+        model:
+          type: string
+        engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine that served the request.
+        choices:
+          type: array
+          minItems: 1
+          maxItems: 8
+          description: Generated choices (1..=8).
+          items:
+            type: object
+            required: [index, text, logprobs, finish_reason]
+            properties:
+              index:
+                type: integer
+              text:
+                type: string
+                description: >-
+                  The generated text as it is: no think block, tool call,
+                  or whitespace is cut out.
+              logprobs:
+                oneOf:
+                  - $ref: "#/components/schemas/CompletionLogprobs"
+                  - type: "null"
+              finish_reason:
+                type:
+                  - string
+                  - "null"
+                enum: [stop, length, null]
+        usage:
+          allOf:
+            - $ref: "#/components/schemas/Usage"
+          description: Present on the final reply and on the final stream chunk.
+    EncodeRequest:
+      type: object
+      description: >-
+        Server extension. Either text or messages, not both: a request
+        that sets both, or neither, gets 400. With messages, the tools,
+        tool_choice, x-thinking, chat_template_kwargs and response_format
+        fields have the meaning and the checks of the chat path.
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+        text:
+          type: string
+          description: >-
+            A string, tokenized as written. No start-of-sequence token is
+            added, and the text of a special token such as <|im_start|>
+            becomes that token.
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+          description: >-
+            Chat messages, rendered with the chat template and the
+            generation prompt, then tokenized. The ids are the ids that a
+            chat completion with the same fields sends to the engine.
+        tools:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tool"
+        tool_choice:
+          $ref: "#/components/schemas/ToolChoice"
+        response_format:
+          $ref: "#/components/schemas/ResponseFormat"
+        x-thinking:
+          type: string
+          enum: [default, "on", "off"]
+          default: default
+          description: >-
+            With messages only. Sets the enable_thinking flag of the chat
+            template of the model, as on the chat path.
+        chat_template_kwargs:
+          type: object
+          additionalProperties: false
+          properties:
+            enable_thinking:
+              type: boolean
+          description: With messages only. The checks of the chat path apply.
+        reasoning_effort:
+          type: [string, "null"]
+          enum: [none, minimal, low, medium, high, xhigh, null]
+          description: With messages only. The checks of the chat path apply.
+    EncodeResponse:
+      type: object
+      required: [tokens, length]
+      properties:
+        tokens:
+          type: array
+          items:
+            type: integer
+          description: The token ids.
+        length:
+          type: integer
+          description: The count of the ids.
+    DecisionRequest:
+      type: object
+      required: [state, questions]
+      description: >-
+        Server extension for SenseNova-Decision text classification requests.
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models.
+        x-engine:
+          type: string
+          description: The id of the engine to use. Overrides model.
+        x-session:
+          type: string
+          description: Optional session binding identifier.
+        state:
+          description: Input evidence text, JSON object, or JSON array.
+          oneOf:
+            - type: string
+            - type: object
+            - type: array
+        questions:
+          type: object
+          description: Nonempty map of question id to question specification.
+          additionalProperties:
+            $ref: "#/components/schemas/DecisionQuestion"
+    DecisionQuestion:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [choice, noul, score]
+        instructions:
+          type: string
+        criteria: {}
+    DecisionResponse:
+      type: object
+      required: [model, answers, usage]
+      properties:
+        model:
+          type: string
+        answers:
+          type: object
+          additionalProperties:
+            type: object
+        usage:
+          type: object
+          required: [input_tokens, output_tokens]
+          properties:
+            input_tokens:
+              type: integer
+            output_tokens:
+              type: integer
+    ScoreRequest:
+      type: object
+      description: >-
+        Server extension. Exactly one of prompt or prompt_tokens is
+        required; exactly one of continuation or continuation_tokens may
+        be set. Text is tokenized as written, with no start token. Sampling
+        fields are refused with 400.
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+        prompt:
+          type: string
+          description: The prompt text.
+        prompt_tokens:
+          type: array
+          items:
+            type: integer
+          description: The prompt ids.
+        continuation:
+          type: string
+          description: The continuation text.
+        continuation_tokens:
+          type: array
+          items:
+            type: integer
+          description: The continuation ids.
+        top_n:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 5
+          description: The number of entries in each top_logprobs report; zero reports none.
+        include_prompt_logprobs:
+          type: boolean
+          default: false
+          description: >-
+            Report prompt-token log-probabilities. The first prompt token is
+            always null because no row precedes it. Setting this to true also
+            bypasses shared prefix restore.
+    ScoreResponse:
+      type: object
+      required:
+        - object
+        - model
+        - prompt_tokens
+        - continuation_tokens
+        - prompt_logprobs
+        - continuation
+        - usage
+      properties:
+        object:
+          type: string
+          enum: [score]
+        model:
+          type: string
+        prompt_tokens:
+          type: integer
+        continuation_tokens:
+          type: integer
+        prompt_logprobs:
+          type: array
+          description: One entry per prompt token; the first is null.
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/ScoreToken"
+              - type: "null"
+        continuation:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreToken"
+        nll:
+          type: [number, "null"]
+          description: Negative log-likelihood of the continuation; null when it is empty.
+        mean_logprob:
+          type: [number, "null"]
+        perplexity:
+          type: [number, "null"]
+        entropy:
+          type: [number, "null"]
+          description: Mean full-vocabulary entropy over the continuation.
+        bits:
+          type: [number, "null"]
+          description: >-
+            Negative log-likelihood of the continuation in bits (nll / ln 2); null when the
+            continuation is empty.
+        continuation_bytes:
+          type: integer
+          description: >-
+            UTF-8 bytes emitted by the continuation tokens when decoded in sequence. This is
+            the tokenizer-independent byte denominator of bpb.
+        bpb:
+          type: [number, "null"]
+          description: >-
+            bits / continuation_bytes; null when the continuation is empty or emits no bytes.
+            Identical document text has the same byte count under every tokenizer, so bpb is
+            comparable across tokenizers.
+        usage:
+          type: object
+          required: [prompt_tokens, scored_tokens, total_tokens]
+          properties:
+            prompt_tokens:
+              type: integer
+            scored_tokens:
+              type: integer
+            total_tokens:
+              type: integer
+    ScoreToken:
+      type: object
+      required:
+        - position
+        - token
+        - logprob
+        - argmax
+        - runner_up
+        - margin
+        - entropy
+        - bytes
+        - top_logprobs
+      properties:
+        position:
+          type: integer
+          description: The index in its prompt or continuation sequence.
+        token:
+          type: integer
+        logprob:
+          type: number
+          description: log p(token) in nats, normalised over the full vocabulary.
+        argmax:
+          type: integer
+        runner_up:
+          type: integer
+        margin:
+          type: number
+          description: log p(argmax) - log p(token); zero for a match.
+        entropy:
+          type: number
+          description: Full-vocabulary entropy in nats.
+        bytes:
+          type: integer
+          description: >-
+            UTF-8 bytes this token emits when decoded in sequence. Zero for a token that
+            emits nothing; a token that completes a multi-byte character carries the whole
+            character.
+        top_logprobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreTopLogprob"
+    ScoreTopLogprob:
+      type: object
+      required: [token, logprob]
+      properties:
+        token:
+          type: integer
+        logprob:
+          type: number
+    SpellCheckRequest:
+      type: object
+      description: >-
+        Server extension. Either text or messages, not both: a request
+        that sets both, or neither, gets 400. With messages, the fields and
+        checks of the chat path apply, and only user-role content is checked.
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+        text:
+          type: string
+          description: The text checked as written.
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+          description: The chat messages whose user-role content is checked.
+        suggestions:
+          type: boolean
+          default: true
+          description: >-
+            False reports detection only, a dictionary lookup per word. True
+            (the default) runs the suggestion search for at most 32 distinct
+            words in the request, shared by every message; later issues carry
+            no suggestions. The search costs milliseconds per unknown word, so
+            a long text with many unknown words is faster with false.
+    SpellCheckResponse:
+      type: object
+      required: [dictionary, dictionary_sha256, word_lists, count, truncated, truncation, issues]
+      properties:
+        dictionary:
+          type: string
+          description: >-
+            The file name of the word list the engine's spell_check key named,
+            as loaded. The directory it sits in is never returned.
+        dictionary_sha256:
+          type: string
+          description: >-
+            The SHA-256 of the loaded word list bytes, then the affix bytes,
+            then the bytes of every word list in word_lists order, as 64
+            lowercase hex digits: the identity of the dictionary that produced
+            every suggestion below.
+        word_lists:
+          type: array
+          description: >-
+            The file names of the word lists layered onto the dictionary, in
+            load order, as loaded: every word of each is known to the
+            dictionary. The shipped lists (inference.dic, file-extensions.dic,
+            computing.dic) when the engine's spell_check_terms key is omitted,
+            else the files it names; empty for an explicit empty list. The
+            directories are never returned.
+          items:
+            type: string
+        count:
+          type: integer
+          description: The number of issues returned.
+        truncated:
+          type: boolean
+          description: >-
+            True when a bound stopped the scan before the text ended, so the
+            text may hold more issues than are returned.
+        truncation:
+          type: [object, "null"]
+          description: The bound that stopped the scan, or null when none did.
+          properties:
+            reason:
+              type: string
+              enum: [issue_limit, byte_limit]
+              description: >-
+                issue_limit: the request reached its issue bound. byte_limit:
+                the request reached its bound of bytes examined.
+            limit:
+              type: integer
+              description: The value of the bound that was reached.
+        issues:
+          type: array
+          description: >-
+            The unknown words under the engine's spell check policy, in text
+            order. Empty for an engine that knows every word of the text.
+          items:
+            type: object
+            required: [index, start, end, word, suggestions]
+            properties:
+              index:
+                type: [integer, "null"]
+                description: >-
+                  The position of the message whose content holds the word
+                  with messages; null with text.
+              start:
+                type: integer
+                description: The byte offset of the word's first byte in the text or message content.
+              end:
+                type: integer
+                description: The byte offset just past the word.
+              word:
+                type: string
+                description: The word as written.
+              suggestions:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  The dictionary's nearest words, best first, at most three;
+                  empty when none is near, when the request's search budget is
+                  spent, or when the request asked for detection only. A word
+                  searched once in a request keeps its suggestions for every
+                  later occurrence. The engine applies none of them.
+            description: >-
+              A word the dictionary does not know, under the engine's policy:
+              a run of at least three letters and at most 64 characters,
+              lowercase or with one leading capital, between whitespace,
+              prose quotes, brackets or Markdown emphasis and punctuation,
+              outside code blocks and inline code, and outside any token that
+              holds a path, a domain, a file name or a URL. Acronyms,
+              CamelCase, identifiers, elisions and names with a one-letter
+              prefix are never issues. The engine changes no prompt: this list
+              is the whole effect of the route.
+    DecodeRequest:
+      type: object
+      required: [tokens]
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+        tokens:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+          description: >-
+            Token ids. An id outside the vocabulary of the engine gets
+            400, and so does an array longer than the context limit of
+            the engine, in tokens.
+    DecodeResponse:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          description: >-
+            The text of the ids. Special tokens are always left out; no field of
+            this route keeps them.
+    ApplyTemplateRequest:
+      type: object
+      required: [messages]
+      properties:
+        model:
+          type: string
+          description: A model name from GET /v1/models, as on the chat path.
+        x-engine:
+          type: string
+          description: >-
+            Server extension. The id of the engine to use. It overrides model,
+            and an unknown id gets 404.
+        x-session:
+          type: string
+          description: >-
+            Server extension. A named session binds to the engine that serves
+            its first request and returns to it afterwards.
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        tools:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tool"
+        tool_choice:
+          $ref: "#/components/schemas/ToolChoice"
+        response_format:
+          $ref: "#/components/schemas/ResponseFormat"
+        x-thinking:
+          type: string
+          enum: [default, "on", "off"]
+          default: default
+          description: >-
+            Sets the enable_thinking flag of the chat template of the model, as
+            on the chat path.
+        chat_template_kwargs:
+          type: object
+          additionalProperties: false
+          properties:
+            enable_thinking:
+              type: boolean
+          description: The checks of the chat path apply.
+        reasoning_effort:
+          type: [string, "null"]
+          enum: [none, minimal, low, medium, high, xhigh, null]
+          description: The checks of the chat path apply.
+    ApplyTemplateResponse:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          description: >-
+            The text that a chat completion would tokenize, ending with the
+            generation prompt.
+    SamplerTracePacket:
+      type: object
+      required:
+        - packet
+        - reply_id
+        - model
+        - sampling
+        - capture_scope
+        - truncated
+        - captured_positions
+        - raw_byte_len
+        - aligned_positions
+        - alignment_error
+        - trailer
+        - positions
+      properties:
+        packet:
+          type: integer
+          const: 2
+        reply_id:
+          type: string
+        model:
+          type: string
+        sampling:
+          type: object
+          required: [temperature, top_p, top_k]
+          properties:
+            temperature:
+              type: number
+            top_p:
+              type: number
+            top_k:
+              type: integer
+        capture_scope:
+          type: string
+          const: decode
+        truncated:
+          type: boolean
+          description: >-
+            True when the position limit of the buffer cut the capture.
+        captured_positions:
+          type: integer
+        raw_byte_len:
+          type: integer
+          description: >-
+            The bytes of raw generated text that the aligned pieces cover.
+        aligned_positions:
+          type: integer
+          description: The positions whose offset is set.
+        alignment_error:
+          type: boolean
+          description: >-
+            True once the replay of the reply disagreed with the recorded
+            positions. Alignment stops there; the offsets before the break
+            stay trustworthy.
+        trailer:
+          type: string
+          description: >-
+            Decoder text flushed at the end that belongs to no single position.
+        positions:
+          type: array
+          items:
+            type: object
+            required:
+              - token_id
+              - rank
+              - kept
+              - greedy
+              - selected_prob
+              - candidates
+              - offset
+              - piece
+            properties:
+              token_id:
+                type: integer
+              rank:
+                type: integer
+              kept:
+                type: integer
+              greedy:
+                type: boolean
+              selected_prob:
+                type:
+                  - number
+                  - "null"
+                description: >-
+                  The selected token's probability. Null when the sampler
+                  did not record one, such as a greedy pick.
+              candidates:
+                type: array
+                items:
+                  type: object
+                  required: [token_id, prob]
+                  properties:
+                    token_id:
+                      type: integer
+                    prob:
+                      type: number
+              offset:
+                type:
+                  - integer
+                  - "null"
+                description: >-
+                  The byte offset into the raw generated text. Null until
+                  the replay reaches this position, or forever when
+                  alignment stopped early.
+              piece:
+                type:
+                  - string
+                  - "null"
+                description: >-
+                  The text piece that the replay matched at this position.
+    Telemetry:
+      type: object
+      required: [gpus, source, error]
+      properties:
+        gpus:
+          type: array
+          description: >-
+            One row per GPU line of the nvidia-smi output. Empty when the tool
+            did not run or failed.
+          items:
+            type: object
+            properties:
+              index:
+                type:
+                  - integer
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+              util_percent:
+                type:
+                  - number
+                  - "null"
+              mem_used_bytes:
+                type:
+                  - integer
+                  - "null"
+                description: Bytes.
+              mem_total_bytes:
+                type:
+                  - integer
+                  - "null"
+                description: Bytes.
+              temp_c:
+                type:
+                  - number
+                  - "null"
+              power_w:
+                type:
+                  - number
+                  - "null"
+        source:
+          type: string
+          const: nvidia-smi
+        error:
+          type:
+            - string
+            - "null"
+          description: >-
+            Null on success. With no GPU tool, or after a failed run, it says
+            why, and the status stays 200.
+    Logs:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          maxItems: 512
+          description: Server event lines, oldest first.
+          items:
+            type: object
+            required: [ts_ms, line]
+            properties:
+              ts_ms:
+                type: integer
+                minimum: 0
+                description: Unix milliseconds of the event.
+              line:
+                type: string
+                maxLength: 256
+                description: >-
+                  Lifecycle text. Excludes request content and raw
+                  engine and download error messages.
+    RecentRequests:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          description: >-
+            The last 64 rows of the request log, newest first. Rows expose
+            only allowlisted fields. Prefill expert-bank counters are absent
+            when not measured. Token-counting requests are excluded.
+          items:
+            type: object
+            properties:
+              request_id:
+                type:
+                  - string
+                  - "null"
+              method:
+                type:
+                  - string
+                  - "null"
+              endpoint:
+                type:
+                  - string
+                  - "null"
+              model:
+                type: string
+              engine:
+                type:
+                  - string
+                  - "null"
+              session:
+                type:
+                  - string
+                  - "null"
+              started_at_ms:
+                type: integer
+                description: Epoch milliseconds.
+              stream:
+                type: boolean
+              status:
+                type:
+                  - integer
+                  - "null"
+              outcome:
+                type: string
+              error_code:
+                type:
+                  - string
+                  - "null"
+              finish_reason:
+                type:
+                  - string
+                  - "null"
+              prompt_tokens:
+                type: integer
+              completion_tokens:
+                type: integer
+              reused_tokens:
+                type: integer
+              queue_wait_ms:
+                type:
+                  - number
+                  - "null"
+              prefill_ms:
+                type:
+                  - number
+                  - "null"
+              time_to_first_token_ms:
+                type:
+                  - number
+                  - "null"
+              decode_tokens_per_second:
+                type:
+                  - number
+                  - "null"
+              prefill_bank_passes:
+                type: integer
+                minimum: 0
+                description: Layer admit passes during prefill, when measured.
+              prefill_bank_misses:
+                type: integer
+                minimum: 0
+                description: Experts the prefill admit passes moved in.
+              prefill_bank_upload_bytes:
+                type: integer
+                minimum: 0
+                description: Bytes queued for expert copies during prefill.
+    ActiveRequest:
+      type: object
+      required:
+        - request_id
+        - model
+        - phase
+        - prompt_tokens
+        - completion_tokens
+        - started_at_ms
+      description: >-
+        One in-flight request of the active board: counts, names, and
+        clocks only — never prompt text. The row lives from admission to
+        the written log line, so a reader sees queue, prefill, and decode
+        as they happen.
+      properties:
+        request_id:
+          type: string
+        model:
+          type: string
+        engine:
+          type:
+            - string
+            - "null"
+        session:
+          type:
+            - string
+            - "null"
+          description: >-
+            The named chat session the request carried, when it
+            carried one.
+        phase:
+          type: string
+          enum: [queued, prefill, decode]
+          description: >-
+            queued until the engine thread takes the job, prefill until
+            its first batch, decode after.
+        prompt_tokens:
+          type: integer
+        completion_tokens:
+          type: integer
+          description: Tokens the decode batches committed so far.
+        started_at_ms:
+          type: integer
+          description: >-
+            Epoch milliseconds of the request's start; the panel derives
+            elapsed time from it.
+    RouteTracePacket:
+      type: object
+      required: [packet, ring_capacity, steps]
+      properties:
+        packet:
+          type: integer
+          const: 1
+        ring_capacity:
+          type: integer
+          description: The step capacity of the ring, 16 in this build.
+        layers:
+          type:
+            - integer
+            - "null"
+          description: >-
+            The MoE layer count of the staged model, when an engine supplies
+            facts; else null.
+        top_k:
+          type:
+            - integer
+            - "null"
+          description: The experts each step picks; else null.
+        experts:
+          type:
+            - integer
+            - "null"
+          description: The expert count of the staged model; else null.
+        steps:
+          type: array
+          description: The retained steps, oldest first.
+          items:
+            type: object
+            required: [step, layers]
+            properties:
+              step:
+                type: integer
+              layers:
+                type: array
+                description: One entry per MoE layer in launch order.
+                items:
+                  type: object
+                  required: [ids, weights, gate]
+                  properties:
+                    ids:
+                      type: array
+                      items:
+                        type: integer
+                        minimum: 0
+                        maximum: 65535
+                      description: >-
+                        Expert indices as u16; a router fault serializes as
+                        65535.
+                    weights:
+                      type: array
+                      items:
+                        type: number
+                    gate:
+                      type: number
+                      description: The layer's shared router gate value.
+    EngineSummary:
+      type: object
+      required:
+        [id, model, model_dir, state, context_limit, runtime_added,
+         memory_held_until_restart]
+      description: >-
+        One engine of the runtime API: the fields the GUI's model
+        page needs, including the directory the weights came from.
+      properties:
+        id:
+          type: string
+        model:
+          type: string
+        model_dir:
+          type: string
+        state:
+          type: string
+          description: The engine state name, as /v1/system reports it.
+        load_stage:
+          type: string
+          description: Present only while state is loading.
+        error:
+          $ref: "#/components/schemas/EngineError"
+        context_limit:
+          type: integer
+        runtime_added:
+          type: boolean
+          description: >-
+            True when the runtime API (not the boot configuration)
+            owns this engine, so DELETE /v1/engines/{id} can stop it.
+        memory_held_until_restart:
+          type: boolean
+          description: >-
+            True when the engine's family keeps its weights allocated for
+            the life of the process, so stopping the engine does not
+            return its card or host memory until the server restarts.
+        supervised:
+          type: boolean
+          description: >-
+            True when a supervised worker process serves this engine:
+            stopping it ends the worker, so its memory is freed at
+            once. Such an engine is always runtime_added and never
+            memory_held_until_restart.
+        capabilities:
+          type: object
+          required: [token_scoring, decision]
+          description: >-
+            The capabilities this route can state from the loaded
+            executor. A supervised or managed row omits the object
+            because its worker's executor is not in this process.
+          properties:
+            token_scoring:
+              type: boolean
+              description: >-
+                True only when the loaded executor implements
+                `ExecutorOps::score`; `POST /v1/score` refuses an engine
+                that advertises false rather than fabricating a score.
+            decision:
+              type: boolean
+              description: >-
+                True only when the loaded executor implements
+                `ExecutorOps::decision`. `POST /v1/decision` refuses an engine
+                that advertises false.
+        accounting:
+          $ref: "#/components/schemas/EngineAccounting"
+    EngineAccounting:
+      type: object
+      description: >-
+        One immutable accounting snapshot published by an execution owner at
+        a lifecycle boundary and exposed on the engine's own row when
+        currently available. It is a contract, not a ledger: a report alone
+        releases nothing, absent figures are null rather than zero, and the
+        parent keeps its conservative commitment unless a row is bound,
+        complete, and consistent with the commitment it holds.
+      required:
+        [worker_instance_id, reservation_id, commitment_version,
+         allocation_generation, snapshot_sequence, categories]
+      properties:
+        worker_instance_id:
+          type: string
+          description: The worker instance that produced this snapshot.
+        reservation_id:
+          type: [string, "null"]
+          description: The parent reservation this allocation belongs to, when bound.
+        commitment_version:
+          type: integer
+          description: The parent commitment version the report was produced against.
+        allocation_generation:
+          type: integer
+          description: The physical backing generation this snapshot describes.
+        snapshot_sequence:
+          type: integer
+          description: >-
+            Orders occupancy, reference, and lifecycle changes that leave
+            the backing unchanged.
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/EngineAccountingCategory"
+    EngineAccountingCategory:
+      type: object
+      description: One physical domain and resource category inside a snapshot.
+      required:
+        [domain, category, finalized_requirement_bytes, backed_bytes,
+         occupied_bytes, live_bytes, retained_bytes, sidecar_bytes,
+         outstanding_credit_bytes]
+      properties:
+        domain:
+          type: string
+          description: The physical memory domain this row describes.
+        category:
+          type: string
+          description: The resource category this row describes.
+        finalized_requirement_bytes:
+          type: [integer, "null"]
+          description: Resolved requirement for the admitted configuration, when stated.
+        backed_bytes:
+          type: integer
+          description: Physical memory currently committed to the resource.
+        occupied_bytes:
+          type: [integer, "null"]
+          description: Physical backing containing materialized, valid state.
+        live_bytes:
+          type: [integer, "null"]
+          description: Occupied backing protected by active use; null when untracked.
+        retained_bytes:
+          type: [integer, "null"]
+          description: Occupied backing under a preservation obligation; overlaps live_bytes.
+        sidecar_bytes:
+          type: [integer, "null"]
+          description: Separately attributable metadata and auxiliary backing.
+        outstanding_credit_bytes:
+          type: [integer, "null"]
+          description: Committed future allocation obligations not yet settled.
+    HfDownloadJob:
+      type: object
+      required: [id, repo, revision, state]
+      description: One hub download job's live status.
+      properties:
+        id:
+          type: integer
+        repo:
+          type: string
+        revision:
+          type: string
+        state:
+          type: string
+          enum: [downloading, done, failed, cancelled]
+        commit:
+          type: string
+        files_total:
+          type: integer
+        files_done:
+          type: integer
+        bytes:
+          type: integer
+        bytes_total:
+          type: integer
+        current_file:
+          type: string
+        detail:
+          type: string
+          description: >-
+            The failure cause of a failed job; the snapshot path of a
+            finished one.
+        estimate:
+          $ref: "#/components/schemas/ResourceEstimate"
+    ResourceEstimate:
+      type: object
+      required: [vram_bytes, ram_bytes, disk_bytes, planned, basis, mode]
+      description: >-
+        The resource tiers one engine of a model needs. The engine picks
+        the smallest tier that fits at serve time, automatically:
+        GPU-resident when the card carries the weights, host-streamed
+        when host memory does, disk-streamed when neither does. For a
+        snapshot on disk (planned true) the figures come from the
+        capability preflight's planner and count the one quantization a
+        serve loads plus the cache, state and admission terms. For a
+        file listing not yet downloaded (planned false) they are the
+        weight bytes of the largest quantization only. The runtime
+        working set is admitted at each serve.
+      properties:
+        planned:
+          type: boolean
+        basis:
+          type: string
+          description: What the figures count.
+        vram_bytes:
+          type: integer
+          description: The GPU-resident tier's weight bytes.
+        ram_bytes:
+          type: integer
+          description: The host-streamed tier's weight bytes.
+        disk_bytes:
+          type: integer
+          description: The pack's bytes, always on disk.
+        mode:
+          type: string
+          description: The automatic tier-selection note.
+    CassetteSummary:
+      type: object
+      required: [id, kind, arch, entry_count, patch_bytes, active]
+      additionalProperties: false
+      description: Summary of one loaded MoE cassette bundle.
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        arch:
+          type: string
+        entry_count:
+          type: integer
+        patch_bytes:
+          type: integer
+        active:
+          type: boolean
+    EngineCassetteList:
+      type: object
+      required: [engine, model, active_id, dirty, generation, snapshot_bytes, cassettes]
+      additionalProperties: false
+      description: Cassette registry state for one in-process engine.
+      properties:
+        engine:
+          type: string
+        model:
+          type: string
+        active_id:
+          type: [string, "null"]
+        dirty:
+          type: boolean
+        generation:
+          type: integer
+        snapshot_bytes:
+          type: integer
+        cassettes:
+          type: array
+          items:
+            $ref: "#/components/schemas/CassetteSummary"
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: The process runs.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  inference:
+                    description: Whether the configured engines can serve. The
+                      process stays alive after a failed load; that engine
+                      answers 503 until a later request reloads it.
+                    type: object
+                    required: [ready, not_serviceable, other]
+                    properties:
+                      ready:
+                        type: integer
+                        minimum: 0
+                        description: Engines that can serve now.
+                      not_serviceable:
+                        type: array
+                        items:
+                          type: string
+                        description: Ids of the engines whose load failed.
+                      other:
+                        type: integer
+                        minimum: 0
+                        description: Stopped, loading or draining engines.
+  /ready:
+    get:
+      operationId: getReady
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: At least one engine is in state ready or busy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ready
+        "503":
+          description: >-
+            No engine is in state ready or busy. The code is not_ready, and
+            error.message lists the state of each engine.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /metrics:
+    get:
+      operationId: getMetrics
+      summary: Prometheus metrics (server extension)
+      description: |-
+        Per-engine live/queued job gauges, batch scheduler tick counters,
+        session pool counters, and admission/preemption totals rendered in
+        Prometheus text exposition format 0.0.4. When `FIFI_NVML_TELEMETRY=1`
+        is set at startup, also appends per-GPU read-only NVML telemetry and
+        serving energy-efficiency metrics. Authenticated with the bearer API
+        key and returned with Cache-Control: no-store.
+      responses:
+        "200":
+          description: Prometheus text exposition payload.
+          content:
+            text/plain:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/models:
+    get:
+      operationId: listModels
+      summary: List models
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: The models of the configured engines, with their engines.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [object, data]
+                properties:
+                  object:
+                    type: string
+                    const: list
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Model"
+  /v1/web-session:
+    post:
+      operationId: createWebSession
+      summary: Exchange a bearer API key for a loopback HttpOnly web session cookie (server extension)
+      description: >-
+        Active only when `web_dir` is served on a loopback socket. Validates
+        loopback peer, same-origin `Origin` and `Sec-Fetch-Site`, and the
+        `Authorization: Bearer` key, then sets an in-memory `HttpOnly; SameSite=Strict`
+        session cookie (`fifi_session`) with bounded idle (2h) and absolute (8h)
+        lifetimes. Revoked on `DELETE /v1/web-session` or server restart.
+      responses:
+        "204":
+          description: Session cookie set.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Rejected non-loopback or cross-site request.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteWebSession
+      summary: Revoke the current loopback web session cookie (server extension)
+      description: >-
+        Active only when `web_dir` is served on a loopback socket. Validates
+        loopback peer and same-origin headers, revokes the active session token
+        from memory, and clears the `fifi_session` cookie.
+      security: []
+      responses:
+        "204":
+          description: Session revoked and cookie cleared.
+        "403":
+          description: Rejected non-loopback or cross-site request.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/system:
+    get:
+      operationId: getSystem
+      summary: Process and host facts (server extension)
+      description: >-
+        Server extension, not part of the OpenAI API. What this build
+        and process are: the crate version, the native backends
+        compiled in, host memory and CPU threads, and the engines
+        with their states, resolved settings, and reported startup plans.
+        The route does not probe devices. It reads the execution plan
+        already published by the worker. For independent device facts
+        use the short-lived `fifisrv doctor` command.
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: The system facts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemInfo"
+  /v1/chat/completions:
+    post:
+      operationId: createChatCompletion
+      summary: Chat completion
+      description: |-
+        OpenAI-compatible chat completion. Set stream to true for server-sent
+        events. The stream field alone selects the response type; the server
+        ignores Accept.
+
+        Every error before the response headers is a JSON reply with one of
+        the statuses below, also when stream is true. A streaming response
+        sends its headers and the first chunk as soon as the engine queue
+        accepts the job, before the prompt is processed. After that, an
+        error arrives as one `event: error` in the stream. For example, a
+        prompt that does not fit the memory pool then arrives as an error
+        event with code context_length_exceeded, not as a 400.
+
+        A client disconnect cancels the job. When a client reads a stream
+        too slowly and the output buffer of the job fills, the server also
+        cancels the job. In both cases the stream closes without [DONE] and
+        without an error event. No request timeout applies.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets 400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: One completion, or a stream of chunks.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatCompletion"
+            text/event-stream:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ChatCompletionChunk"
+                description: |-
+                  Each event is one data line with a ChatCompletionChunk as
+                  JSON,
+                  then a blank line:
+                  data: {"id":"...","object":"chat.completion.chunk",
+                  "created":1700000000,"model":"...","engine":"...",
+                  "choices":[{"index":0,"delta":{"content":"..."}}]}
+                  The first chunk carries delta.role assistant and empty
+                  content.
+                  Think block text arrives in delta.reasoning_content, never in
+                  delta.content.
+                  Each completed tool call arrives in delta.tool_calls as two
+                  entries (see ToolCallDelta).
+                  The final chunk has an empty delta, finish_reason, and usage.
+                  A successful stream ends with data: [DONE].
+                  After any 15 seconds without an event, the server sends the
+                  comment
+                  line ": keep-alive" and a blank line. Clients ignore comment
+                  lines.
+                  An error after the response headers sends one event, for
+                  example:
+                  event: error
+                  data: {"error":{"message":"Model execution failed.",
+                  "code":"backend_error"}}
+                  Its data matches Error, or BackendError for a backend failure.
+                  The
+                  server then closes the stream without a final chunk or [DONE].
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CapacityConflict"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+  /v1/messages:
+    post:
+      operationId: createMessage
+      summary: Anthropic Messages
+      description: |-
+        Anthropic-compatible Messages. Authenticate with the bearer token or
+        the x-api-key header. The model field selects the engine; x-engine is
+        not available on this path. The server converts the request into a
+        chat request: system becomes a leading system message, and each
+        tool_result block becomes a tool message in its position (see
+        MessageRequestMessage). The server ignores query parameters such as
+        beta.
+
+        With stream true, the reply is the Messages event stream. Every error
+        before the response headers is a JSON reply, also when streaming. A
+        client disconnect or an aborted job closes the stream with no error
+        event and no message_stop.
+
+        Context and memory failures get 400 invalid_request_error; this path
+        has no 409. For a prompt that is too long, error.message reads
+        "prompt is too long: N tokens > M maximum". A checkpoint failure gets
+        500 api_error.
+      security:
+        - apiKey: []
+        - apiKeyHeader: []
+      requestBody:
+        description: The body may be at most 16 MiB.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageRequest"
+      responses:
+        "200":
+          description: One message, or a stream of events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+            text/event-stream:
+              schema:
+                type: string
+                description: |-
+                  Each event is a named SSE event whose data holds one JSON
+                  object. The sequence is message_start, then
+                  content_block_start, content_block_delta, and
+                  content_block_stop for each content block, then
+                  message_delta with the stop reason and the final usage,
+                  then message_stop. The usage of message_start reports the
+                  whole prompt as input_tokens. A failure after the headers
+                  is one error event in the AnthropicError shape, and the
+                  stream ends. After any 15 seconds without an event, the
+                  server sends the comment line ": keep-alive" and a blank
+                  line.
+        "400":
+          description: >-
+            The request fails a schema or bounds check, or it does not fit
+            the context limit or the memory of the engine. error.type is
+            invalid_request_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "401":
+          description: >-
+            The credential is missing or wrong. error.type is
+            authentication_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "404":
+          description: >-
+            No engine serves the model. error.type is not_found_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "413":
+          description: >-
+            The body is larger than 16 MiB. error.type is request_too_large.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "500":
+          description: >-
+            Model execution failed, or saved state failed to load. error.type
+            is api_error, and error.message is "Model execution failed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "503":
+          description: >-
+            The queue of the engine is full, or the engine is stopped.
+            error.type is overloaded_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+  /v1/messages/count_tokens:
+    post:
+      operationId: countTokens
+      summary: Anthropic count_tokens
+      description: >-
+        Anthropic-compatible token counting. Authentication, the 16 MiB body
+        cap, and body parsing are the same as on /v1/messages, except that
+        max_tokens is optional and ignored. The server renders the prompt
+        with the chat template of the model and tokenizes it. No engine job
+        runs, and nothing streams.
+      security:
+        - apiKey: []
+        - apiKeyHeader: []
+      requestBody:
+        description: The body may be at most 16 MiB.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountTokensRequest"
+      responses:
+        "200":
+          description: The token count of the rendered prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountTokensResponse"
+        "400":
+          description: >-
+            The request fails a schema or bounds check. error.type is
+            invalid_request_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "401":
+          description: >-
+            The credential is missing or wrong. error.type is
+            authentication_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "404":
+          description: >-
+            No engine serves the model. error.type is not_found_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "413":
+          description: >-
+            The body is larger than 16 MiB. error.type is request_too_large.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+        "500":
+          description: >-
+            Tokenization failed. error.type is api_error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+  /v1/completions:
+    post:
+      operationId: createCompletion
+      summary: Text completion
+      description: |-
+        OpenAI-style text completion: continues one prompt string. The
+        server tokenizes the prompt as written: no chat template, no
+        start-of-sequence token. Text that spells a special token, such
+        as <|im_end|>, is tokenized as that token. The reply text is the
+        generated text as it is.
+
+        A raw completion marks no prefix boundary, so the server saves
+        and restores no prefix for it. x-sample-trace arms nothing here;
+        only the chat route arms capture.
+
+        Admission, the stream rules, and the error accounting are those
+        of /v1/chat/completions: the headers and the first chunk leave
+        when the engine queue accepts the job, a later error is one
+        event: error in the stream without [DONE], a disconnect or a
+        too-slow reader cancels the job, and no request timeout applies.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompletionRequest"
+      responses:
+        "200":
+          description: One completion, or a stream of chunks.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Completion"
+            text/event-stream:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Completion"
+                description: |-
+                  Each event is one data line with a Completion as JSON,
+                  then a blank line. A text chunk carries the piece in
+                  choices[0].text; the final chunk has an empty text, the
+                  finish_reason, and the usage. The last event is
+                  data: [DONE]. Chunks carry no role. Comment lines keep
+                  the connection open between chunks. An error after the
+                  first chunk is one event: error whose body carries the
+                  Error fields beside a usage object with the work the
+                  job had done, and the stream ends without [DONE].
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CapacityConflict"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+  /v1/responses:
+    post:
+      operationId: createResponse
+      summary: Stateless OpenAI Responses API
+      description: |-
+        Stateless OpenAI-compatible Responses endpoint. Only stateless requests
+        (`store: false` or omitted, with no `previous_response_id`) are served;
+        sending `store: true` or a non-null `previous_response_id` returns 400
+        `bad_request`.
+
+        Accepts either a plain string `input` or an array of structured input
+        items (`message`, `reasoning`, `function_call`, `function_call_output`)
+        with optional `instructions` folded ahead of conversation messages.
+        Set `stream: true` for named Responses API SSE events (`response.created`,
+        `response.in_progress`, `response.output_item.added`,
+        `response.content_part.added`, `response.output_text.delta` /
+        `response.reasoning_text.delta`, `response.output_text.done`,
+        `response.content_part.done`, `response.output_item.done`,
+        `response.completed`).
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets 400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponsesRequest"
+      responses:
+        "200":
+          description: One response object, or a Responses API SSE event stream.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsesObject"
+            text/event-stream:
+              schema:
+                type: string
+                description: >-
+                  Named SSE events following the Responses API lifecycle:
+                  response.created, response.in_progress, output item and
+                  content part added/delta/done events, and response.completed
+                  (or response.incomplete on max_output_tokens).
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CapacityConflict"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+  /v1/decision:
+    post:
+      operationId: runDecision
+      summary: Structured classification decision (server extension)
+      description: >-
+        Server extension matching the SenseNova-Decision text request and
+        response schema. Runs serialized through the selected engine queue.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets 400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+      responses:
+        "200":
+          description: Structured answers for every requested question.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+  /v1/score:
+    post:
+      operationId: scoreTokens
+      summary: Conditional token and sequence scoring (server extension)
+      description: |-
+        Server extension, not OpenAI compatibility. Scores a prompt and
+        continuation with the raw model distribution. No temperature,
+        top_p, top_k, min_p, typical_p, penalty, grammar, or logit bias
+        is applied: a request that sets one of those fields gets 400
+        rather than a silently different distribution. The first prompt
+        token has no preceding row and its prompt_logprobs entry is null.
+        nll, mean_logprob, perplexity, and entropy cover the continuation
+        only; entropy is the full-vocabulary entropy, never the entropy of
+        the reported top-N set. The request uses the engine queue,
+        cancellation, session, and usage accounting of a generation job.
+        When include_prompt_logprobs is false, the route restores a matching
+        saved prompt prefix and saves a newly computed prefix through the
+        engine's shared prefix store like generation; setting
+        include_prompt_logprobs to true bypasses prefix restore so every
+        prompt position is scored from fresh prefill. Reuse appears in the
+        request log, not in the score body.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreRequest"
+      responses:
+        "200":
+          description: The per-token scores and the continuation summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/CapacityConflict"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+  /v1/token/encode:
+    post:
+      operationId: encodeTokens
+      summary: Tokenize text or chat messages (server extension)
+      description: |-
+        Server extension. The token ids of a text, or of chat messages
+        after the chat template. The route queues no engine job: it
+        answers while an engine loads and after one failed. It reads no
+        sampling field: temperature, top_p, top_k, max_tokens, stop and
+        stream are ignored. Each served request writes one line to the
+        request log with no finish reason or timings; prompt_tokens is
+        the number of ids returned.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncodeRequest"
+      responses:
+        "200":
+          description: The ids and their count.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EncodeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+  /v1/token/decode:
+    post:
+      operationId: decodeTokens
+      summary: Detokenize ids (server extension)
+      description: |-
+        Server extension. The text of a list of token ids. Special tokens
+        are always left out of the text; no field of this route keeps
+        them. More ids than the context limit of the engine get 400,
+        because no prompt or completion of that engine is longer. The
+        route queues no engine job, and it reads no sampling field. Each
+        served request writes one line to the request log with no finish
+        reason or timings; prompt_tokens is the number of ids received.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecodeRequest"
+      responses:
+        "200":
+          description: The text of the ids.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecodeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+  /v1/apply-template:
+    post:
+      operationId: applyTemplate
+      summary: Render the chat template (server extension)
+      description: |-
+        Server extension. The prompt text that the chat template makes of
+        the messages, ending with the generation prompt. Nothing is
+        generated. A chat template that renders no text gets 400 with
+        the message rendered prompt is empty. The route queues no engine
+        job, and it reads no sampling field. Each served request writes
+        one line to the request log with no finish reason or timings;
+        prompt_tokens is zero.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyTemplateRequest"
+      responses:
+        "200":
+          description: The rendered prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyTemplateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/CheckpointFailure"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+  /v1/spell-check:
+    post:
+      operationId: spellCheck
+      summary: Report suspected misspellings (server extension)
+      description: |-
+        Server extension. The unknown words of a text, or of the
+        user-role content of chat messages, each with the engine's nearest
+        words. The engine never changes a prompt: this route reports, and
+        the client decides whether to show the list to the user or to ask
+        the model for a context-aware fix. The route queues no engine job:
+        it answers while an engine loads and after one failed. An engine
+        whose entry sets no spell_check dictionary gets 400.
+
+        One request is served under one set of bounds, shared by every
+        message: at most 32 suggestion searches, at most 1000 issues and at
+        most 1 MiB of text examined. A request that reaches a bound answers
+        with truncated true and the bound it reached. At most two requests
+        run at once, so the route's work cannot crowd out inference; a
+        request that finds no slot gets 503.
+
+        Each served request writes one line to the request log with no
+        finish reason or timings and with prompt_tokens 0, as apply-template
+        does; the request log never shows prompt text.
+      requestBody:
+        description: >-
+          The body may be at most 16 MiB. A larger body gets
+          400 bad_request.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpellCheckRequest"
+      responses:
+        "200":
+          description: The suspected misspellings, in text order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpellCheckResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/BackendFailure"
+        "503":
+          $ref: "#/components/responses/Overloaded"
+  /v1/sampler-trace:
+    get:
+      operationId: getSamplerTrace
+      summary: Sampler trace of one reply (server extension)
+      description: |-
+        The capture packet of one reply that armed x-sample-trace on
+        /v1/chat/completions. Capture is opt-in twice: the server's
+        sample_trace setting must permit it and the request must arm it.
+        The ring keeps the last four replies' traces under a global
+        position budget and drops the oldest first; an unknown or evicted
+        id gets 404, so a dropped trace is explicit. The packet carries
+        the reply's generated text: the sampled pieces include reasoning
+        and tool-call text, unredacted, and the candidates carry token
+        ids with their probabilities. Each trace entry is bound to the
+        authenticated tenant key that created it; another tenant key
+        requesting that reply id gets 404. Single-key deployments run
+        under the default tenant with no configuration change. The reply
+        carries Cache-Control: no-store.
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The reply id. A missing or empty id also gets 404.
+      responses:
+        "200":
+          description: The trace packet of the reply.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SamplerTracePacket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/telemetry:
+    get:
+      operationId: getTelemetry
+      summary: GPU telemetry (server extension)
+      description: |-
+        GPU rows for the monitor panel, read from nvidia-smi run as a
+        subprocess: a failed driver tool cannot latch the serving backend
+        the way an in-process CUDA query could, the rule that /v1/system
+        states. A snapshot is held for 2 seconds. With no GPU tool, or
+        after a failed run, the route still answers 200 with empty gpus
+        and an error that says why: the absence is data for the panel,
+        not a request failure. Memory fields are bytes. A field that
+        nvidia-smi prints but the server cannot parse stays null, never
+        zero.
+      responses:
+        "200":
+          description: The GPU rows, or the reason there are none.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Telemetry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/recent-requests:
+    get:
+      operationId: listRecentRequests
+      summary: Recent request rows (server extension)
+      description: |-
+        The last 64 rows of the request log, newest first, for the
+        monitor panel. No filtering and no aggregation: the panel
+        computes its own figures.
+      responses:
+        "200":
+          description: The retained rows.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentRequests"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/logs:
+    get:
+      operationId: listLogs
+      summary: Server event ring (server extension)
+      description: |-
+        The process's latest startup, engine, and download events.
+        This bounded tail excludes raw stderr and request content.
+        The response has Cache-Control: no-store.
+      responses:
+        "200":
+          description: The retained event lines.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Logs"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/route-trace:
+    get:
+      operationId: getRouteTrace
+      summary: Router staging trace (server extension)
+      description: |-
+        The routing stage's ring of the last 16 decode steps, process
+        wide. The stage is opt-in at process level only: start the engine
+        with Q36_ROUTE_STAGE=1. There is no per-request arming, unlike
+        the sampler trace. With the stage off the route answers 404 with
+        the enabling hint, never an empty packet, so a reader cannot
+        mistake off for no activity. Steps are oldest first, and ids are
+        u16 expert indices; a router fault serializes as 65535. The reply
+        carries Cache-Control: no-store.
+      responses:
+        "200":
+          description: The ring of the routing stage.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RouteTracePacket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/engines:
+    get:
+      operationId: listEngines
+      summary: List engines (server extension)
+      description: >-
+        Every engine of the process with the fields the GUI's model
+        page needs; boot-configured and runtime-added engines are
+        distinguished by runtime_added.
+      responses:
+        "200":
+          description: The engines.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engines]
+                properties:
+                  engines:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EngineSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: addEngine
+      summary: Start one engine at runtime (server extension)
+      description: >-
+        Server extension. Boots one engine in the running process
+        through the exact CLI boot path, so a model the GUI
+        downloaded to the hub cache is served without a restart.
+        model_dir accepts a local model directory or org/repo,
+        resolved to the hub cache the way serve --model does. The
+        load is asynchronous; the state surfaces report progress.
+        Only engines this route added can be removed by
+        DELETE /v1/engines/{id}. An id is 1 to 64 characters of
+        letters, digits, dot, underscore or dash; at most eight
+        runtime engines run at once. Error text names directories as
+        model_dir and tokenizer_dir, not by their host paths. When the
+        configuration sets supervised_engines, an add of a family that
+        keeps its memory for the process lifetime starts a supervised
+        worker process from the derived configuration instead, and its
+        loader stages and failures surface through these same state
+        routes. There family also names a family that serve --model
+        cannot derive on its own (qwen3_8_flash_next): the worker then
+        starts from the bare entry a configuration file carries, with
+        every option at its default. An add that names no family and
+        whose model_dir holds a Flash-Next pack (config.json model_type
+        qwen4_exp) is served the same way, so the hub cache page can add
+        it by directory alone. Without supervised_engines such an add is
+        refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model_dir]
+              properties:
+                model_dir:
+                  type: string
+                id:
+                  type: string
+                family:
+                  type: string
+                context_limit:
+                  type: integer
+                kv_dtype:
+                  type: string
+                tokenizer_dir:
+                  type: string
+      responses:
+        "201":
+          description: The engine was registered and is loading.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, model, model_dir, state]
+                properties:
+                  id:
+                    type: string
+                  model:
+                    type: string
+                  model_dir:
+                    type: string
+                  state:
+                    type: string
+                  supervised:
+                    type: boolean
+                    description: >-
+                      Present and true when a supervised worker process
+                      serves this engine; its loader stages surface
+                      through the engine and model lists.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/engines/{id}:
+    delete:
+      operationId: removeEngine
+      summary: Stop one runtime-added engine (server extension)
+      description: >-
+        Stops one engine the runtime API added. In-flight and queued
+        jobs on it are cancelled; sessions bound to it rebind on
+        their next request. Boot-configured engines are refused. The
+        answer says whether the stop returned the engine's memory: the
+        Qwen3.6 and Flash-Next families allocate their weights for the
+        life of the process, so for them memory_released is false, the
+        card memory returns only when the server process restarts, and
+        POST /v1/engines refuses another engine of the family until
+        then ("restart the server to free card memory") — unless the
+        engine runs as a supervised worker, whose process ends here
+        and frees its memory at once. A second
+        stop of an engine that is still shutting down answers so.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The engine stopped.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, model, state, memory_released]
+                properties:
+                  id:
+                    type: string
+                  model:
+                    type: string
+                  state:
+                    type: string
+                    enum: [stopped]
+                  memory_released:
+                    type: boolean
+                    description: >-
+                      False when the family keeps its weights allocated for
+                      the life of the process (Qwen3.6 and Flash-Next): the
+                      engine stopped, but its card memory returns only when
+                      the server process restarts, and a new engine of that
+                      family is refused until then. Always true for a
+                      supervised worker, whose process ends here.
+                  supervised:
+                    type: boolean
+                    description: >-
+                      Present and true when the engine ran as a supervised
+                      worker process that this stop ended.
+                  memory_held_until_restart:
+                    type: boolean
+                    description: Present and true when memory_released is false.
+                  note:
+                    type: string
+                    description: >-
+                      Present when memory_released is false: the plain
+                      statement of it.
+                  shutdown_failure:
+                    type: string
+                    description: >-
+                      Set when the worker reported a shutdown failure.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/slo:
+    get:
+      operationId: listEngineSlo
+      summary: Inspect runtime SLO configuration and status for all engines (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Returns the active SLO configuration, any staged pending configuration, and
+        point-in-time scheduler SLO telemetry for every in-process engine. When
+        `FIFI_NVML_TELEMETRY=1` is enabled at startup, includes an optional
+        `gpu_telemetry` object with per-GPU NVML readings and serving efficiency.
+      responses:
+        "200":
+          description: Current SLO configuration and telemetry for every engine.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engines]
+                properties:
+                  engines:
+                    type: array
+                    items:
+                      type: object
+                  gpu_telemetry:
+                    type: object
+                    description: >-
+                      Present only when `FIFI_NVML_TELEMETRY=1` is enabled at startup.
+                      Contains availability status, per-GPU NVML snapshots, and serving
+                      energy-efficiency metrics.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+  /v1/engines/{id}/slo:
+    get:
+      operationId: getEngineSlo
+      summary: Inspect runtime SLO configuration and status for one engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Returns the engine's active SLO configuration, staged pending configuration
+        when a live update awaits worker reconciliation, and live SLO telemetry.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Engine SLO configuration and live telemetry.
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: replaceEngineSlo
+      summary: Replace runtime SLO configuration for one engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Validates and replaces the engine's SLO configuration atomically. Applies
+        immediately when the engine is idle; when jobs are active or queued, stages
+        the update for generation-safe live reconciliation on the worker's next tick.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                mode:
+                  type: string
+                  enum: ["off", observe, enforce, auto]
+                ttft_ms:
+                  type: [number, "null"]
+                tpot_ms:
+                  type: [number, "null"]
+                prefill_chunk:
+                  type: [integer, "null"]
+                adaptive_chunk:
+                  type: boolean
+                itl_target_ms:
+                  type: [number, "null"]
+      responses:
+        "200":
+          description: Updated engine SLO configuration and telemetry.
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: patchEngineSlo
+      summary: Partially update runtime SLO configuration for one engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Atomically merges specified fields onto the engine's current effective SLO
+        configuration (pending_config if staged, else active config), validates the
+        result, and applies immediately when idle or stages for worker reconciliation.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                mode:
+                  type: string
+                  enum: ["off", observe, enforce, auto]
+                ttft_ms:
+                  type: [number, "null"]
+                tpot_ms:
+                  type: [number, "null"]
+                prefill_chunk:
+                  type: [integer, "null"]
+                adaptive_chunk:
+                  type: boolean
+                itl_target_ms:
+                  type: [number, "null"]
+      responses:
+        "200":
+          description: Updated engine SLO configuration and telemetry.
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/engines/{id}/stage:
+    post:
+      operationId: stageEngine
+      summary: Start advisory predictive page-cache staging for a dormant managed engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Queues an advisory in-process OS page-cache warming job (or immediate skip
+        receipt when already warm or over headroom) for a dormant managed engine
+        ahead of an expected model switch when dynamic residency and predictive
+        staging are enabled. Returns `started: true` when a job or skip receipt
+        is queued for adoption by the next switch, and `started: false` when
+        predictive staging is disabled, a switch is in flight, or the target is
+        already active.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Staging request outcome and predictive-staging policy state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - started
+                  - predictive_staging_enabled
+                  - selection_reason
+                properties:
+                  id:
+                    type: string
+                  started:
+                    type: boolean
+                  predictive_staging_enabled:
+                    type: boolean
+                  selection_reason:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/engines/{id}/moe-heat:
+    get:
+      operationId: getEngineMoeHeat
+      summary: Read cumulative per-(layer, expert) MoE routing-heat counts for one engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Mounted outside `proxy_to_worker` and decoupled from `FIFI_CASSETTES`.
+        Returns 503 when routing-heat telemetry is inactive on the engine.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cumulative per-(layer, expert) decode and prefill routing counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - engine
+                  - model
+                  - layers
+                  - experts_per_layer
+                  - layer_map
+                  - decode_counts
+                  - prefill_counts
+                additionalProperties: false
+                properties:
+                  engine:
+                    type: string
+                  model:
+                    type: string
+                  layers:
+                    type: integer
+                    minimum: 0
+                  experts_per_layer:
+                    type: integer
+                    minimum: 0
+                  layer_map:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: 0
+                  decode_counts:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: 0
+                  prefill_counts:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          description: Engine failed natively before reading routing heat.
+        "503":
+          description: Routing-heat telemetry is inactive, engine failed to load or stopped, or queue is overloaded.
+  /v1/cassettes:
+    get:
+      operationId: listAllCassettes
+      summary: List MoE cassette state across all in-process engines (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Default-off behind `FIFI_CASSETTES=1`; when disabled, returns `enabled: false`.
+      responses:
+        "200":
+          description: Cassette enablement flag and per-engine cassette summaries.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, engines]
+                additionalProperties: false
+                properties:
+                  enabled:
+                    type: boolean
+                  engines:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EngineCassetteList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+  /v1/engines/{id}/cassettes:
+    get:
+      operationId: listEngineCassettes
+      summary: List loaded MoE cassettes for one engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Default-off behind `FIFI_CASSETTES=1`; when disabled, returns `enabled: false`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cassette enablement flag, active generation, and loaded bundles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, engine, model, active_id, dirty, generation, snapshot_bytes, cassettes]
+                additionalProperties: false
+                properties:
+                  enabled:
+                    type: boolean
+                  engine:
+                    type: string
+                  model:
+                    type: string
+                  active_id:
+                    type: [string, "null"]
+                  dirty:
+                    type: boolean
+                  generation:
+                    type: integer
+                  snapshot_bytes:
+                    type: integer
+                  cassettes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CassetteSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: loadEngineCassette
+      summary: Validate and register a MoE cassette bundle from disk (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Requires `FIFI_CASSETTES=1`; returns 503 when disabled. Request body is capped
+        at 8 KiB. Host filesystem paths are not echoed in responses.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, manifest_path]
+              additionalProperties: false
+              properties:
+                id:
+                  type: string
+                manifest_path:
+                  type: string
+      responses:
+        "201":
+          description: Cassette bundle validated and registered.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, id, entry_count, patch_bytes, generation]
+                additionalProperties: false
+                properties:
+                  engine:
+                    type: string
+                  id:
+                    type: string
+                  entry_count:
+                    type: integer
+                  patch_bytes:
+                    type: integer
+                  generation:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Cassette ID conflicts with an active or already-registered cassette.
+        "503":
+          description: Cassettes are disabled (`FIFI_CASSETTES=1` not set).
+  /v1/engines/{id}/cassettes/select:
+    post:
+      operationId: selectEngineCassette
+      summary: Switch the active MoE cassette at a step boundary (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Requires `FIFI_CASSETTES=1`; returns 503 when disabled. Pass `id: null` (or omit
+        `id`) to revert to base weights. Request body is capped at 8 KiB.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                id:
+                  type: [string, "null"]
+      responses:
+        "200":
+          description: Active cassette switched on the engine worker.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, active_id, generation, snapshot_bytes]
+                additionalProperties: false
+                properties:
+                  engine:
+                    type: string
+                  active_id:
+                    type: [string, "null"]
+                  generation:
+                    type: integer
+                  snapshot_bytes:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Requested cassette state conflicts with active cassette.
+        "503":
+          description: Cassettes are disabled, engine stopped, or queue overloaded.
+  /v1/engines/{id}/cassettes/{cassette_id}:
+    delete:
+      operationId: removeEngineCassette
+      summary: Unload an inactive MoE cassette from an engine (server extension)
+      description: >-
+        Operator-only extension (primary API key required; tenant keys receive 403).
+        Requires `FIFI_CASSETTES=1`; returns 503 when disabled. Refuses to unload the
+        active cassette (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: cassette_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Inactive cassette unloaded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, deleted, generation]
+                additionalProperties: false
+                properties:
+                  engine:
+                    type: string
+                  deleted:
+                    type: string
+                  generation:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Primary operator API key required.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Cannot delete the currently active cassette.
+        "503":
+          description: Cassettes are disabled (`FIFI_CASSETTES=1` not set).
+  /v1/hf/search:
+    get:
+      operationId: searchHubModels
+      summary: Search the Hugging Face hub (server extension)
+      description: >-
+        Server extension. Proxies the hub's model list search for
+        the GUI's model page. The gguf and exl3 filters are the
+        hub's own tags, passed through unchanged.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: gguf
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: exl3
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [downloads, likes, lastModified, trendingScore]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 50
+      responses:
+        "200":
+          description: The hub's answer rows.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, likes, downloads, gated]
+                      properties:
+                        id:
+                          type: string
+                        likes:
+                          type: integer
+                        downloads:
+                          type: integer
+                        last_modified:
+                          type: string
+                          nullable: true
+                        pipeline_tag:
+                          type: string
+                          nullable: true
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                        gated:
+                          type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/hf/cache:
+    get:
+      operationId: listHubCache
+      summary: The local hub cache (server extension)
+      description: >-
+        Server extension. The models-- directories of the hub cache
+        this engine reads, with refs, sizes, and the snapshots this
+        build could serve.
+      responses:
+        "200":
+          description: The cache listing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hub_dir, models]
+                properties:
+                  hub_dir:
+                    type: string
+                  free_bytes:
+                    type: integer
+                    nullable: true
+                    description: Free bytes available on the cache volume, or null when unavailable.
+                  models:
+                    type: array
+                    items:
+                      type: object
+                      required: [repo, bytes, refs, snapshots]
+                      properties:
+                        repo:
+                          type: string
+                        bytes:
+                          type: integer
+                          description: Total size of the repo's blobs.
+                        refs:
+                          type: array
+                          items:
+                            type: object
+                            required: [name, commit]
+                            properties:
+                              name:
+                                type: string
+                              commit:
+                                type: string
+                        snapshots:
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              [commit, path, gguf, complete, servable,
+                               families]
+                            properties:
+                              commit:
+                                type: string
+                              path:
+                                type: string
+                              gguf:
+                                type: array
+                                items:
+                                  type: string
+                              complete:
+                                type: boolean
+                                description: >-
+                                  No download is still filling the
+                                  snapshot and every file resolves.
+                              servable:
+                                type: boolean
+                                description: >-
+                                  Complete, and this server can start it:
+                                  serve --model would start it as a family
+                                  of this build, or it is a Flash-Next pack
+                                  (config.json model_type qwen4_exp) and the
+                                  configuration sets supervised_engines.
+                                  families names the family either way; a
+                                  Flash-Next pack carries no estimate.
+                              families:
+                                type: array
+                                items:
+                                  type: string
+                              estimate:
+                                $ref: "#/components/schemas/ResourceEstimate"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: removeHubCache
+      summary: Remove a cached repository from the local hub cache (server extension)
+      description: >-
+        Server extension. Deletes one models--<org>--<repo> directory from the
+        local hub cache after verifying that no active download or running engine
+        uses it.
+      parameters:
+        - name: repo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The cached repository was removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [repo, removed, freed_bytes]
+                properties:
+                  repo:
+                    type: string
+                  removed:
+                    type: boolean
+                  freed_bytes:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/hf/tree:
+    get:
+      operationId: hubTree
+      summary: One hub revision's file list (server extension)
+      description: >-
+        Server extension. The commit and the files of one repo
+        revision, with sizes, for the GUI's download preview.
+      parameters:
+        - name: repo
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: revision
+          in: query
+          schema:
+            type: string
+            default: main
+      responses:
+        "200":
+          description: The revision's files.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [repo, revision, commit, total_bytes, estimate, files]
+                properties:
+                  repo:
+                    type: string
+                  revision:
+                    type: string
+                  commit:
+                    type: string
+                  total_bytes:
+                    type: integer
+                  estimate:
+                    $ref: "#/components/schemas/ResourceEstimate"
+                  files:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, size]
+                      properties:
+                        path:
+                          type: string
+                        size:
+                          type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/hf/downloads:
+    get:
+      operationId: listHubDownloads
+      summary: Hub download job statuses (server extension)
+      responses:
+        "200":
+          description: Every job's live status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [downloads]
+                properties:
+                  downloads:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HfDownloadJob"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: startHubDownload
+      summary: Start a hub download job (server extension)
+      description: >-
+        Server extension. Downloads one repo revision into the
+        standard hub cache layout (blobs, snapshot symlinks, refs)
+        that serve --model org/repo reads.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [repo]
+              properties:
+                repo:
+                  type: string
+                revision:
+                  type: string
+                  default: main
+                files:
+                  type: array
+                  minItems: 1
+                  description: >-
+                    Optional relative file paths (for example one GGUF quant's shards) to fetch
+                    alongside the revision's non-weight config and tokenizer files. Omit to
+                    download the full revision.
+                  items:
+                    type: string
+      responses:
+        "202":
+          description: The job was registered; poll GET /v1/hf/downloads.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, repo, revision]
+                properties:
+                  id:
+                    type: integer
+                  repo:
+                    type: string
+                  revision:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/hf/downloads/{id}:
+    delete:
+      operationId: cancelHubDownload
+      summary: Cancel a hub download job (server extension)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: >-
+            The job was asked to stop (cancelling true), or had already
+            ended (cancelling false, state names how).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, cancelling]
+                properties:
+                  id:
+                    type: integer
+                  cancelling:
+                    type: boolean
+                  state:
+                    type: string
+                    enum: [done, failed, cancelled]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Use the web UI — fifi Docs</title>
+    <meta name="description" content="fifi ships a zero-framework TypeScript web UI ( web/ ) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/how-to/web-ui/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Use the web UI — fifi Docs">
+    <meta property="og:description" content="fifi ships a zero-framework TypeScript web UI ( web/ ) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.">
+    <meta property="og:url" content="https://fifillm.com/docs/how-to/web-ui/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Use the web UI — fifi Docs">
+    <meta name="twitter:description" content="fifi ships a zero-framework TypeScript web UI ( web/ ) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Use the web UI \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/how-to/web-ui/",
+      "description": "fifi ships a zero-framework TypeScript web UI ( web/ ) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Use the web UI \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Use the web UI",
+          "item": "https://fifillm.com/docs/how-to/web-ui/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Use the web UI</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/" aria-current="page" class="active">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Use the web UI</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/web-ui.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="use-the-web-ui">Use the web UI</h1>
+<p>fifi ships a zero-framework TypeScript web UI (<code>web/</code>) for chatting, managing local and Hugging Face models, and monitoring live engine telemetry.</p>
+<p>Web serving is <strong>opt-in</strong>: <code>fifisrv</code> serves only API routes unless <code>--web</code>, <code>--web-dir</code>, or <code>web_dir</code> in a configuration file is set.</p>
+<h2 id="1-build-the-frontend">1. Build the frontend</h2>
+<p>Requires Node.js 20+ and npm. From the repository root:</p>
+<div class="docs-code-block"><pre><code class="language-sh">cd web
+npm ci
+npm run build
+</code></pre></div>
+<p>This emits the static bundle into <code>web/dist/</code> (<code>index.html</code> and hashed <code>/assets/*</code>).</p>
+<h2 id="2-launch-with-fifisrv-serve">2. Launch with <code>fifisrv serve</code></h2>
+<p>From the repository root in a terminal with <code>fifisrv</code> on <code>PATH</code>, pass <code>--web</code> to auto-locate <code>web/dist</code> relative to the current directory or binary, or <code>--web-dir &lt;path&gt;</code> to name it explicitly:</p>
+<div class="docs-code-block"><pre><code class="language-sh">fifisrv serve --model ~/models/qwen3.6/Qwen3.6-35B-A3B-Q4_K_M.gguf --web
+</code></pre></div>
+<p>Or with an explicit path:</p>
+<div class="docs-code-block"><pre><code class="language-sh">fifisrv serve --model ~/models/qwen3.6/Qwen3.6-35B-A3B-Q4_K_M.gguf --web-dir web/dist
+</code></pre></div>
+<p>When enabled, the server prints the loopback URL at startup:</p>
+<div class="docs-code-block"><pre><code class="language-text">web UI: serving web/dist at http://127.0.0.1:18791/
+fifisrv listening on 127.0.0.1:18791
+</code></pre></div>
+<p>You can also enable the web UI in a <code>--config</code> JSON file by setting <code>"web_dir": "web/dist"</code>. See the <a href="/docs/reference/configuration/">configuration reference</a>.</p>
+<h2 id="3-authentication-on-loopback">3. Authentication on loopback</h2>
+<p>The HTML shell at <code>/</code> and its hashed <code>/assets/*</code> files are static and unauthenticated. All <code>/v1/*</code> API routes remain protected.</p>
+<p>Set <code>ENGINESRV_API_KEY</code> before starting the server and enter that value in the top auth bar at <code>http://127.0.0.1:18791/</code>. If <code>serve</code> generated a loopback key instead, use the key in the file whose path it printed at startup.</p>
+<p>After you enter the key:</p>
+<ul>
+<li>On loopback connections, the browser exchanges the bearer key at <code>POST /v1/web-session</code> for an <code>HttpOnly; SameSite=Strict</code> session cookie (<code>fifi_session</code>), then clears the raw key from JavaScript memory.</li>
+<li>Sessions are kept strictly in server memory (revoked immediately on <code>Forget</code> / <code>DELETE /v1/web-session</code> or when <code>fifisrv</code> restarts), with a 2-hour idle timeout and an 8-hour maximum lifetime.</li>
+<li>Cookie-authenticated requests enforce loopback peer checks and same-origin <code>Origin</code> / <code>Sec-Fetch-Site</code> validation. API clients sending <code>Authorization: Bearer</code> continue to authenticate directly with no behavior change.</li>
+<li>The bearer key is kept for the tab's session when the server does not exchange it for a session — <code>POST /v1/web-session</code> answering 404, or 403, which can also be a refusal — and whenever a key is saved from the About panel's API key field. It is then held in <code>sessionStorage</code> under <code>fifi.api-key</code> — never in <code>localStorage</code> and never in a cookie — and stays in the page, which sends it as <code>Authorization: Bearer</code> with the API requests that need it (health and readiness are asked without it). A reload of the tab has it again only if the slot still holds it and the page can read it then, and so does a tab duplicated or restored from this one, because the browser copies a tab's session storage; it ends with the tab. <code>Forget</code> in the About panel, or saving an empty field, removes it.</li>
+<li>Where the browser refuses session storage, or the page cannot read the slot back after writing it, the page says so and claims no more. Without a session exchange the key is then in memory for this page, the page cannot say whether the tab's storage holds it, and the next reload uses whatever that storage holds when the page can read it then — this key if the write took, an earlier key if it did not — and sends no key of its own when it holds none or cannot be read; the page then asks for a key only when the server answers that one is needed. When the exchange for a session succeeded, the key is removed from the page; if the page could not confirm that the browser removed the key it keeps for the tab, it says that, and closing the tab is the way to be sure it is gone. The note under the About panel's key field, and the notice of its last Save or Forget, say what the tab's storage is known to hold, as one fresh read of it shows, and never more than that: the notice of a Save says that the key is set for the tab only while the storage is known to hold that very key, and no notice says what a reload will ask for, which the server decides when it answers; what a reload will have is said only as what the slot holds then, if the page can read it then. They are read again when the panel is shown, when the page comes back to the front, when another document of the tab changes the storage, and once a second while the panel or the auth bar is on screen and the tab is in front — not while the tab is hidden. The auth bar's notice of a key it could not confirm is read again the same way, closes once the storage is known to hold what was asked of it, and is dropped when the key is changed from another control or removed by the bar's own Forget. A server that answers <code>POST /v1/web-session</code> with 404 or 403 has not tried the key, and the page does not say that it works.</li>
+</ul>
+<h3 id="try-chat-tools">Try chat tools</h3>
+<p>Open <code>http://127.0.0.1:18791/?chattools=1#chat</code> (or add <code>?chattools=1</code> before the <code>#</code> in your server URL). These experimental controls are off by default. Remove the parameter to return to the usual interface.</p>
+<ul>
+<li>Choose <strong>Fork from here</strong> under a completed reply. A separate chat opens with the messages through that reply. Nothing is generated until you send. The original keeps its later turns and any unfinished draft. Choose a model before continuing to switch.</li>
+<li>Switch chats to set aside unsent text, large pastes and attachments. <strong>New chat</strong> returns to the unfinished new message. Drafts stay in this page only: sending clears the draft, deleting the chat discards it, and a reload loses all drafts. Images are previews only.</li>
+<li>Type in <strong>Search chats and messages</strong>. Select an excerpt or press <strong>Enter</strong> to open the first matching message. <strong>Previous</strong> and <strong>Next</strong> move between matching messages in that chat. <strong>Done</strong> or <strong>Escape</strong> in the search controls returns to the composer. A title-only match opens the chat normally.</li>
+<li>Forks are ordinary chats saved in the browser, not links to the original. On save failure, keep the page open until you have copied anything you need. <strong>Edit</strong> and <strong>Regenerate</strong> still remove later turns in the chat you use them in.</li>
+</ul>
+<h2 id="4-live-status-bar">4. Live status bar</h2>
+<p>The status bar sits under every view and shows facts from the server's Prometheus endpoint (<code>GET /metrics</code>): completed decode and prefill token rates, live and queued jobs, admission rate, and GPU power. Each fact carries a sparkline over the selected range (<strong>2 min</strong>, <strong>10 min</strong>, <strong>1 hour</strong>). Select a fact to open Monitor.</p>
+<p>The bar is <strong>off until you turn it on</strong> with the <strong>Live status bar</strong> button in the sidebar footer. The choice is saved in the browser.</p>
+<p>The bar reads <code>/metrics</code> with the same authentication as every other data route (the bearer key or the loopback session cookie). A fact disappears when the server does not publish its metric; it never shows zero for something that was not measured.</p>
+<h3 id="how-the-readings-are-taken">How the readings are taken</h3>
+<ul>
+<li><strong>Completed decode</strong> and <strong>Completed prefill</strong> are rates of finished work. The server adds a request's tokens to its counters when the request completes, so a generation that is still running is not in the figure until it finishes, and the trend steps when requests do.</li>
+<li>A rate uses only adjacent scrapes. A missing metric, a first sighting, or a silence longer than three poll intervals leaves a gap; a rate is never computed across time the page did not observe. The trend shows the gap as a break rather than joining the readings on either side.</li>
+<li>A trend is drawn against time: its x axis is the selected range, so a silence is as wide as it was long and the line starts where the readings do. Longer ranges are bucketed by time; a bucket with no reading, or with a hole in it, stays a hole.</li>
+<li>A plotted total covers every owner the fact knew at that time. An owner is known at a time when a family of the fact had seen it by then and still remembers it — still reporting, judged gone, or only remembered as dropped. A time at which such an owner has no reading of its own in the plotted family has no total: the trend leaves a hole there instead of plotting a partial one. This holds for the whole window, so a point that was partial before coverage recovered is not drawn afterwards either. The owner is the <code>engine</code> label, or <code>gpu_uuid</code> for GPU power; a series without the label is checked on its own. A series that returns after being dropped is still known from when it was first seen, and the intervals it was gone for are kept, so each time is judged as it was then. A trend whose times all lack a total says <code>no complete samples</code>, not <code>no samples yet</code>. A family that has lost track of the series it held — over the series cap, or over the cap on the memory of dropped series — says <code>history is over capacity</code>, and so do the related families of the same fact, which are checked against it.</li>
+<li>A counter that decreases is treated as a reset. The rate stays, and the fact's tooltip says how many resets the window contains.</li>
+<li>Each series is divided by the time its own pairs cover, so an engine seen for ten seconds of a ten-minute window is not divided by another engine's span. The tooltip says how much of the window was observed.</li>
+<li>A figure summed across engines is shown only when every engine has a current reading. If one is missing, the fact reads <code>—</code> and the tooltip says how many series have no current sample; it never shows a partial total as the total.</li>
+<li>Each total is checked on its own, against every engine the fact has seen. An engine that still reports live jobs but has stopped reporting queued ones is named in the queued total, not hidden by the healthy one: <code>3 live · 1 queued (queued: 1 of 2 engines reporting)</code>. The same holds for the rejected and deferred figures in the admission tooltip. The qualifier appears only on figures that are shown; a part that reads <code>—</code> has no figure to qualify. A published part that has no rate of its own — a first sample, an interruption, or a family over capacity — makes the fact warn rather than look unconcerned. A trend whose current population is not whole says so in its description.</li>
+<li>A series that stays absent for longer than a minute (three staleness limits at longer intervals) is treated as gone and leaves the sum. The bar cannot tell an engine that left from one whose metric went missing, so the figure is labelled for what it is: <code>1 live · 0 queued (1 of 2 engines reporting)</code>, with the tooltip saying how many series dropped out in the last hour. If the series reports again, it counts again; if it is published again with timestamps too old to use, it is known again without a current reading, so its family goes back to <code>—</code> until a usable sample arrives. Absence is counted from the last scrape that carried a series, not from its last usable sample, so a series that had been publishing stale timestamps is not gone the moment it is left out.</li>
+<li>Samples older than three poll intervals (at least 15 s) are stale: the fact reads <code>—</code> and the bar says so. A series whose samples are all stale is still known, so it keeps its family's total unknown rather than dropping out of it — for as long as the server keeps publishing it that way. If it stops being published it is judged gone like any other series, once it has been absent for longer than a minute, and is then remembered as dropped coverage for an hour. The same goes for a series that was fresh and then starts publishing stale timestamps: it stays known, without a current reading, until the server stops publishing it, and only then is it judged gone. A timestamp that is not a decimal integer cannot be read, and is not treated as no timestamp: the line is not a sample, so the series has no reading from that scrape.</li>
+<li>If more than 256 series are seen, the least recently seen is dropped and the store can no longer tell which series are missing. Every fact that reads an affected family then reads <code>—</code> with <code>history is over capacity</code> in its tooltip, for as long as the page lives; the tooltip then says only that, and the trend's description counts no engines or GPUs, because the ones still held are not known to be all of them.</li>
+<li>Any interruption (a failed fetch, a hidden tab, switching the bar off) ends the current readings, and a scrape that was already on its way is discarded rather than taken as an observation after the interruption. When observation resumes, every series starts a new baseline, so the bar reads <code>—</code> until there is something current to show. An interruption in the same millisecond as the last sample breaks the pair just the same. Hiding the tab repaints the bar at once, and so does returning to it, so figures from before the interruption are not left on screen as live while the next scrape is on its way. The bar reads as interrupted, with no figure, from the moment the tab is hidden until a scrape succeeds, unless the server has refused the key or does not publish <code>/metrics</code>: those terminal states stay as they are.</li>
+<li>A failed scrape is reported at once as <strong>Interrupted</strong>, with the age of the last sample and the reason; the bar does not keep saying "Live" while its figures are no longer current. It recovers by itself with the next successful scrape.</li>
+<li>Histogram quantiles interpolate Prometheus buckets, <code>+Inf</code> included, and bucket increases are summed across engines first. Every bucket of every engine must be a current reading, every engine must report the same bounds, and all of them must have been observed at the same scrapes; a mean needs <code>_sum</code> and <code>_count</code> from the same engines at the same scrapes. Otherwise the reading is refused with its reason. Summary quantiles stay per series.</li>
+</ul>
+<h3 id="status-bar-settings">Status bar settings</h3>
+<p>These settings are stored in the browser (<code>fifi-settings</code> in <code>localStorage</code>), not in the server configuration.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>statusBar</code></td>
+<td><code>false</code></td>
+<td>Shows the status bar and polls <code>/metrics</code>. The <strong>Live status bar</strong> button in the sidebar footer turns it off or on.</td>
+</tr>
+<tr>
+<td><code>statusRange</code></td>
+<td><code>10m</code></td>
+<td>Window the trends and rate averages cover: <code>2m</code>, <code>10m</code>, or <code>1h</code>.</td>
+</tr>
+<tr>
+<td><code>metricsIntervalSec</code></td>
+<td><code>5</code></td>
+<td>Seconds between scrapes while the tab is visible (5 to 60). The diagnostics panel offers 5, 10, and 30 s.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Polling pauses while the tab is hidden and backs off after a failure (up to one minute). It stops when the server refuses the key or does not publish <code>/metrics</code>; the bar then shows no figures and a <strong>Retry</strong> button. A fact whose history is over capacity still says so in its tooltip then. The poll starts again by itself only for what could fix it: a key the server has just accepted, or a different server version. A missing route is otherwise left alone until <strong>Retry</strong>, until the bar is switched off and on, or until the page is reloaded. Coming back to the tab resumes a running poll but does not retry a refused key or a missing route.</p>
+<p>For an explicit rollback without changing the saved setting, open the page with <code>?statusbar=0</code>.</p>
+<h3 id="diagnostics-panel">Diagnostics panel</h3>
+<p>The <strong>Metrics</strong> button in the status bar opens the pipeline's own cost: poll interval, scrape count and size, fetch, parse, store-update, and view-model-plus-render times (last, median, maximum), the cost of the once-a-second freshness pass, the series and samples retained, the bytes the history holds, the JS heap of the whole page where the browser exposes it, and the number of elements in the bar. <code>window.__fifiMetricsDiagnostics()</code> returns the same snapshot.</p>
+<p>History is bounded: only the families the bar reads are retained, each series keeps at most 732 samples (one hour at the shortest interval), a series unseen for an hour is dropped, at most 256 series are kept, and a scrape larger than 4 MiB is cancelled while it is being read. An error body is read up to 64 KiB and the rest is cancelled; the HTTP status decides what the failure means.</p>
+<h2 id="5-request-inspector">5. Request inspector</h2>
+<p>The <strong>Inspector</strong> button in the top bar opens one panel for the whole application. It is docked beside the content on a wide window and becomes a sheet over it on a narrow one. It opens on the <strong>Sampling &amp; prompt</strong> tab; whether it was left open is saved in the browser. <code>Escape</code> closes it when the focus is inside it, and the arrow keys switch tabs. Closing the panel returns the focus to the control that opened it; in Monitor, where rows are replaced as they refresh, that control is looked up again by its request.</p>
+<p><strong>Sampling &amp; prompt</strong> holds the sampling parameters and the system prompt the chat composer sends. The inline parameter chips under the composer open this tab on the field they name.</p>
+<p><strong>Request</strong> shows one request's lifecycle:</p>
+<ul>
+<li><strong>Selecting a request.</strong> A row in Monitor (in flight or recent) and the list at the top of the tab select the same request. An engine row's <strong>Inspect</strong> action in Models selects that engine and opens this tab. The server numbers its requests from one when it starts, so an id names a request only within the run that issued it, and its clock can move back: an id and a start time do not say that two rows are the same request, and a finished row is selected only when the board holds the same recorded row, compared field by field. The board does use an id and a start time to follow a request from sweep to sweep and to tell that the server has started again; that is continuity, not identity.</li>
+<li>A finished row is selected at once when the board holds the same recorded row, compared field by field. When it does not, the row is shown as Monitor received it, with nothing selected; if a later answer carries the same recorded row, that row is selected.</li>
+<li>An in-flight row is shown as Monitor received it, with nothing selected: the panel shows what it last saw, and says that it does not follow the request.</li>
+<li>A reply's <strong>Inspect request</strong> action in Chat opens this tab with nothing selected and says why: the server's request log does not say which reply a request belongs to, and no sweep this page can make says which run answered it. Choose the request in Monitor or in the list, where the server's own row is shown.</li>
+<li>When the server's ids start again, a request selected before that is dropped. A finished row that comes back under a retained id with any recorded field different is taken for a new run as well, because a finished row does not change while the server runs; A sweep can carry a request as in flight and finished at once: the server pushes the finished row before it takes the request out of the in-flight list, and reads the two lists one after the other. That overlap, repeated across sweeps, is one request finishing and not a new run. An in-flight row that comes alone under an id whose finished row is retained is a new run at once when it differs from that finished row in any recorded field. When it matches in every field the two rows carry, nothing tells the two rows apart: the server writes the finished line and takes the in-flight row out in two steps, and a writer delayed between them leaves that row listed after other completions have pushed the line out of the ring, so the row may be the finished request's own. The retained finished row then stands, nothing is cleared, and the in-flight row is shown as a request of its own, marked as one that may be the request finished under that id. That stays so for as many sweeps as the server lists the row: no number of sweeps turns it into a new run. When the server stops listing it, it is shown as a hole, like any request that was in flight and is no longer listed. When the board stops retaining that finished row, the row kept apart no longer names it and keeps the key it was shown under; the finished row of that request then joins it under that key. Nothing from before a new run stays shown, and only a finished entry can be selected by its recorded row: an entry that is in flight shows the in-flight row.</li>
+<li>The time shown for a row Monitor received is the time of the fetch that carried it, not the time the rest of Monitor's refresh finished.</li>
+<li><strong>The lists.</strong> The two lists at the top of the tab are drawn by the page rather than by the browser's own popup, so the page knows when one is open. A list that is open follows the board's sweeps: a row the server adds is there, a row that has left is gone at the next sweep, and the list is neither closed nor disabled under the reader's hand. <code>Escape</code> closes an open list and leaves the panel open with the focus on the button. A press, <code>F4</code> or <code>Alt+Down</code> opens a list; <code>F4</code>, <code>Alt+Up</code>, <code>Escape</code>, <code>Tab</code>, a press elsewhere or the focus leaving it close one. The arrow keys move the highlight and <code>Enter</code> chooses it; a press on a row chooses it and closes the list. A sweep that leaves nothing to compare with does not close or disable a list that is open; the control is disabled once the list is closed. A list is fitted to what the panel's pane shows, not to the window: on a short window a list that would run past the bottom of the pane opens upward instead, and no row ends up behind the inspector's header. An open list is fitted again whenever that room changes: the pane is scrolled under it, the window changes size, the pane changes shape, the rows come or go, or the body above it is rebuilt at another height (the lists are fitted after the body is drawn, not before, so the fit is to where the button stands once the body has its new height). A list whose button is scrolled out of the pane closes, because no row could be reached from where it stands, and so does a list whose button a rebuilt body has moved out of sight.</li>
+<li><strong>What is measured.</strong> Queue wait (admission to engine start) and prefill (engine start to first batch) are the server's own durations. First token is admission to first batch and spans both, so it is shown as a figure and not as a third segment of the bar. Decode is shown as the rate the server reports (tokens after the first batch over the time from the first batch to the last), not as a duration. Prompt-processing and completion durations are not reported by the server: they are shown as <code>—</code> with the reason, and nothing is derived from token counts or rates. The time to the first batch is stated only when both queue wait and prefill were reported; a request that has only one of them says which is missing.</li>
+<li><strong>In flight.</strong> The server publishes the current phase and the start time, so the panel shows the phase and the time elapsed on this device's clock at the last check. When this device's clock is behind the server's start time, the time elapsed is a hole with that reason, not a zero. The panel does not show when each phase began.</li>
+<li><strong>Not visible.</strong> A request that was in flight and is not in the server's next answer is shown as a hole: this page knows neither how it ended nor whether it is still running.</li>
+<li><strong>Comparing.</strong> <strong>Compare with</strong> puts a second retained request beside the first. A difference is shown only where both sides are reported. No comparison chosen is not a comparison whose request has gone missing; a comparison whose request has left the board is reported as missing, and choosing <strong>None</strong> clears that.</li>
+<li><strong>Failures.</strong> A refused API key and a server without the recent-requests route are terminal: the panel names the failure, stops asking, and keeps the retained requests as history. Closing and reopening the panel, or leaving and returning to this tab, does not start it again; only a key the server has just accepted or a different server build does. A request that was on its way when such a recovery restarts the board is abandoned, so that its answer cannot stop the board again. The board is only polled while this tab is showing.</li>
+</ul>
+<p>The board keeps at most 256 requests for 61 minutes. A request that falls outside that is no longer in the list. The limit is applied whenever the board is read, including while polling has stopped or is failing.</p>
+<h2 id="6-frontend-development-workflow">6. Frontend development workflow</h2>
+<p>During UI development, run <code>fifisrv</code> on <code>127.0.0.1:18791</code> and start Vite's dev server in a second terminal from the repository root:</p>
+<div class="docs-code-block"><pre><code class="language-sh">cd web
+npm run dev
+</code></pre></div>
+<p>Vite serves on <code>http://127.0.0.1:5173</code> and proxies <code>/health</code>, <code>/ready</code>, and <code>/v1/*</code> to <code>http://127.0.0.1:18791</code>.</p>
+<p>Run the frontend checks from the repository root before committing changes under <code>web/</code>:</p>
+<div class="docs-code-block"><pre><code class="language-sh">cd web
+npm run typecheck
+npm test
+npm run test:browser
+</code></pre></div>
+<p><code>FIFI_BROWSER_TEST_ENGINES=32 FIFI_BROWSER_TEST_FILLER=196 npm run test:browser</code> runs the browser suite again with 32 engines and 196 filler model families. The suite needs ports 4319 and 9339 to be free, and stops the preview server and browser it starts even when a run fails. A check whose precondition a run could not establish is reported as <code>UNSETTLED</code>, and a run with an unsettled check does not pass.</p>
+<p>Every browser-suite run also checks two properties of the page. While a reply streams, no frame adds more than a few elements: every element of every node added to the chat column since the check read the frame before is counted against the frame in which the check reads it, after that frame's animation callbacks and after layout, in a resize observer of the check's own (so a reply whose elements were rebuilt in a frame would count every block already written, and text rewritten in place is not counted; a run in which an element was added between such a reading and the next frame's first animation callback is unsettled, because the frame it was painted in is not known). What the check reads at that moment is what the frame shows: exactly the text of whole blocks already streamed, never a block the stream had not been given when the frame was read, and never fewer blocks than the frame before (a run in which the check's observer was not called in every frame is unsettled, and a change made for the paint by an observer or handler that runs after the check's own observer in that frame, and is undone in a later frame, would not be seen). Each block is on screen before the reply ends: the check waits two frames for it and then, if it is not there yet, up to five seconds more, so it does not establish how long a block that is late takes; the full render the page does once the reply has ended is not part of that. And from the first request of the run until the page has been navigated away and every other target the browser opened has ended, every request the page and its workers make goes to the origin the page was loaded from: every target is held until its network events are on and it has the same hold for targets of its own, and a request that does leave is reported with its origin and, as far as the browser names it, the code that made it.</p>
+<p><code>node test-contract/validate.mjs --base http://127.0.0.1:18791 --key-file &lt;path&gt; --binary &lt;path to fifisrv&gt; --revision &lt;commit&gt; --record &lt;file&gt;</code> checks a running engine against its own contract: the OpenAPI definition in <code>api/openapi.yaml</code>, as generated into <code>engine/src/server/testdata/openapi.json</code>. Every answer the contract gives a schema for is validated against the schema for that route, status and content type; a probe that asks for a success requires the status that means success, and each refusal is asked for with the status it is meant to answer with. What the contract states in words about a stream is checked as well, on the plain stream and on the one with thinking turned on: the first chunk carries the assistant role and empty content, the final chunk has an empty delta with a finish reason and usage, and <code>[DONE]</code> is the last event. The rule that think text arrives in <code>reasoning_content</code> and never in <code>content</code> is checked where it can be observed: think tags left in the answer text are reported, and a stream that breaks the contract is reported whether or not think text arrived in it. A chunk that carries a think fragment and answer text together is allowed by the contract and is not reported, and a reasoning fragment sent as untagged <code>content</code> cannot be told from an answer by this probe. A rule the run could not exercise (the contract lists no setting that turns thinking on, no think text arrived, no text arrived before the stream was cut off, the server does not give a web session) is reported as unexercised, and a run with one does not pass; a reference the contract does not define fails the run as well. No value that changes from run to run is compared with a fixed value; the one value compared with another is a request's id with its own recent-request row. The record holds the digest of the executable of the process found holding the listening socket on the base's loopback address and port, and how many processes on the host could not be inspected (every process is looked into, since one of another user can hold the socket by being handed it); the process that listens on that address and port is identified with the named binary only when the scan left no process it could not look into, and otherwise that probe is unexercised and the run does not pass. That identifies the listener and nothing more: a process that serves an accepted connection in the listener's place, or that forwards the requests elsewhere, is not found by looking for the listening descriptor (a remote engine, or a proxy in front of one, is recorded as not identified), the revision as given by the build's <code>--provenance</code> file for a binary with that digest (or, without one, as given on the command line; the engine does not report one), the digest of the model directory of the engine that served the completion (a model directory given as a symbolic link to a directory is followed; inside a directory, a symbolic link to a file is followed and digested by what that file holds, while a symbolic link to a directory is not followed and makes the model unidentified, as does any entry that cannot be read), the contract's digest and every probe's result. The API key is removed from everything printed or recorded, and a record that would still hold it is not written; what is searched is the record as it is written and parsed, so that a key with a quote or a backslash in it is found as well. A fixture engine in <code>test-contract/fake-engine.mjs</code> answers the same routes with bodies the contract's own schemas allow, so <code>npm test</code> exercises the script's rules — the web session among them, which the engine used for qualification does not offer — and checks that the script reports an engine that breaks one. A run that stops before the end still leaves the record of the probes it had made.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/clients/"><small>← Previous</small><span>Connect a client</span></a><a class="docs-pager-link next" href="/docs/how-to/diagnostics/"><small>Next →</small><span>Diagnostics &amp; doctor</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#1-build-the-frontend">1. Build the frontend</a></li><li class="toc-top"><a href="#2-launch-with-fifisrv-serve">2. Launch with fifisrv serve</a></li><li class="toc-top"><a href="#3-authentication-on-loopback">3. Authentication on loopback</a></li><li class="toc-sub"><a href="#try-chat-tools">Try chat tools</a></li><li class="toc-top"><a href="#4-live-status-bar">4. Live status bar</a></li><li class="toc-sub"><a href="#how-the-readings-are-taken">How the readings are taken</a></li><li class="toc-sub"><a href="#status-bar-settings">Status bar settings</a></li><li class="toc-sub"><a href="#diagnostics-panel">Diagnostics panel</a></li><li class="toc-top"><a href="#5-request-inspector">5. Request inspector</a></li><li class="toc-top"><a href="#6-frontend-development-workflow">6. Frontend development workflow</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

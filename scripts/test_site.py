@@ -30,6 +30,29 @@ GA_MEASUREMENT_ID = "G-M5EQJ1ZFLM"
 
 ALL_ROUTES = (
     ("/", "https://fifillm.com/"),
+    ("/docs/", "https://fifillm.com/docs/"),
+    ("/docs/getting-started/", "https://fifillm.com/docs/getting-started/"),
+    ("/docs/api/", "https://fifillm.com/docs/api/"),
+    ("/docs/reference/http-api/", "https://fifillm.com/docs/reference/http-api/"),
+    ("/docs/reference/configuration/", "https://fifillm.com/docs/reference/configuration/"),
+    ("/docs/reference/environment/", "https://fifillm.com/docs/reference/environment/"),
+    ("/docs/reference/models/", "https://fifillm.com/docs/reference/models/"),
+    ("/docs/how-to/serve-a-model/", "https://fifillm.com/docs/how-to/serve-a-model/"),
+    ("/docs/how-to/clients/", "https://fifillm.com/docs/how-to/clients/"),
+    ("/docs/how-to/web-ui/", "https://fifillm.com/docs/how-to/web-ui/"),
+    ("/docs/how-to/diagnostics/", "https://fifillm.com/docs/how-to/diagnostics/"),
+    ("/docs/how-to/single-gpu-residency/", "https://fifillm.com/docs/how-to/single-gpu-residency/"),
+    ("/docs/how-to/qwen36/", "https://fifillm.com/docs/how-to/qwen36/"),
+    ("/docs/how-to/nemotron/", "https://fifillm.com/docs/how-to/nemotron/"),
+    ("/docs/how-to/flint/", "https://fifillm.com/docs/how-to/flint/"),
+    ("/docs/how-to/inkling/", "https://fifillm.com/docs/how-to/inkling/"),
+    ("/docs/how-to/inkling-loop/", "https://fifillm.com/docs/how-to/inkling-loop/"),
+    ("/docs/explanation/architecture/", "https://fifillm.com/docs/explanation/architecture/"),
+    ("/docs/explanation/memory/", "https://fifillm.com/docs/explanation/memory/"),
+    ("/docs/explanation/prefix-reuse/", "https://fifillm.com/docs/explanation/prefix-reuse/"),
+    ("/docs/explanation/benchmarks/", "https://fifillm.com/docs/explanation/benchmarks/"),
+    ("/docs/explanation/kld-vs-llamacpp/", "https://fifillm.com/docs/explanation/kld-vs-llamacpp/"),
+    ("/docs/explanation/status/", "https://fifillm.com/docs/explanation/status/"),
     ("/tools/", "https://fifillm.com/tools/"),
     ("/tools/vram-calculator/", "https://fifillm.com/tools/vram-calculator/"),
     ("/tools/gguf-inspector/", "https://fifillm.com/tools/gguf-inspector/"),
@@ -51,6 +74,29 @@ ALL_ROUTES = (
 
 ALL_HTML_FILES = (
     "index.html",
+    "docs/index.html",
+    "docs/getting-started/index.html",
+    "docs/api/index.html",
+    "docs/reference/http-api/index.html",
+    "docs/reference/configuration/index.html",
+    "docs/reference/environment/index.html",
+    "docs/reference/models/index.html",
+    "docs/how-to/serve-a-model/index.html",
+    "docs/how-to/clients/index.html",
+    "docs/how-to/web-ui/index.html",
+    "docs/how-to/diagnostics/index.html",
+    "docs/how-to/single-gpu-residency/index.html",
+    "docs/how-to/qwen36/index.html",
+    "docs/how-to/nemotron/index.html",
+    "docs/how-to/flint/index.html",
+    "docs/how-to/inkling/index.html",
+    "docs/how-to/inkling-loop/index.html",
+    "docs/explanation/architecture/index.html",
+    "docs/explanation/memory/index.html",
+    "docs/explanation/prefix-reuse/index.html",
+    "docs/explanation/benchmarks/index.html",
+    "docs/explanation/kld-vs-llamacpp/index.html",
+    "docs/explanation/status/index.html",
     "tools/index.html",
     "tools/vram-calculator/index.html",
     "tools/gguf-inspector/index.html",
@@ -735,6 +781,87 @@ class BrowserE2ETests(unittest.TestCase):
 
                 self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
                 self.assertEqual(errors, [], f"tool page errors: {errors}")
+                page.close()
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_docs_portal_and_openapi_reference(self) -> None:
+        server, base_url = start_csp_server(ROOT / "site")
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 900}, color_scheme="light")
+                install_csp_tracker(page)
+                stub_ga_routes(page)
+                errors: list[str] = []
+                page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                page.on(
+                    "console",
+                    lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                    if msg.type == "error"
+                    else None,
+                )
+
+                # Overview + instant search across docs and API endpoints.
+                page.goto(f"{base_url}/docs/", wait_until="networkidle")
+                self.assertIn("fifi Documentation", page.inner_text("h1"))
+                page.fill("#docs-search", "chat/completions")
+                page.wait_for_selector("#docs-search-results:not([hidden])")
+                self.assertIn("/v1/chat/completions", page.inner_text("#docs-search-results"))
+
+                page.fill("#docs-search", "configuration file")
+                self.assertIn("Configuration file", page.inner_text("#docs-search-results"))
+
+                # OpenAPI 3.1 Reference: 44 operations, filters, expand, schema link, downloads.
+                page.goto(f"{base_url}/docs/api/", wait_until="networkidle")
+                self.assertEqual(page.locator("[data-api-op]").count(), 44)
+                self.assertEqual(page.inner_text("#api-count"), "Showing 44 of 44 operations")
+
+                page.locator('[data-api-method="post"]').click()
+                self.assertEqual(page.locator('[data-api-op][data-method="get"]:visible').count(), 0)
+                self.assertGreater(page.locator('[data-api-op][data-method="post"]:visible').count(), 0)
+
+                page.locator('[data-api-method="all"]').click()
+                page.fill("#api-filter", "cassettes")
+                self.assertGreater(page.locator("[data-api-op]:visible").count(), 0)
+                self.assertLess(page.locator("[data-api-op]:visible").count(), 44)
+
+                page.fill("#api-filter", "/v1/chat/completions")
+                chat_op = page.locator("#post-v1-chat-completions")
+                chat_op.locator("summary").click()
+                self.assertTrue(chat_op.locator(".api-op-body").is_visible())
+                self.assertIn("curl -sS -X POST", chat_op.locator(".api-op-body").inner_text())
+
+                for dl in ("/docs/openapi.yaml", "/docs/openapi.json", "/docs/search-index.json"):
+                    resp = page.request.get(f"{base_url}{dl}")
+                    self.assertEqual(resp.status, 200, dl)
+
+                # Dark mode + mobile drawer + zero horizontal overflow on 390x844.
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.goto(f"{base_url}/docs/", wait_until="networkidle")
+                self.assertFalse(
+                    page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"),
+                    "horizontal overflow on /docs/ mobile",
+                )
+                page.locator("[data-theme-toggle]").click()
+                self.assertEqual(
+                    page.evaluate("getComputedStyle(document.body).backgroundColor"),
+                    "rgb(25, 21, 28)",
+                )
+                page.locator("[data-docs-nav-toggle]").click()
+                self.assertTrue(page.locator("#docs-sidebar.open").is_visible())
+                page.keyboard.press("Escape")
+                self.assertFalse(page.locator("#docs-sidebar").evaluate("el => el.classList.contains('open')"))
+
+                page.goto(f"{base_url}/docs/api/", wait_until="networkidle")
+                self.assertFalse(
+                    page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"),
+                    "horizontal overflow on /docs/api/ mobile",
+                )
+                self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
+                self.assertEqual(errors, [], f"docs errors: {errors}")
                 page.close()
                 browser.close()
         finally:

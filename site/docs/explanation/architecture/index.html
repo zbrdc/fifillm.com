@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Architecture — fifi Docs</title>
+    <meta name="description" content="This page describes the structure of the fifi engine at commit d21c3a79e8 . It makes no performance claim. Benchmarks carries the measured numbers.">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/architecture/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Architecture — fifi Docs">
+    <meta property="og:description" content="This page describes the structure of the fifi engine at commit d21c3a79e8 . It makes no performance claim. Benchmarks carries the measured numbers.">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/architecture/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Architecture — fifi Docs">
+    <meta name="twitter:description" content="This page describes the structure of the fifi engine at commit d21c3a79e8 . It makes no performance claim. Benchmarks carries the measured numbers.">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Architecture \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/architecture/",
+      "description": "This page describes the structure of the fifi engine at commit d21c3a79e8 . It makes no performance claim. Benchmarks carries the measured numbers.",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Architecture \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Architecture",
+          "item": "https://fifillm.com/docs/explanation/architecture/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Architecture</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/" aria-current="page" class="active">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Architecture</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/architecture.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="architecture">Architecture</h1>
+<p>This page describes the structure of the <code>fifi</code> engine at commit <code>d21c3a79e8</code>. It makes no performance claim. <a href="/docs/explanation/benchmarks/">Benchmarks</a> carries the measured numbers.</p>
+<p>The engine is one library crate, <code>fifi</code>, and two binaries, <code>fifisrv</code> and <code>fifieval</code>. <code>engine/src/lib.rs</code> declares the library modules. <a href="/docs/explanation/memory/">Memory</a> explains the memory plan. <a href="/docs/explanation/prefix-reuse/">Prefix reuse</a> explains the saved-state path.</p>
+<h2 id="subsystems">Subsystems</h2>
+<p>The counts come from the <code>archify</code> code analysis of this commit. The analysis excludes test files.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>Files</th>
+<th>Lines</th>
+<th>Functions</th>
+<th>Traits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/src/family/</code></td>
+<td>538</td>
+<td>541,856</td>
+<td>13,439</td>
+<td>68</td>
+</tr>
+<tr>
+<td><code>engine/src/kernels/</code></td>
+<td>240</td>
+<td>125,120</td>
+<td>2,945</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>engine/src/server/</code></td>
+<td>46</td>
+<td>69,557</td>
+<td>1,056</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>engine/src/sched/</code></td>
+<td>9</td>
+<td>22,888</td>
+<td>387</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/tokenizer/</code></td>
+<td>15</td>
+<td>18,829</td>
+<td>511</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>engine/src/weights/</code></td>
+<td>23</td>
+<td>18,652</td>
+<td>400</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>engine/src/expert_tier/</code></td>
+<td>16</td>
+<td>11,376</td>
+<td>249</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>engine/src/capability/</code></td>
+<td>8</td>
+<td>8,852</td>
+<td>128</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/eval/</code></td>
+<td>8</td>
+<td>6,339</td>
+<td>65</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/bin/</code></td>
+<td>1</td>
+<td>2,886</td>
+<td>43</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/</code> root files</td>
+<td>8</td>
+<td>2,480</td>
+<td>72</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/text/</code></td>
+<td>2</td>
+<td>1,886</td>
+<td>30</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>engine/src/tensor/</code></td>
+<td>1</td>
+<td>222</td>
+<td>8</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 1. Source size per subsystem.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>Responsibility</th>
+<th>Module documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/src/server/</code></td>
+<td>HTTP routes, request validation, engine configuration, residency</td>
+<td><code>engine/src/server/mod.rs</code> names the contract <code>api/openapi.yaml</code></td>
+</tr>
+<tr>
+<td><code>engine/src/sched/</code></td>
+<td>Admission, job queue, engine thread, paged KV pool</td>
+<td><code>engine/src/sched/worker.rs</code>, <code>engine/src/sched/batch_worker.rs</code>, <code>engine/src/sched/job.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/family/</code></td>
+<td>Model families and the shared execution path</td>
+<td><code>engine/src/family/step/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/kernels/</code></td>
+<td>Device and host kernels</td>
+<td><code>engine/src/kernels/cuda/mod.rs</code>, <code>engine/src/kernels/metal/mod.rs</code>, <code>engine/src/kernels/ane/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/tokenizer/</code></td>
+<td>Tokenizer and chat-template ownership</td>
+<td><code>engine/src/tokenizer/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/weights/</code></td>
+<td>Checkpoint readers</td>
+<td><code>engine/src/weights/gguf.rs</code>, <code>engine/src/weights/safetensors_shards.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/expert_tier/</code></td>
+<td>Routed experts split between device memory, host CPU, and page cache</td>
+<td><code>engine/src/expert_tier/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/capability/</code></td>
+<td>Hardware capability report and model preflight</td>
+<td><code>engine/src/capability/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/eval/</code></td>
+<td>Model-quality evaluation for <code>fifieval</code></td>
+<td><code>engine/src/eval/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/text/</code></td>
+<td>Text utilities served beside inference</td>
+<td><code>engine/src/text/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/tensor/</code></td>
+<td>Tensor helper</td>
+<td><code>engine/src/tensor/mod.rs</code></td>
+</tr>
+<tr>
+<td><code>engine/src/</code> root files</td>
+<td>Crate root, memory policy, storage guard, digests, environment switches</td>
+<td><code>engine/src/lib.rs</code>, <code>engine/src/memory.rs</code>, <code>engine/src/storage_guard.rs</code>, <code>engine/src/digest.rs</code>, <code>engine/src/env_switch.rs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 2. Responsibility of each subsystem.</p>
+<h2 id="request-path">Request path</h2>
+<p><code>engine/src/server/router.rs:41</code> starts the route table. The table ends at line 121. <a href="/docs/reference/http-api/">HTTP API reference</a> describes each route.</p>
+<p>A chat request follows eight steps:</p>
+<ol>
+<li>The router calls the handler. <code>chat()</code> is at <code>engine/src/server/chat.rs:58</code>.</li>
+<li><code>read_body()</code> reads at most 16 MiB. <code>MAX_BODY_BYTES</code> is at <code>engine/src/server/chat.rs:39</code>.</li>
+<li><code>reply()</code> parses the body, resolves the engine, and checks the response cache. It is at <code>engine/src/server/chat.rs:113</code>.</li>
+<li><code>submit_many_for_tenant()</code> builds the admission request. It is at <code>engine/src/server/chat.rs:282</code>.</li>
+<li><code>admit_many_for_tenant()</code> applies the admission policy. It is at <code>engine/src/server/chat.rs:478</code>.</li>
+<li><code>publish_job()</code> sends the job to the engine thread. It is at <code>engine/src/sched/worker.rs:455</code>.</li>
+<li>The engine thread runs the job. <code>run_job()</code> is at <code>engine/src/sched/worker.rs:1805</code>.</li>
+<li>The executor decodes one window per tick. <a href="#execution-contracts">Execution contracts</a> names the types.</li>
+</ol>
+<p><code>engine/src/sched/job.rs:579</code> defines a job. A job carries portable data only. <code>engine/src/sched/worker.rs</code> runs one OS thread per engine. <code>engine/src/sched/batch_worker.rs</code> runs up to <code>max_seqs</code> sessions on that thread.</p>
+<p><code>engine/src/server/tokenize.rs</code> holds the token, template, and spell-check handlers. These handlers use the tokenizer. They do not start a generation job.</p>
+<h2 id="admission">Admission</h2>
+<p><code>engine/src/sched/admission.rs</code> holds the live <code>AdmissionCounters</code>, <code>StepMixPolicy</code>, and preemption selection contracts. <code>engine/src/family/admission.rs:390</code> computes the memory demand of a load. (The staged <code>AdmissionPolicy</code>, <code>ChunkBudget</code>, and <code>family::step_sessions</code> types were retired in <code>#334</code> Slice 2.)</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Plan result</th>
+<th>Engine action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The plan fits</td>
+<td>The engine loads the model. The scheduler admits the request.</td>
+</tr>
+<tr>
+<td>The plan does not fit</td>
+<td><code>refuse_plan()</code> at <code>engine/src/family/admission.rs:279</code> returns the refusal. The refusal names the engine, the family, and the failed part.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 3. Load-plan result and engine action.</p>
+<h2 id="execution-contracts">Execution contracts</h2>
+<p>The scheduler talks to a model through two traits. <code>TokenStepper</code> is the model side of one session. <code>engine/src/family/session.rs:35</code> defines it. <code>ExecutorOps</code> is the set of calls the engine worker makes on an executor. <code>engine/src/family/executor.rs:473</code> defines it.</p>
+<p>Generic adapters turn the step of a model into an executor:</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Requires</th>
+<th>Provides</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SerialDecode&lt;S&gt;</code></td>
+<td><code>S: TokenStepper</code></td>
+<td><code>ExecutorOps</code></td>
+<td><code>engine/src/family/executor.rs:1752</code></td>
+</tr>
+<tr>
+<td><code>SpeculativeDecode&lt;S, D&gt;</code></td>
+<td><code>S: WindowModel</code>, <code>D: Drafter</code></td>
+<td><code>ExecutorOps</code></td>
+<td><code>engine/src/family/executor.rs:2390</code></td>
+</tr>
+<tr>
+<td><code>EitherExecutor&lt;A, B&gt;</code></td>
+<td>two executors</td>
+<td><code>ExecutorOps</code></td>
+<td><code>engine/src/family/executor.rs:2799</code></td>
+</tr>
+<tr>
+<td><code>PooledStepHost&lt;D&gt;</code></td>
+<td><code>D: PooledDeviceStep</code></td>
+<td><code>TokenStepper</code>, <code>ExecutorOps</code></td>
+<td><code>engine/src/family/step/pooled_host.rs:690</code>, <code>engine/src/family/step/pooled_host.rs:797</code></td>
+</tr>
+<tr>
+<td><code>PooledSessions&lt;E&gt;</code></td>
+<td><code>E: PartHost</code></td>
+<td><code>ExecutorOps</code></td>
+<td><code>engine/src/family/pooled_sessions.rs:4942</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 4. Generic adapters between a model step and the scheduler.</p>
+<p>Nine types implement <code>ExecutorOps</code> directly. The build condition names the Cargo feature and the platform that compile the type.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Implementor</th>
+<th>Model family</th>
+<th>Build condition</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NemotronExecutor&lt;S&gt;</code></td>
+<td><code>nemotron</code></td>
+<td>none</td>
+<td><code>engine/src/family/nemotron/nemotron35/executor.rs:358</code></td>
+</tr>
+<tr>
+<td><code>FlintExecutor</code></td>
+<td><code>flint</code></td>
+<td><code>native-mlx</code> on an Apple silicon Mac</td>
+<td><code>engine/src/family/flint/mlx_executor.rs:713</code></td>
+</tr>
+<tr>
+<td><code>FlashExecutor</code></td>
+<td><code>qwen</code></td>
+<td><code>native-mlx</code> on an Apple silicon Mac</td>
+<td><code>engine/src/family/qwen/flash_next/resident/executor.rs:696</code></td>
+</tr>
+<tr>
+<td><code>Q36Executor</code></td>
+<td><code>qwen</code></td>
+<td><code>native-mlx</code> on an Apple silicon Mac</td>
+<td><code>engine/src/family/qwen/qwen36/resident/executor.rs:1504</code></td>
+</tr>
+<tr>
+<td><code>QwenResidentStep&lt;'_&gt;</code></td>
+<td><code>qwen</code></td>
+<td><code>native-cuda</code> on Linux</td>
+<td><code>engine/src/family/qwen/qwen36/cuda/executor.rs:195</code></td>
+</tr>
+<tr>
+<td><code>CardSession</code></td>
+<td><code>qwen</code></td>
+<td><code>native-cuda</code> on Linux</td>
+<td><code>engine/src/family/qwen/qwen36/cuda/card_session.rs:937</code></td>
+</tr>
+<tr>
+<td><code>BoltServe</code></td>
+<td><code>gemma</code></td>
+<td><code>native-cuda</code></td>
+<td><code>engine/src/family/gemma/gemma4/serve.rs:288</code></td>
+</tr>
+<tr>
+<td><code>Executor</code></td>
+<td><code>inkling</code></td>
+<td><code>native-mlx</code> on an Apple silicon Mac</td>
+<td><code>engine/src/family/inkling/inkling2_mini/factory.rs:451</code></td>
+</tr>
+<tr>
+<td><code>ReplyExecutor</code></td>
+<td><code>fake</code></td>
+<td>none</td>
+<td><code>engine/src/server/fake.rs:38</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 5. Direct production <code>ExecutorOps</code> implementors. The <code>fake</code> family replays a fixed reply. It runs no model.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Scope</th>
+<th><code>TokenStepper</code> implementor</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qwen</code></td>
+<td><code>Q36Step</code>, <code>Q36WindowStep</code></td>
+<td><code>engine/src/family/qwen/qwen36/resident/executor.rs:228</code>, <code>engine/src/family/qwen/qwen36/resident/executor.rs:404</code></td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td><code>ServeStep</code></td>
+<td><code>engine/src/family/qwen/qwen36/resident/tool_forward.rs:378</code></td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td><code>QwenResidentStep</code>, <code>CardSession</code></td>
+<td><code>engine/src/family/qwen/qwen36/cuda/executor.rs:99</code>, <code>engine/src/family/qwen/qwen36/cuda/card_session.rs:830</code></td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td><code>FlashStep</code>, <code>FlashStepper</code></td>
+<td><code>engine/src/family/qwen/flash_next/resident/executor.rs:183</code>, <code>engine/src/family/qwen/flash_next/cuda/executor.rs:96</code></td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td><code>TokenDriver&lt;D, F&gt;</code>, <code>ChunkDriver&lt;D, F&gt;</code></td>
+<td><code>engine/src/family/qwen/flash_next/cuda/driver.rs:890</code>, <code>engine/src/family/qwen/flash_next/cuda/driver/chunk.rs:694</code></td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td><code>HostLoopStep</code></td>
+<td><code>engine/src/family/qwen/sensenova/serve.rs:175</code></td>
+</tr>
+<tr>
+<td><code>nemotron</code></td>
+<td><code>Step</code></td>
+<td><code>engine/src/family/nemotron/nemotron_h_moe/step.rs:735</code></td>
+</tr>
+<tr>
+<td><code>nemotron</code></td>
+<td><code>StackScoreStep&lt;S&gt;</code></td>
+<td><code>engine/src/family/nemotron/nemotron35/stack_score.rs:13</code></td>
+</tr>
+<tr>
+<td><code>nemochonk</code></td>
+<td><code>Step</code>, <code>ServeStep</code></td>
+<td><code>engine/src/family/nemochonk/step.rs:504</code>, <code>engine/src/family/nemochonk/step.rs:674</code></td>
+</tr>
+<tr>
+<td><code>nemochonk</code></td>
+<td><code>CudaStep</code></td>
+<td><code>engine/src/family/nemochonk/cuda_step.rs:1173</code></td>
+</tr>
+<tr>
+<td><code>inkling</code></td>
+<td><code>CpuForward</code>, <code>Stepper</code></td>
+<td><code>engine/src/family/inkling/inkling2/serve.rs:545</code>, <code>engine/src/family/inkling/inkling2_mini/factory.rs:419</code></td>
+</tr>
+<tr>
+<td><code>gemma</code></td>
+<td><code>Step&lt;'_&gt;</code></td>
+<td><code>engine/src/family/gemma/gemma4/serve.rs:208</code></td>
+</tr>
+<tr>
+<td><code>flint</code></td>
+<td><code>Step</code></td>
+<td><code>engine/src/family/flint/mlx_executor.rs:116</code></td>
+</tr>
+<tr>
+<td>shared</td>
+<td><code>DeviceStepper&lt;D&gt;</code></td>
+<td><code>engine/src/family/step/stepper.rs:2285</code></td>
+</tr>
+<tr>
+<td>shared</td>
+<td><code>PooledStepHost&lt;D&gt;</code></td>
+<td><code>engine/src/family/step/pooled_host.rs:690</code></td>
+</tr>
+<tr>
+<td>shared</td>
+<td><code>RowStep&lt;'_, E&gt;</code></td>
+<td><code>engine/src/family/pooled_sessions.rs:5961</code></td>
+</tr>
+<tr>
+<td>shared</td>
+<td><code>MetalTokenStepper</code></td>
+<td><code>engine/src/family/step/metal_runner.rs:2135</code></td>
+</tr>
+<tr>
+<td>shared</td>
+<td><code>StepWindowModel&lt;B&gt;</code></td>
+<td><code>engine/src/family/step/verify.rs:338</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 6. Production <code>TokenStepper</code> implementors. The table excludes test and fixture types. <code>Step&lt;'_&gt;</code> of <code>gemma</code> and <code>Stepper</code> of <code>inkling</code> sit in a nested module behind their build feature.</p>
+<p><code>WindowModel</code> extends <code>TokenStepper</code> with a verification window. <code>engine/src/family/speculate/driver.rs:117</code> defines it. <code>StepWindowModel</code> at <code>engine/src/family/step/verify.rs:614</code> is the shared implementor.</p>
+<h2 id="model-families">Model families</h2>
+<p>Ten directories under <code>engine/src/family/</code> hold one model family each. Eleven directories hold shared modules. Four directories hold test support and test data: <code>engine/src/family/teacher_forced/</code>, <code>engine/src/family/token_forcing/</code>, <code>engine/src/family/weight_plan/</code>, and <code>engine/src/family/testdata/</code>. The analysis excludes the four. <code>engine/src/family/mod.rs</code> declares the modules.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Model family</th>
+<th>Files</th>
+<th>Lines</th>
+<th>Imports from shared modules</th>
+<th>Imports from another model family</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qwen</code></td>
+<td>135</td>
+<td>77,883</td>
+<td><code>decode_step</code> (196), <code>step</code> (78), <code>project</code> (60), <code>mem</code> (57), <code>expert_bank</code> (33), <code>prefill</code> (27), <code>gguf_model</code> (16), <code>kv_disk</code> (15), <code>speculate</code> (6), <code>graph_state</code> (2)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>inkling</code></td>
+<td>70</td>
+<td>51,365</td>
+<td><code>step</code> (73), <code>mem</code> (24), <code>speculate</code> (8), <code>project</code> (3), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>nemotron</code></td>
+<td>29</td>
+<td>17,335</td>
+<td><code>step</code> (24), <code>mem</code> (16), <code>project</code> (2), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>gemma</code></td>
+<td>13</td>
+<td>13,231</td>
+<td><code>step</code> (38), <code>project</code> (9), <code>kv_disk</code> (9), <code>mem</code> (4), <code>speculate</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>nemochonk</code></td>
+<td>9</td>
+<td>8,582</td>
+<td><code>step</code> (24), <code>project</code> (13), <code>kv_disk</code> (3), <code>mem</code> (2)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>raon</code></td>
+<td>5</td>
+<td>5,187</td>
+<td><code>step</code> (66), <code>project</code> (7), <code>mem</code> (6), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>flint</code></td>
+<td>10</td>
+<td>2,691</td>
+<td><code>step</code> (12), <code>prefill</code> (1), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>minicpm</code></td>
+<td>5</td>
+<td>1,505</td>
+<td><code>step</code> (22), <code>kv_format</code> (7), <code>project</code> (2)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>muse_glimmer</code></td>
+<td>3</td>
+<td>1,342</td>
+<td><code>step</code> (3), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>mellum</code></td>
+<td>2</td>
+<td>270</td>
+<td><code>step</code> (2), <code>kv_disk</code> (1)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 7. Source size and import targets of each model family.</p>
+<p>Three facts follow from Table 7:</p>
+<ul>
+<li>No model family imports another model family.</li>
+<li>Every model family imports <code>engine/src/family/step/</code>.</li>
+<li><code>engine/src/family/project/</code> imports no model family (<code>nemo.rs</code> and <code>checkpoint.rs</code> moved to <code>engine/src/family/nemochonk/{project,checkpoint_projector}.rs</code>).</li>
+</ul>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Shared module</th>
+<th>Files</th>
+<th>Lines</th>
+<th>Module documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/src/family/step/</code></td>
+<td>73</td>
+<td>142,793</td>
+<td>The shared resident step on one device</td>
+</tr>
+<tr>
+<td><code>engine/src/family/mem/</code></td>
+<td>27</td>
+<td>51,635</td>
+<td>The memory facts every plan reads</td>
+</tr>
+<tr>
+<td><code>engine/src/family/kv_disk/</code></td>
+<td>8</td>
+<td>20,571</td>
+<td>The on-disk tier of the prefix store</td>
+</tr>
+<tr>
+<td><code>engine/src/family/expert_bank/</code></td>
+<td>14</td>
+<td>16,800</td>
+<td>The shared host half of the expert-bank seam</td>
+</tr>
+<tr>
+<td><code>engine/src/family/speculate/</code></td>
+<td>24</td>
+<td>13,511</td>
+<td>One speculative decode step</td>
+</tr>
+<tr>
+<td><code>engine/src/family/decode_step/</code></td>
+<td>28</td>
+<td>12,137</td>
+<td>The host side of a resident decode step, with no model in it</td>
+</tr>
+<tr>
+<td><code>engine/src/family/project/</code></td>
+<td>8</td>
+<td>5,511</td>
+<td>Projection seam for host-orchestrated family forward passes</td>
+</tr>
+<tr>
+<td><code>engine/src/family/prefill/</code></td>
+<td>10</td>
+<td>3,124</td>
+<td>Shared prefill planning and execution primitives</td>
+</tr>
+<tr>
+<td><code>engine/src/family/kv_format/</code></td>
+<td>3</td>
+<td>2,991</td>
+<td>The shared K/V byte arithmetic</td>
+</tr>
+<tr>
+<td><code>engine/src/family/graph_state/</code></td>
+<td>2</td>
+<td>569</td>
+<td>Shared graph and state bookkeeping for the family executors</td>
+</tr>
+<tr>
+<td><code>engine/src/family/gguf_model/</code></td>
+<td>1</td>
+<td>367</td>
+<td>GGUF model opener for Qwen3.6-35B-A3B</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 8. Shared modules under <code>engine/src/family/</code>.</p>
+<h2 id="state-and-reuse">State and reuse</h2>
+<p><code>engine/src/family/session.rs:463</code> defines <code>DecodeSession</code>. <code>FlashExecutor</code> holds one in its <code>core</code> field at <code>engine/src/family/qwen/flash_next/resident/executor.rs:150</code>. <code>Q36Executor</code> holds one at <code>engine/src/family/qwen/qwen36/resident/executor.rs:208</code>. <code>PrefixStore</code> at <code>engine/src/family/session.rs:1396</code> holds the saved prefixes of one engine.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session parking</td>
+<td><code>engine/src/family/session_park.rs</code></td>
+<td>Idle-session parking and block-deduplicated KV storage</td>
+</tr>
+<tr>
+<td>Pooled sessions</td>
+<td><code>engine/src/family/pooled_sessions.rs</code></td>
+<td>Several sessions on one resident step, time sliced</td>
+</tr>
+<tr>
+<td>Paged KV block pool</td>
+<td><code>engine/src/sched/paged_pool.rs</code></td>
+<td>Host-side paged KV pool with reference counting and copy-on-write forking</td>
+</tr>
+<tr>
+<td>GPU KV block pool</td>
+<td><code>engine/src/kernels/cuda/resident/gpu_kv_pool.rs:986</code></td>
+<td>Multi-layer, multi-tenant GPU copy-on-write KV8 block pool</td>
+</tr>
+<tr>
+<td>Device arena</td>
+<td><code>engine/src/kernels/cuda/context/device_arena.rs:68</code></td>
+<td>Device allocation arena with counted holds</td>
+</tr>
+<tr>
+<td>Sampler</td>
+<td><code>engine/src/family/sampler.rs:812</code></td>
+<td>Host-side token sampling behind the executor seam</td>
+</tr>
+<tr>
+<td>Speculative step</td>
+<td><code>engine/src/family/speculate/driver.rs</code></td>
+<td>Draft, run a window, accept, commit</td>
+</tr>
+<tr>
+<td>Expert residency</td>
+<td><code>engine/src/expert_tier/residency.rs</code></td>
+<td>Which routed experts are device-resident</td>
+</tr>
+<tr>
+<td>Raw expert staging</td>
+<td><code>engine/src/family/step/virtual_expert_pool.rs:161</code></td>
+<td>Double-buffered raw-byte staging arena and one pinned DMA ring</td>
+</tr>
+<tr>
+<td>Residency simulator</td>
+<td><code>engine/src/sched/honeycomb_sim.rs</code></td>
+<td>Discrete-event simulation of KV residency across device, peer device, host RAM, and local NVMe</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 9. State and reuse mechanisms.</p>
+<h2 id="memory-accounting">Memory accounting</h2>
+<p><a href="/docs/explanation/memory/">Memory</a> explains the memory domains and the plan sequence. Table 10 names the owner of each record.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Owner</th>
+<th>Definition</th>
+<th>Module documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TierPlan</code></td>
+<td><code>engine/src/family/mem/moe_context.rs:542</code></td>
+<td>The memory facts every plan reads</td>
+</tr>
+<tr>
+<td><code>PlanDecision</code></td>
+<td><code>engine/src/family/plan_decision.rs:120</code></td>
+<td>The planned-decision types the capability preflight renders</td>
+</tr>
+<tr>
+<td><code>ResourceLedger</code></td>
+<td><code>engine/src/family/mem/resource_ledger.rs:1918</code></td>
+<td>The memory facts every plan reads</td>
+</tr>
+<tr>
+<td><code>HostLedger</code></td>
+<td><code>engine/src/family/mem/host_ledger.rs:1001</code></td>
+<td>The memory facts every plan reads</td>
+</tr>
+<tr>
+<td><code>SharedDiskBudget</code></td>
+<td><code>engine/src/family/kv_disk/mod.rs:7454</code></td>
+<td>The on-disk tier of the prefix store</td>
+</tr>
+<tr>
+<td><code>ResidencyManager</code></td>
+<td><code>engine/src/server/residency.rs:613</code></td>
+<td>Opt-in single-GPU dynamic model residency manager</td>
+</tr>
+<tr>
+<td><code>LayerBlockTable</code></td>
+<td><code>engine/src/expert_tier/residency.rs:828</code></td>
+<td>Which routed experts are device-resident</td>
+</tr>
+<tr>
+<td><code>CompactedExpertStore</code></td>
+<td><code>engine/src/family/step/expert_store.rs:1012</code></td>
+<td>Shared physical expert store with cost-bounded eviction and restoration</td>
+</tr>
+<tr>
+<td><code>RouteCoalescer</code></td>
+<td><code>engine/src/expert_tier/virtual_pool.rs:291</code></td>
+<td>Absent-expert request coalescing over <code>LayerBlockTable</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 10. Owner of each memory record.</p>
+<h2 id="kernels-and-backends">Kernels and backends</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Module</th>
+<th>Module documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUDA</td>
+<td><code>engine/src/kernels/cuda/</code></td>
+<td>Safe CUDA kernels for Linux hosts with an NVIDIA GPU</td>
+</tr>
+<tr>
+<td>Metal</td>
+<td><code>engine/src/kernels/metal/</code></td>
+<td>Safe Metal kernels for Apple silicon Macs</td>
+</tr>
+<tr>
+<td>MLX</td>
+<td><code>engine/src/kernels/mlx/</code></td>
+<td>Native adapter over the MLX C interface</td>
+</tr>
+<tr>
+<td>ANE</td>
+<td><code>engine/src/kernels/ane/</code></td>
+<td>Apple Neural Engine runtime for Metal and ANE co-execution</td>
+</tr>
+<tr>
+<td>CPU experts</td>
+<td><code>engine/src/kernels/expert_cpu_q8g/</code>, <code>engine/src/kernels/nvfp4_cpu/</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 11. Kernel modules.</p>
+<p><code>engine/src/capability/mod.rs</code> reports what this build can serve on this machine before any model loads. <a href="/docs/explanation/status/">Current status</a> records the qualified scope of each backend.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/inkling-loop/"><small>← Previous</small><span>Run Inkling (CPU/CUDA)</span></a><a class="docs-pager-link next" href="/docs/explanation/memory/"><small>Next →</small><span>Memory planning</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#subsystems">Subsystems</a></li><li class="toc-top"><a href="#request-path">Request path</a></li><li class="toc-top"><a href="#admission">Admission</a></li><li class="toc-top"><a href="#execution-contracts">Execution contracts</a></li><li class="toc-top"><a href="#model-families">Model families</a></li><li class="toc-top"><a href="#state-and-reuse">State and reuse</a></li><li class="toc-top"><a href="#memory-accounting">Memory accounting</a></li><li class="toc-top"><a href="#kernels-and-backends">Kernels and backends</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run Inkling 2 Mini on Apple Silicon — fifi Docs</title>
+    <meta name="description" content="The inkling2_mini family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend ( --features native-metal ) is the default on…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/how-to/inkling/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Run Inkling 2 Mini on Apple Silicon — fifi Docs">
+    <meta property="og:description" content="The inkling2_mini family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend ( --features native-metal ) is the default on…">
+    <meta property="og:url" content="https://fifillm.com/docs/how-to/inkling/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Run Inkling 2 Mini on Apple Silicon — fifi Docs">
+    <meta name="twitter:description" content="The inkling2_mini family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend ( --features native-metal ) is the default on…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Run Inkling 2 Mini on Apple Silicon \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/how-to/inkling/",
+      "description": "The inkling2_mini family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend ( --features native-metal ) is the default on\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Run Inkling 2 Mini on Apple Silicon \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Run Inkling (Mac)",
+          "item": "https://fifillm.com/docs/how-to/inkling/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Run Inkling 2 Mini on Apple Silicon</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/" aria-current="page" class="active">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Run Inkling (Mac)</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/inkling.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="run-inkling-2-mini-on-apple-silicon">Run Inkling 2 Mini on Apple Silicon</h1>
+<p>The <code>inkling2_mini</code> family runs Inkling 2 Mini on Apple Silicon on two backends. The native Metal backend (<code>--features native-metal</code>) is <strong>the default on qualified Apple M4 Max</strong> systems with <code>&gt;= 28 GiB</code> Metal working set, up to <code>262,144</code> F16 context. On smaller Apple Silicon Macs and for GGUF checkpoints, the MLX backend (<code>--features native-mlx</code>) needs no opt-in. An explicit <code>FIFI_INKLING2_MINI_METAL=0</code> also selects it.</p>
+<p>Building with <code>--features native-metal,native-mlx</code> compiles both paths so M4 Max automatically selects native Metal while keeping one-variable rollback to MLX.</p>
+<h2 id="start-with-safetensors-recommended-on-m4-max">Start with safetensors (recommended on M4 Max)</h2>
+<ol>
+<li>Download the pinned safetensors checkpoint and tokenizer:</li>
+</ol>
+<div class="docs-code-block"><pre><code class="language-sh">hf download thinkingmachines/Inkling-2-Mini \
+  --revision ed40e7da625f594fc9c4990f5f66be24873c22d7 \
+  --include config.json model.safetensors.index.json model-00001-of-00001.safetensors \
+    tokenizer.json tokenizer_config.json chat_template.jinja generation_config.json \
+  --local-dir ~/models/inkling2-mini
+</code></pre></div>
+<ol>
+<li>From the repository root, build with <code>native-metal,native-mlx</code> and start the server:</li>
+</ol>
+<div class="docs-code-block"><pre><code class="language-sh">cd engine
+export ENGINESRV_API_KEY=my-secret-key
+cargo build --release --locked --features native-metal,native-mlx --bin fifisrv
+target/release/fifisrv serve --model ~/models/inkling2-mini \
+  --context 32768 --listen 127.0.0.1:18795
+</code></pre></div>
+<p><code>inkling2_mini</code> defaults to <code>1,024</code> tokens without <code>--context</code> and without the config-file key <code>context_limit</code>. On a 36 GB M4 Max, the qualification covers native Metal, on by default up to <code>--context 262144</code> (<code>256K</code> F16 KV, ~<code>255 tok/s</code> cold 4K prefill and ~<code>31 tok/s</code> decode). For multi-turn conversations, export a config file (<code>--print-config</code>) and set <code>"prefix_reuse": true</code> to enable default-on Metal KV-ring warm prefix restoration (<code>&lt;= 262,144</code> on M4 Max).</p>
+<h2 id="start-with-gguf-mlx-path">Start with GGUF (MLX path)</h2>
+<p>Pass a text GGUF file (<code>inkling2_loop</code> or <code>inkling2</code> layout, including <code>.gguf_file</code> suffixes) and the pinned tokenizer directory:</p>
+<div class="docs-code-block"><pre><code class="language-sh">target/release/fifisrv serve --model /path/to/Inkling-2-Mini-IQ2_XXS.gguf \
+  --tokenizer-dir ~/models/inkling2-mini --context 4096 --listen 127.0.0.1:18795
+</code></pre></div>
+<p>GGUF checkpoints default to the MLX worker (<code>FIFI_INKLING2_MINI_GGUF_MLX=0</code> disables GGUF serving). <code>fifisrv check</code> inspects the metadata of a vision projector (<code>clip</code>) and of a DSpark drafter (<code>dflash</code>) that the checkpoint holds. Neither runs on this text worker.</p>
+<h2 id="memory-and-runtime-controls">Memory and runtime controls</h2>
+<ul>
+<li><strong>Concurrency</strong>: Serves one active decode sequence at a time (<code>SerialDecode</code>) while queuing concurrent HTTP requests cleanly.</li>
+<li><strong>Backend selection</strong>: On M4 Max (<code>&gt;= 28 GiB</code> working set, safetensors, <code>&lt;= 262,144</code> context), <code>FIFI_INKLING2_MINI_METAL</code> defaults to on (<code>0</code> rolls back to MLX). On other Apple Silicon SKUs or above <code>262,144</code> tokens, set <code>FIFI_INKLING2_MINI_METAL=1</code> to opt into native Metal (for 512K context in 36 GB unified memory, also set <code>FIFI_METAL_INKLING_KV_FORMAT=int8</code> or <code>auto</code>).</li>
+<li><strong>MLX working set</strong>: With Metal's recommended working set at or below <code>16 GiB</code>, the MLX path defaults to a <code>5 GiB</code> budget for safetensors and <code>6 GiB</code> for GGUF. Override with <code>FIFI_MLX_WORKING_SET_MIB</code> or <code>FIFI_MLX_AUTO_BUDGET=1</code>. <code>FIFI_INKLING2_MINI_MLX=0</code> disables the MLX fallback.</li>
+<li><strong>Thinking budget</strong>: Disabling thinking sets reasoning effort to <code>0.0</code>. Inkling can still emit a brief <code>&lt;think&gt;</code> span before answering, so very small <code>max_tokens</code> caps on <code>/v1/chat/completions</code> may stop inside reasoning.</li>
+</ul>
+<h2 id="check-serving">Check serving</h2>
+<p>Send a greedy completion request to check the output:</p>
+<div class="docs-code-block"><pre><code class="language-sh">curl --fail-with-body --silent --show-error http://127.0.0.1:18795/v1/completions \
+  -H &quot;Authorization: Bearer ${ENGINESRV_API_KEY}&quot; \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;model&quot;:&quot;inkling2_mini&quot;,&quot;prompt&quot;:&quot;The capital of France is&quot;,&quot;max_tokens&quot;:3,&quot;temperature&quot;:0}'
+</code></pre></div>
+<p>For chat requests, see <a href="/docs/how-to/clients/">Connect a client</a>.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/how-to/flint/"><small>← Previous</small><span>Run Flint</span></a><a class="docs-pager-link next" href="/docs/how-to/inkling-loop/"><small>Next →</small><span>Run Inkling (CPU/CUDA)</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#start-with-safetensors-recommended-on-m4-max">Start with safetensors (recommended on M4 Max)</a></li><li class="toc-top"><a href="#start-with-gguf-mlx-path">Start with GGUF (MLX path)</a></li><li class="toc-top"><a href="#memory-and-runtime-controls">Memory and runtime controls</a></li><li class="toc-top"><a href="#check-serving">Check serving</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

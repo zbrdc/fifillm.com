@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP API — fifi Docs</title>
+    <meta name="description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/reference/http-api/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="HTTP API — fifi Docs">
+    <meta property="og:description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta property="og:url" content="https://fifillm.com/docs/reference/http-api/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HTTP API — fifi Docs">
+    <meta name="twitter:description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "HTTP API \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/reference/http-api/",
+      "description": "fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "HTTP API \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "HTTP API guide",
+          "item": "https://fifillm.com/docs/reference/http-api/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">HTTP API</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/" aria-current="page" class="active">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>HTTP API guide</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/http-api.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="http-api">HTTP API</h1>
+<p><code>fifisrv</code> serves the routes below on its configured loopback <code>listen</code> address (default <code>127.0.0.1:18791</code> on <code>fifisrv serve</code>).
+The full schema contract is in <a href="/docs/api/"><code>api/openapi.yaml</code></a>.</p>
+<h2 id="routes">Routes</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Auth needed</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /health</code></td>
+<td>no</td>
+<td>Answers <code>{"status":"ok"}</code> while the process runs.</td>
+</tr>
+<tr>
+<td><code>GET /ready</code></td>
+<td>no</td>
+<td><code>200 {"status":"ready"}</code> when at least one engine is ready or busy (or dynamic residency is active). Otherwise <code>503</code> with code <code>not_ready</code> and per-engine states.</td>
+</tr>
+<tr>
+<td><code>GET /</code>, <code>GET /assets/{*path}</code></td>
+<td>no</td>
+<td>Static web UI shell and hashed assets (mounted only when <code>--web</code>, <code>--web-dir</code>, or <code>web_dir</code> is set).</td>
+</tr>
+<tr>
+<td><code>POST /v1/web-session</code>, <code>DELETE /v1/web-session</code></td>
+<td>primary key (<code>POST</code>) / session (<code>DELETE</code>)</td>
+<td>Loopback cookie exchange (<code>HttpOnly; SameSite=Strict</code> <code>fifi_session</code>) for the web UI when <code>web_dir</code> is enabled. Refusals (non-loopback peer, cross-origin request, failed creation) keep their status codes and carry the standard JSON error body.</td>
+</tr>
+<tr>
+<td><code>GET /metrics</code></td>
+<td>yes</td>
+<td>Prometheus text exposition <code>0.0.4</code>: request/token/TTFT/TPOT/ITL/SLO histograms, KV disk/session-park gauges, and optional 1 Hz NVML GPU power/energy/temp/clocks (<code>FIFI_NVML_TELEMETRY=1</code>).</td>
+</tr>
+<tr>
+<td><code>GET /v1/models</code></td>
+<td>yes</td>
+<td>Model names, each with the engines serving it and their states.</td>
+</tr>
+<tr>
+<td><code>GET /v1/system</code></td>
+<td>yes</td>
+<td>Build, host, and engine facts, settings, and capabilities. No GPU probe. See <a href="#monitor-routes">Monitor routes</a>.</td>
+</tr>
+<tr>
+<td><code>POST /v1/chat/completions</code></td>
+<td>yes</td>
+<td>OpenAI-style chat completion, with or without streaming.</td>
+</tr>
+<tr>
+<td><code>POST /v1/completions</code></td>
+<td>yes</td>
+<td>Raw text completion of one prompt string, with or without streaming (no chat template).</td>
+</tr>
+<tr>
+<td><code>POST /v1/responses</code></td>
+<td>yes</td>
+<td>Stateless OpenAI Responses API, with or without streaming. See <a href="#responses">Responses</a>.</td>
+</tr>
+<tr>
+<td><code>POST /v1/score</code></td>
+<td>yes</td>
+<td>Conditional token and sequence scoring with raw model probabilities (<code>fifi</code> extension). See <a href="#scoring">Scoring</a>.</td>
+</tr>
+<tr>
+<td><code>POST /v1/messages</code></td>
+<td>yes (<code>Bearer</code> or <code>x-api-key</code>)</td>
+<td>Anthropic-style Messages request, with or without streaming.</td>
+</tr>
+<tr>
+<td><code>POST /v1/messages/count_tokens</code></td>
+<td>yes (<code>Bearer</code> or <code>x-api-key</code>)</td>
+<td>Token count of a Messages prompt without generation.</td>
+</tr>
+<tr>
+<td><code>POST /v1/token/encode</code></td>
+<td>yes</td>
+<td>Token IDs of raw <code>text</code> or template-rendered <code>messages</code>.</td>
+</tr>
+<tr>
+<td><code>POST /v1/token/decode</code></td>
+<td>yes</td>
+<td>Decoded text of an array of token IDs.</td>
+</tr>
+<tr>
+<td><code>POST /v1/apply-template</code></td>
+<td>yes</td>
+<td>Rendered prompt string produced by the chat template.</td>
+</tr>
+<tr>
+<td><code>POST /v1/spell-check</code></td>
+<td>yes</td>
+<td>Suspected misspellings of <code>text</code> or of user message content, with suggestions; prompts are never changed.</td>
+</tr>
+<tr>
+<td><code>GET /v1/sampler-trace</code></td>
+<td>yes (tenant-scoped)</td>
+<td>Armed sampler-trace packet <code>?id=&lt;reply id&gt;</code>. See <a href="#sampler-trace">Sampler trace</a>.</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry</code></td>
+<td>yes</td>
+<td>GPU rows sampled via <code>nvidia-smi</code>. See <a href="#monitor-routes">Monitor routes</a>.</td>
+</tr>
+<tr>
+<td><code>GET /v1/recent-requests</code></td>
+<td>yes</td>
+<td>Last 64 completed request-log rows plus active in-flight requests. See <a href="#monitor-routes">Monitor routes</a>.</td>
+</tr>
+<tr>
+<td><code>GET /v1/logs</code></td>
+<td>yes</td>
+<td>Recent server log lines.</td>
+</tr>
+<tr>
+<td><code>GET /v1/route-trace</code></td>
+<td>yes</td>
+<td>Last 16 MoE decode routing steps (<code>404</code> unless <code>Q36_ROUTE_STAGE=1</code>).</td>
+</tr>
+<tr>
+<td><code>GET /v1/slo</code>, <code>GET /v1/engines/{id}/slo</code></td>
+<td>operator key only</td>
+<td>Inspect process-wide and per-engine SLO state, rolling goodput, and chunking settings.</td>
+</tr>
+<tr>
+<td><code>PUT /v1/engines/{id}/slo</code>, <code>PATCH /v1/engines/{id}/slo</code></td>
+<td>operator key only</td>
+<td>Replace or patch an engine's SLO mode, latency bounds, or prefill chunking at runtime.</td>
+</tr>
+<tr>
+<td><code>GET /v1/engines</code></td>
+<td>yes</td>
+<td>List configured and dynamically launched engines (plus residency switch receipts when <code>residency</code> is active).</td>
+</tr>
+<tr>
+<td><code>POST /v1/engines</code>, <code>DELETE /v1/engines/{id}</code></td>
+<td>yes</td>
+<td>Dynamically start or stop an engine (requires <code>supervised_engines: true</code>).</td>
+</tr>
+<tr>
+<td><code>POST /v1/engines/{id}/stage</code></td>
+<td>operator key only</td>
+<td>Start advisory page-cache warming for a dormant managed engine before a model switch.</td>
+</tr>
+<tr>
+<td><code>GET /v1/hf/search</code>, <code>GET /v1/hf/tree</code></td>
+<td>yes</td>
+<td>Search Hugging Face repositories and list repository files.</td>
+</tr>
+<tr>
+<td><code>GET /v1/hf/cache</code>, <code>DELETE /v1/hf/cache</code></td>
+<td>yes</td>
+<td>List or delete cached models in the local Hugging Face hub cache.</td>
+</tr>
+<tr>
+<td><code>GET /v1/hf/downloads</code>, <code>POST /v1/hf/downloads</code>, <code>DELETE /v1/hf/downloads/{id}</code></td>
+<td>yes</td>
+<td>List, start, or cancel Hugging Face model downloads.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="authentication-and-multi-tenancy">Authentication and multi-tenancy</h2>
+<p>Send the API key as <code>Authorization: Bearer &lt;key&gt;</code>.
+- <strong>Primary operator key (<code>api_key_env</code>)</strong>: Grants access to all authenticated routes, including <code>/v1/slo*</code>, <code>/v1/engines/{id}/stage</code>, and <code>/v1/web-session</code>. On <code>fifisrv serve</code> with <code>ENGINESRV_API_KEY</code> unset, the server auto-provisions <code>~/.config/fifi/loopback-key</code>. When <code>ENGINESRV_API_KEY</code> is unset it first accepts <code>FIFI_API_KEY</code>, the variable the getting-started configuration names.
+- <strong>Per-tenant keys (<code>tenant_keys_env</code>)</strong>: Optional distinct bearer tokens per tenant. Tenant keys authenticate generation and read routes, isolate <code>/v1/sampler-trace</code> entries by tenant so one tenant cannot read another's traces, and receive <code>403 forbidden</code> on operator-only <code>/v1/slo*</code> and <code>/v1/engines/{id}/stage</code> routes.
+- <strong>Anthropic header (<code>x-api-key</code>)</strong>: Accepted on <code>/v1/messages</code> and <code>/v1/messages/count_tokens</code> in place of <code>Authorization: Bearer</code> (when <code>x-api-key</code> is present, only that header is checked; <code>fifi_session</code> cookies are not accepted on <code>/v1/messages*</code>).
+- <strong>Loopback web session (<code>fifi_session</code>)</strong>: Same-origin loopback browser cookie minted by <code>POST /v1/web-session</code> when <code>web_dir</code> is enabled.</p>
+<p>A missing or invalid key returns <code>401</code>.</p>
+<h2 id="sampler-trace">Sampler trace</h2>
+<p><code>POST /v1/chat/completions</code> accepts the request-body boolean <code>"x-sample-trace": true</code> (default <code>false</code>; HTTP headers of that name are ignored). When top-level <code>"sample_trace": true</code> is enabled in the server config, arming a request records each sampled token's kept candidates and probabilities and serves them at <code>GET /v1/sampler-trace?id=&lt;reply id&gt;</code> (<code>Cache-Control: no-store</code>). Without <code>"sample_trace": true</code>, an armed request returns <code>400</code>.</p>
+<p>The ring retains up to four traces per tenant within a global position budget, evicting the oldest (<code>404</code> when unknown, evicted, or owned by another tenant). Captured packets contain unredacted reasoning and tool-call tokens alongside candidate probabilities.</p>
+<h2 id="chat-completions">Chat completions</h2>
+<p>Request fields on <code>POST /v1/chat/completions</code>:</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td></td>
+<td>Model name from <code>/v1/models</code>. Optional when <code>x-engine</code> or a previously bound <code>x-session</code> selects the engine.</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td>required</td>
+<td>Chat conversation array.</td>
+</tr>
+<tr>
+<td><code>stream</code></td>
+<td><code>false</code></td>
+<td>Server-sent events ending with <code>data: [DONE]</code>.</td>
+</tr>
+<tr>
+<td><code>max_tokens</code></td>
+<td>remaining context</td>
+<td>Legacy token cap; omitted uses the engine's remaining context (an explicit value is clamped to fit).</td>
+</tr>
+<tr>
+<td><code>max_completion_tokens</code></td>
+<td>remaining context</td>
+<td>Preferred OpenAI token cap (<code>null</code> counts as absent; wins over <code>max_tokens</code> when both are sent); omitted uses the engine's remaining context.</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td><code>generation_config.json</code>, else <code>0.7</code></td>
+<td><code>0</code> to <code>2</code> (<code>0</code> selects greedy decoding).</td>
+</tr>
+<tr>
+<td><code>top_p</code></td>
+<td><code>generation_config.json</code>, else <code>1.0</code></td>
+<td><code>0</code> to <code>1</code>.</td>
+</tr>
+<tr>
+<td><code>top_k</code></td>
+<td><code>generation_config.json</code>, else <code>0</code></td>
+<td><code>0</code> disables top-k filtering.</td>
+</tr>
+<tr>
+<td><code>min_p</code></td>
+<td><code>0</code></td>
+<td><code>0</code> to <code>1</code>. Keep tokens whose probability is at least <code>min_p</code> times the largest kept probability; applied after <code>top_p</code>.</td>
+</tr>
+<tr>
+<td><code>typical_p</code></td>
+<td><code>1</code></td>
+<td><code>0</code> to <code>1</code>. Entropy-aware typical sampling; <code>1</code> keeps every token.</td>
+</tr>
+<tr>
+<td><code>presence_penalty</code></td>
+<td><code>0</code></td>
+<td><code>-2</code> to <code>2</code>. Additive penalty for tokens that already appeared.</td>
+</tr>
+<tr>
+<td><code>frequency_penalty</code></td>
+<td><code>0</code></td>
+<td><code>-2</code> to <code>2</code>. Additive penalty scaled by generated frequency.</td>
+</tr>
+<tr>
+<td><code>repetition_penalty</code></td>
+<td><code>1</code></td>
+<td>Greater than <code>0</code>, at most <code>4</code>. Multiplicative penalty on generated tokens; <code>1</code> is neutral.</td>
+</tr>
+<tr>
+<td><code>logit_bias</code></td>
+<td>none</td>
+<td>Object mapping token ids to biases in <code>-100</code> to <code>100</code>. Token ids outside the vocabulary return <code>400</code>.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>random</td>
+<td>Non-negative integer. The same seed and request reproduce the same tokens, including each sibling of <code>n &gt; 1</code>.</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td><code>1</code></td>
+<td><code>1</code> to <code>8</code> independent completions. Each sibling has its own deterministic RNG stream.</td>
+</tr>
+<tr>
+<td><code>min_tokens</code></td>
+<td><code>0</code></td>
+<td>Non-negative integer, at most the effective output cap. Suppresses EOS until this many non-EOS tokens have been generated.</td>
+</tr>
+<tr>
+<td><code>logprobs</code></td>
+<td><code>false</code></td>
+<td><code>true</code> records generated-token log probabilities.</td>
+</tr>
+<tr>
+<td><code>top_logprobs</code></td>
+<td><code>0</code></td>
+<td><code>0</code> to <code>20</code>; requires <code>logprobs: true</code>.</td>
+</tr>
+<tr>
+<td><code>stream_options.include_usage</code></td>
+<td><code>true</code></td>
+<td>When streaming, emit the final usage chunk.</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>none</td>
+<td>Stop string or array of strings matched on decoded text.</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>none</td>
+<td>OpenAI function tool definitions.</td>
+</tr>
+<tr>
+<td><code>tool_choice</code></td>
+<td><code>auto</code></td>
+<td><code>none</code>, <code>auto</code>, <code>required</code>, or a named function object. A forced choice cannot be combined with a JSON output constraint.</td>
+</tr>
+<tr>
+<td><code>response_format</code></td>
+<td><code>text</code></td>
+<td><code>text</code>, <code>json_object</code> or <code>json_schema</code>. JSON constraints cannot be combined with a forced <code>tool_choice</code>. An engine that does not enforce output constraints refuses them with <code>400</code>; <code>GET /v1/system</code> reports <code>grammar_constrained</code> per engine.</td>
+</tr>
+<tr>
+<td><code>x-thinking</code></td>
+<td><code>default</code></td>
+<td><code>on</code>, <code>off</code>, or <code>default</code> (<code>400</code> on model-controlled <code>flint</code>).</td>
+</tr>
+<tr>
+<td><code>chat_template_kwargs</code></td>
+<td>none</td>
+<td>Accepts <code>enable_thinking</code> (<code>true</code> or <code>false</code>).</td>
+</tr>
+<tr>
+<td><code>reasoning_effort</code></td>
+<td>none</td>
+<td><code>none</code>, <code>minimal</code>, <code>low</code>, <code>medium</code>, <code>high</code>, or <code>xhigh</code> matching <code>engines[].capabilities.thinking.efforts</code> on <code>GET /v1/system</code>.</td>
+</tr>
+<tr>
+<td><code>x-engine</code></td>
+<td>none</td>
+<td>Target engine <code>id</code> directly (overrides <code>model</code>; unknown ID returns <code>404</code>).</td>
+</tr>
+<tr>
+<td><code>x-session</code></td>
+<td>none</td>
+<td>Sticky routing key (<code>1</code>..<code>128</code> ASCII graphic chars, 256-entry LRU): binds to the serving engine on first use and routes subsequent requests with the same <code>x-session</code> to that engine. Unbound <code>x-session</code> with neither <code>model</code> nor <code>x-engine</code> returns <code>404</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>By default the <code>generation_config.json</code> defaults cover <code>temperature</code>, <code>top_p</code>, and <code>top_k</code> only: the server does not read the other members of that file (<code>do_sample</code>, <code>repetition_penalty</code>, <code>min_p</code>, ...), so a file with <code>do_sample: false</code> and unset fields resolves to the contract defaults above. This is a compatibility decision for three numbers, not Hugging Face <code>GenerationConfig</code> parity.</p>
+<p>A server started with <code>FIFI_SAMPLING_FILE_EXTENSIONS=1</code> applies a second policy to the same file. <code>do_sample: false</code> makes that engine's default greedy (<code>temperature</code> 0), and a file <code>repetition_penalty</code> in <code>(0, 4]</code> is the default of a request that omits the field. A request's own <code>temperature</code> above 0 still samples, and a request's <code>repetition_penalty</code> replaces the file's. An absent key or JSON <code>null</code> changes nothing; a <code>do_sample</code> or <code>repetition_penalty</code> of the wrong type, or a penalty outside the bounds, refuses the engine start. Every other member stays ignored. <code>GET /v1/system</code> reports the defaults each engine loaded under <code>sampling_defaults</code>, including <code>repetition_penalty</code> and <code>sampling_file_extensions</code>, which states whether this policy read the file. With <code>n</code> greater than <code>1</code> and no request <code>temperature</code>, every choice is the same greedy sequence; set <code>temperature</code> above <code>0</code> for distinct choices.</p>
+<p>Reply messages include <code>content</code>, optional <code>tool_calls</code>, and optional <code>reasoning_content</code>, with <code>finish_reason</code> of <code>stop</code>, <code>length</code>, or <code>tool_calls</code>.
+<code>usage</code> reports <code>prompt_tokens</code>, <code>completion_tokens</code>, <code>total_tokens</code>, plus <code>reused_tokens</code> and <code>prompt_tokens_details.cached_tokens</code> unless <code>ENGINESRV_CACHE_USAGE=0</code>.</p>
+<h2 id="responses">Responses</h2>
+<p><code>POST /v1/responses</code> implements the stateless OpenAI Responses API over the same engine, tool, and prefix-reuse pipeline as chat completions:</p>
+<ul>
+<li><strong>Accepted fields</strong>: <code>model</code>, <code>input</code> (string or array of <code>message</code>, <code>reasoning</code>, <code>function_call</code>, and <code>function_call_output</code> items), <code>instructions</code>, <code>tools</code> (<code>function</code>, <code>custom</code>, and <code>namespace</code> tools), <code>tool_choice</code> (<code>"auto"</code>, <code>"none"</code>, <code>"required"</code>, or a named function), <code>reasoning</code> (<code>effort</code>, <code>summary</code>), <code>max_output_tokens</code>, <code>min_tokens</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>typical_p</code>, <code>presence_penalty</code>, <code>frequency_penalty</code>, <code>repetition_penalty</code>, <code>logit_bias</code>, <code>seed</code>, <code>stream</code>, <code>store</code> (<code>false</code> or omitted), <code>x-engine</code>, <code>x-session</code>, and <code>x-thinking</code>.</li>
+<li><strong>Stateless contract</strong>: <code>store: true</code>, <code>previous_response_id</code>, <code>conversation</code>, <code>background: true</code>, <code>include</code> and hosted built-in tools return <code>400</code>. <code>text.format</code> of <code>json_object</code> or <code>json_schema</code> is accepted, and cannot be combined with a forced <code>tool_choice</code>.</li>
+<li><strong>Streaming &amp; usage</strong>: <code>stream: true</code> emits <code>response.created</code>, <code>response.in_progress</code>, output item and content delta events, and terminal <code>response.completed</code> / <code>response.incomplete</code> / <code>response.failed</code> events. <code>usage</code> reports <code>input_tokens</code>, <code>input_tokens_details.cached_tokens</code>, <code>output_tokens</code>, <code>output_tokens_details.reasoning_tokens</code>, and <code>total_tokens</code>.</li>
+</ul>
+<h2 id="completions">Completions</h2>
+<p><code>POST /v1/completions</code> continues one non-empty <code>prompt</code> string without applying a chat template or adding a BOS token. Special token strings (such as <code>&lt;|im_end|&gt;</code>) tokenize directly, and raw output text is returned unparsed. Prefix boundaries are not saved or restored on this route.</p>
+<p>Accepted fields: <code>model</code>, <code>prompt</code>, <code>stream</code>, <code>max_tokens</code> (omitted uses the engine's remaining context), <code>min_tokens</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>typical_p</code>, <code>presence_penalty</code>, <code>frequency_penalty</code>, <code>repetition_penalty</code>, <code>logit_bias</code>, <code>seed</code>, <code>n</code> (<code>1</code> to <code>8</code>), <code>logprobs</code> (<code>0</code> to <code>5</code>), <code>stream_options.include_usage</code>, <code>stop</code>, <code>x-engine</code>, and <code>x-session</code>. <code>echo: true</code> and non-null <code>best_of</code> or <code>suffix</code> return <code>400</code>. Request bodies over <code>16 MiB</code> return <code>400</code>.</p>
+<h2 id="scoring">Scoring</h2>
+<p><code>POST /v1/score</code> is a documented <code>fifi</code> extension, not OpenAI compatibility. It scores a prompt and an optional continuation with the raw model distribution and reports per-token log-probabilities, the greedy argmax and runner-up, the top-two margin, the full-vocabulary entropy, and the top-N entries. <code>nll</code>, <code>mean_logprob</code>, <code>perplexity</code>, and <code>entropy</code> cover the continuation only; <code>entropy</code> is the full-distribution entropy, never the entropy of the truncated top-N report. Each continuation token also reports <code>bytes</code>, the UTF-8 byte length of its decoded text, and the reply adds <code>bits</code> (<code>nll / ln 2</code>), <code>continuation_bytes</code> (the sum of those lengths) and <code>bpb</code> (<code>bits / continuation_bytes</code>, <code>null</code> when the continuation has no bytes); these are the shared primitives the model-evaluation framework uses for bits-per-byte, attributed with the engine's own tokenizer. The first prompt token has no preceding row, so <code>prompt_logprobs[0]</code> is always <code>null</code>.</p>
+<p>Accepted fields: <code>model</code>, <code>x-engine</code>, <code>x-session</code>, exactly one of <code>prompt</code> or <code>prompt_tokens</code>, at most one of <code>continuation</code> or <code>continuation_tokens</code>, <code>top_n</code> (<code>0</code> to <code>100</code>, default <code>5</code>), and <code>include_prompt_logprobs</code> (default <code>false</code>). Text is tokenized as written with no start token; token ids are used directly. A <code>-inf</code> logit is an intentional mask (zero probability): masked ids are excluded from argmax, runner-up, top-N, and entropy, a masked selected token is refused, and a row with fewer than two unmasked ids is refused. NaN and <code>+inf</code> are refused as unexpected model outputs. A request that sets both forms of a region, neither prompt form, or a sampling field (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>typical_p</code>, penalties, <code>logit_bias</code>, <code>seed</code>, <code>stop</code>, <code>stop_tokens</code>, <code>logprobs</code>, <code>best_of</code>, <code>n</code>, <code>stream</code>) gets <code>400</code>: the score is always the raw distribution, never a sampling-transformed one. The prompt and continuation together must fit below the engine's context limit. The request runs through the same admission, queue, cancellation, session isolation, and request-log accounting as generation; an executor that cannot expose a logits row advertises <code>capabilities.token_scoring: false</code> on <code>GET /v1/engines</code> and refuses with <code>400</code> rather than fabricating a score. Scoring is hardware-qualified for Qwen3.6 on CUDA with a single session (<code>max_seqs: 1</code>); every other engine that advertises the capability serves an implemented score that has not been qualified on hardware. When <code>include_prompt_logprobs</code> is false and prefix reuse is available on the selected executor, the route restores the longest matching saved prompt prefix and saves the newly computed scored prefix through the same prefix store, lattice alignment, semantic anchors, request reset and telemetry as generation. Reuse appears in the request log as <code>reused_tokens</code> and the <code>prefix_*</code> fields, not in the score body. Setting <code>include_prompt_logprobs: true</code> bypasses prefix restore so every prompt token is scored from fresh prefill.</p>
+<h2 id="token-template-and-spell-check-routes">Token, template and spell-check routes</h2>
+<p><code>POST /v1/token/encode</code>, <code>POST /v1/token/decode</code>, <code>POST /v1/apply-template</code>, and <code>POST /v1/spell-check</code> run on the selected engine's tokenizer, chat template or spell-check dictionary without queuing a GPU job (answering even while an engine loads or after load failure):</p>
+<ul>
+<li><code>POST /v1/token/encode</code>: takes <code>text</code> or <code>messages</code> (never both, plus optional <code>tools</code>, <code>tool_choice</code>, <code>x-thinking</code>, <code>chat_template_kwargs</code>, <code>reasoning_effort</code> with <code>messages</code>) and returns <code>{"tokens": [...], "length": n}</code>.</li>
+<li><code>POST /v1/token/decode</code>: takes <code>tokens</code> (integers <code>0..vocab_size</code>, up to <code>context_limit</code> items) and returns <code>{"text": "..."}</code> with special tokens omitted.</li>
+<li><code>POST /v1/apply-template</code>: takes <code>messages</code> (and optional template controls) and returns <code>{"prompt": "..."}</code>.</li>
+<li><code>POST /v1/spell-check</code>: takes <code>text</code> or <code>messages</code> (the checks of the chat route apply to <code>messages</code>) and an optional <code>suggestions</code> (default <code>true</code>; <code>false</code> reports detection only), and returns <code>{"dictionary", "dictionary_sha256", "word_lists", "count", "truncated", "truncation", "issues": [...]}</code>: the word list's file name, the SHA-256 of its bytes followed by the bytes of every word list loaded, and the file names of those word lists in load order (<code>word_lists</code>: the shipped ones when the entry omits <code>spell_check_terms</code>, else the files it names; empty for an explicit empty list), together the provenance of every suggestion (directories are never returned), the number of issues returned, whether a bound stopped the scan and which one, and each issue <code>{"index", "start", "end", "word", "suggestions"}</code> — <code>start</code> and <code>end</code> are byte offsets of the unknown word, <code>suggestions</code> holds up to three nearest words from the engine's dictionary, and <code>index</code> is the message's position for <code>messages</code> (<code>null</code> for <code>text</code>). One request is served under one set of bounds, shared by every message: at most 32 suggestion searches (a word searched once keeps its suggestions for every later occurrence), at most 1,000 issues and at most 1 MiB of text examined; a request that reaches a bound answers with <code>truncated: true</code> and the bound in <code>truncation</code>. At most two requests run at once, so the route cannot crowd out inference; a request that finds no slot gets 503. Detection is a dictionary lookup per word; a suggestion search costs milliseconds per unknown word, so a composer checks as the user types with <code>suggestions: false</code> and asks for suggestions for one word at a time. With <code>messages</code> only user-role content is checked. Code blocks, inline code, and any token holding a path, domain, file name or URL are never reported; acronyms, CamelCase and identifiers are never reported. The engine never changes a prompt: this route reports, and the client decides, whether by showing the list to the user or by asking the model for a context-aware fix. An engine whose entry sets no <code>spell_check</code> dictionary, or whose dictionary could not be loaded, gets 400.</li>
+</ul>
+<h2 id="messages">Messages</h2>
+<p><code>POST /v1/messages</code> and <code>POST /v1/messages/count_tokens</code> implement the Anthropic Messages API. <code>model</code> (unless bound via <code>x-session</code> or <code>x-engine</code>), <code>max_tokens</code>, and <code>messages</code> are required; <code>system</code>, <code>stop_sequences</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>stream</code>, <code>tools</code>, <code>tool_choice</code> (<code>auto</code> or <code>none</code>), <code>thinking</code> (<code>enabled</code>, <code>adaptive</code>, or <code>disabled</code>), and <code>metadata</code> are optional.</p>
+<p>Replies contain <code>text</code>, <code>thinking</code>, and <code>tool_use</code> content blocks, with <code>usage.cache_read_input_tokens</code> reporting tokens served from a saved prefix and <code>input_tokens</code> counting the remainder.</p>
+<h2 id="monitor-routes">Monitor routes</h2>
+<ul>
+<li><code>GET /v1/system</code>: Crate version, compiled backends, host memory/CPU/I/O counters, top-level <code>capabilities</code> (<code>sample_trace</code>, <code>supervised_engines</code>, <code>route_trace</code>, <code>grammar_constrained</code>, <code>launch_families</code>), and per-engine states, resolved context limits, sampling defaults, scheduler/execution/expert-placement details, and <code>capabilities</code> (<code>prefix_reuse</code>, <code>prefix_reuse_reason</code>, <code>route_trace</code>, <code>token_scoring</code>, <code>context_limit_override</code>, <code>kv_dtypes</code>, <code>thinking</code>). <code>prefix_reuse_reason</code> states why reuse is on or off: the family default's reason when no key is set, or the configuration key that decided it. Top-level <code>grammar_constrained</code> is true only when every engine enforces output constraints, and each engine entry carries its own <code>grammar_constrained</code>. A request with <code>response_format</code>, <code>text.format</code>, or a forced <code>tool_choice</code> is refused with <code>400</code> when the selected engine does not enforce them. Each engine also retains the settings rows <code>config effective</code> prints (<code>settings</code>, each with its origin); for the spell check, <code>spell_check</code> is the dictionary's file name or <code>off</code>, and <code>off: &lt;reason&gt;</code> when the dictionary or a word list failed to load, the reason naming the file and the line but never a directory, and <code>spell_check_terms</code> is the word lists loaded by file name, <code>none</code> for the dictionary alone, or <code>off</code> with the spell check. Does not probe GPU drivers at runtime; use <code>fifisrv doctor</code> for hardware preflight.</li>
+<li><code>GET /v1/telemetry</code>: 2-second cached GPU snapshot from <code>nvidia-smi</code> (index, name, utilization, VRAM used/total, temperature, power). Returns <code>200</code> with empty <code>gpus</code> and an <code>error</code> string if <code>nvidia-smi</code> is absent.</li>
+<li><code>GET /v1/recent-requests</code>: Returns <code>{"requests": [...], "active": [...]}</code> containing the last 64 completed request-log rows (newest first) alongside currently running requests.</li>
+<li><code>GET /v1/route-trace</code>: Last 16 MoE decode routing steps when started with <code>Q36_ROUTE_STAGE=1</code> (<code>404</code> otherwise).</li>
+</ul>
+<h2 id="engine-accounting-rows">Engine accounting rows</h2>
+<p><code>GET /v1/engines</code> may include an <code>accounting</code> snapshot on a row when an execution owner currently publishes one. It is one immutable report assembled at a lifecycle boundary and exposed on the worker's own row; internal accounting publication is the owner's <code>AccountingSlot</code> boundary, while the parent-visible row is the snapshot the router reads from that slot (or the health poll copies from a supervised worker's row). When no snapshot exists or an allocation transition is underway, the field is absent.</p>
+<p>The snapshot names the <code>worker_instance_id</code> that produced it, <code>reservation_id</code> (nullable when unbound), <code>commitment_version</code>, <code>allocation_generation</code>, <code>snapshot_sequence</code>, and per-domain/category <code>categories</code> rows (<code>domain</code>, <code>category</code>, <code>finalized_requirement_bytes</code>, <code>backed_bytes</code>, <code>occupied_bytes</code>, <code>live_bytes</code>, <code>retained_bytes</code>, <code>sidecar_bytes</code>, <code>outstanding_credit_bytes</code>). Absent figures are <code>null</code>, never zero. The rows are diagnostic and for cross-validation against the parent's aggregate view; no reservation is released from an accounting row or a report alone. The residency parent selects the row by engine identity, binds it to the worker instance and parent commitment, and releases capacity only from verified excess decided by the existing resource owner; a missing, stale, unbound, incomplete, or contradictory report keeps the conservative commitment.</p>
+<h2 id="errors-and-engine-states">Errors and engine states</h2>
+<p>OpenAI-style routes return <code>{"error": {"message": "...", "code": "..."}}</code> (including partial <code>usage</code> when an error occurs after execution begins); <code>/v1/messages*</code> uses the Anthropic error envelope.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>bad_request</code></td>
+<td>Invalid syntax or unsupported request option.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td><code>context_length_exceeded</code></td>
+<td>Prompt exceeds currently available session pool capacity below <code>context_limit</code>.</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>unauthorized</code></td>
+<td>Missing or invalid API key / session cookie.</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td><code>forbidden</code></td>
+<td>Tenant API key attempted to call an operator-only route (<code>/v1/slo*</code>).</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>not_found</code></td>
+<td>Unknown route, model, <code>x-engine</code>, or unbound <code>x-session</code>.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>memory_plan</code>, <code>context_limit</code></td>
+<td>Request exceeds the engine's configured context limit or memory plan.</td>
+</tr>
+<tr>
+<td><code>422</code></td>
+<td><code>checkpoint_failure</code></td>
+<td>Checkpoint failed validation or read.</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>backend_error</code></td>
+<td>Execution error, or engine is in state <code>error</code> or <code>native-failed</code>.</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>overloaded</code></td>
+<td>Engine queue is full, SLO admission rejected load, or worker is switching (includes <code>Retry-After</code> header).</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>not_ready</code></td>
+<td>Returned by <code>/ready</code> while loading or failed.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>/v1/models</code> and <code>/v1/engines</code> report each engine as <code>loading</code>, <code>ready</code>, <code>busy</code>, <code>error</code> (startup load failed), <code>stopped</code>, or <code>native-failed</code> (post-startup GPU fault). A native failure is terminal for the engine, and its worker process holds the device memory until the process ends. A worker that a front started (the supervisor or the residency manager, which mark it with <code>ENGINESRV_SUPERVISED</code>) exits with the engine's cause once no engine of that worker can serve. Replacement is demand-triggered: nothing respawns the worker on its own; under residency management <code>/v1/engines</code> reports the engine <code>error</code> with residency state <code>failed</code> ("the worker process ended; the next request replaces it") until a request for it makes the residency manager treat the dead worker as the switch victim, verify the device memory against its baseline and start a replacement that serves the request. A server started by hand keeps answering the failure until it is stopped.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/api/"><small>← Previous</small><span>API Reference (OpenAPI)</span></a><a class="docs-pager-link next" href="/docs/reference/configuration/"><small>Next →</small><span>Configuration file</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#routes">Routes</a></li><li class="toc-top"><a href="#authentication-and-multi-tenancy">Authentication and multi-tenancy</a></li><li class="toc-top"><a href="#sampler-trace">Sampler trace</a></li><li class="toc-top"><a href="#chat-completions">Chat completions</a></li><li class="toc-top"><a href="#responses">Responses</a></li><li class="toc-top"><a href="#completions">Completions</a></li><li class="toc-top"><a href="#scoring">Scoring</a></li><li class="toc-top"><a href="#token-template-and-spell-check-routes">Token, template and spell-check routes</a></li><li class="toc-top"><a href="#messages">Messages</a></li><li class="toc-top"><a href="#monitor-routes">Monitor routes</a></li><li class="toc-top"><a href="#engine-accounting-rows">Engine accounting rows</a></li><li class="toc-top"><a href="#errors-and-engine-states">Errors and engine states</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

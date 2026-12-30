@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Current status — fifi Docs</title>
+    <meta name="description" content="As of 15 December 2026, fifi tracks four distinct engineering states for every model and optimization path: merged (in tree), measured (benchmarked on…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/status/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Current status — fifi Docs">
+    <meta property="og:description" content="As of 15 December 2026, fifi tracks four distinct engineering states for every model and optimization path: merged (in tree), measured (benchmarked on…">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/status/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Current status — fifi Docs">
+    <meta name="twitter:description" content="As of 15 December 2026, fifi tracks four distinct engineering states for every model and optimization path: merged (in tree), measured (benchmarked on…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Current status \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/status/",
+      "description": "As of 15 December 2026, fifi tracks four distinct engineering states for every model and optimization path: merged (in tree), measured (benchmarked on\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "Current status \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Current status",
+          "item": "https://fifillm.com/docs/explanation/status/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">Current status</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/" aria-current="page" class="active">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Current status</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/status.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="current-status">Current status</h1>
+<p>As of 15 December 2026, <code>fifi</code> tracks four distinct engineering states for every model and optimization path: <strong>merged</strong> (in tree), <strong>measured</strong> (benchmarked on target hardware), <strong>qualified</strong> (passed accuracy, concurrency, cancellation, and memory-drift gates), and <strong>enabled by default</strong> (active without environment flags on qualified hardware, with <code>=0</code> rollback).</p>
+<p>For fifi's own throughput charts, tradeoff analysis and practical setup guidance, see <a href="/docs/explanation/benchmarks/">Benchmarks</a>. The capability table below summarizes the same states per capability; the per-family table keeps the model and backend detail.</p>
+<h2 id="capability-support">Capability support</h2>
+<p>Each row names what is implemented, where it is qualified, what is enabled by default, how to control it, and what limits remain. Context figures use the terms defined in <a href="/docs/explanation/benchmarks/">the benchmarks page</a>: architectural limit, configured limit, admitted capacity, populated execution and independently qualified context. The three state columns rest on different evidence: implemented is read from the engine source, qualified from the qualification receipts and the architecture matrix, and enabled by default from the resolved configuration. A capability that is implemented outside its qualified scope is not a supported configuration. A mechanism counts as implemented only where a production caller uses it; code that only tests exercise is not listed. The capability and per-family tables are as of 15 December 2026; shared execution, tier-aware admission, physical accounting, effective settings, expert streaming and idle-session parking were re-checked against the engine on 15 December 2026. The per-family table below records the same states per model and backend.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Implemented</th>
+<th>Qualified scope</th>
+<th>Enabled by default</th>
+<th>Controls</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared execution</td>
+<td>One scheduler, session manager and sampler serve every family; layer execution is shared where the mathematics agree. Shared fused SwiGLU/GLU and dense-GLU matvec paths cover routed experts and dense projections</td>
+<td>Qwen3.6, Raon-1, Inkling 2 and Flint on CUDA; Qwen3.6 and Inkling 2 on Metal</td>
+<td>Qwen3.6 single-card GGUF on CUDA, and Qwen3.6 and Flint on M4 Max Metal within their memory and context limits; Sensenova on CUDA and Flash-Next GGUF are opt-in</td>
+<td>—</td>
+<td>A family keeps its own layer code where its mathematics differ</td>
+</tr>
+<tr>
+<td>Long-context admission</td>
+<td>Memory is planned before weights load, and the largest context that fits is admitted</td>
+<td>Qwen3.6, Raon-1, Bolt and Inkling 2 on CUDA; Qwen3.6 and Inkling 2 on Metal</td>
+<td>yes</td>
+<td><code>context_limit</code>, <code>kv_dtype</code></td>
+<td>An explicit <code>context_limit</code> or <code>kv_dtype</code> is never lowered; a plan that does not fit refuses the load</td>
+</tr>
+<tr>
+<td>Tier-aware KV admission</td>
+<td>One shared planner splits KV into whole positions across device memory, host RAM and local NVMe when a spill tier is authorized; unknown or unauthorized spill capacity counts as zero</td>
+<td>Host-tested for Qwen3.6, Raon-1, Bolt and Inkling 2 admission paths; spill-tier hardware qualification remains open</td>
+<td>yes on planned step loads</td>
+<td><code>context_limit</code>, <code>kv_dtype</code></td>
+<td>A position is never split across tiers; a remainder exceeding authorized spill capacity refuses the load. Dormant recall keeps its own physical plan and is not double-planned</td>
+</tr>
+<tr>
+<td>Honeycomb state reuse</td>
+<td>Conversation state is saved after a turn and at block boundaries, and restored when the new prompt's token IDs match a saved prefix</td>
+<td>The support matrix in <a href="/docs/explanation/prefix-reuse/">how conversation reuse works</a></td>
+<td>Qwen3.6, Bolt, Inkling 2 Loop, Raon-1, Flash-Next and Flint on CUDA; Flint on Metal; Qwen3.6, Inkling 2 and Mellum 2.1 on Metal when enabled</td>
+<td><code>prefix_reuse</code></td>
+<td>Not supported for Nemotron 3.5 Super</td>
+</tr>
+<tr>
+<td>State on local NVMe</td>
+<td>Saved state is written to a local disk cache with a quota and a restore-cost gate</td>
+<td>Qwen3.6 and Bolt on CUDA (Bolt: write, restart and verified restore with the disk cache on one RTX 3090 host, lane kv-disk-tier, 21 November 2026; internal qualification receipt not included in this publication)</td>
+<td>Qwen3.6 and Bolt on CUDA; other CUDA families opt in</td>
+<td><code>kv_cache</code></td>
+<td>Restoring is not always faster; the engine compares the restore cost with recomputation. Snapshots contain prompt tokens and activations</td>
+</tr>
+<tr>
+<td>Exact response cache</td>
+<td>Bounded per-engine exact response cache for stateless non-streaming greedy chat requests; cached JSON reissues a fresh <code>id</code>/<code>created</code> and returns <code>x-fifi-chat-cache: hit</code>; tenant and exact raw body are part of the key</td>
+<td>RTX 3090 Muse Glimmer INT4: 14,559-token repeated prompt cold 11.208052797242999 s vs cached median 0.00041556963697075844 s (20 hits), measured speedup <strong>26970.336x</strong> (fastest 30091.955x, slowest hit 6042.432x; math-ledger verified); Mac chat route tests 64 passed; Linux native-CUDA clippy passed</td>
+<td>Opt-in <code>FIFI_CHAT_RESPONSE_CACHE=1</code> (default off) across all chat families; 256 entries / 64 MiB cap; deterministic greedy, no session/stream/sample-trace/self-correction/tool-call responses only</td>
+<td><code>FIFI_CHAT_RESPONSE_CACHE</code></td>
+<td>Other request shapes bypass or miss; <code>=0</code> rolls back; promote default-on after cross-family qualification and independent review</td>
+</tr>
+<tr>
+<td>Idle-session parking</td>
+<td>Idle sessions leave device memory under pressure and are restored when they are needed</td>
+<td>Qwen3.6 on qualified Ampere or newer pooled serving; Raon-1 and Inkling 2 Loop on discrete Ampere or newer GPUs with at least 20 GiB</td>
+<td>Raon-1: automatic when its device and host-memory admission qualify. Inkling 2 Loop on CUDA: automatic on qualified discrete Ampere or newer GPUs with at least 20 GiB. Qwen3.6: automatic on qualified discrete Ampere or newer pooled CUDA paths; set <code>FIFI_HONEYCOMB_SESSION_PARK</code> to <code>0</code> to roll back</td>
+<td><code>FIFI_HONEYCOMB_SESSION_PARK</code></td>
+<td>Not enabled by default on integrated or unified-memory GPUs</td>
+</tr>
+<tr>
+<td>Progressive state allocation</td>
+<td>Attention state is allocated as the conversation grows</td>
+<td>Inkling 2 Loop on CUDA, and the shared step on discrete CUDA</td>
+<td>yes, where qualified</td>
+<td><code>FIFI_PROGRESSIVE_KV</code>, <code>FIFI_STEP_PROGRESSIVE_KV</code></td>
+<td>The shared step refuses it on integrated and unified-memory CUDA hardware</td>
+</tr>
+<tr>
+<td>Expert streaming</td>
+<td>Routed expert weights move to the device when they are routed</td>
+<td>Qwen3.6 on RTX 3090</td>
+<td>Qwen3.6 on discrete Ampere and newer with the pooled step (<code>FIFI_MOE_EVICT=0</code> or <code>=static</code> rolls back); Flint and Raon-1 opt in with <code>FIFI_MOE_EVICT=1</code>; Inkling 2 has a conditional default</td>
+<td><code>FIFI_MOE_EVICT</code>, <code>tiered</code></td>
+<td>Streaming experts limits prompt and token speed; see Flash-Next in <a href="/docs/explanation/benchmarks/">benchmarks</a></td>
+</tr>
+<tr>
+<td>Concurrent serving</td>
+<td>Several sessions share one engine thread and one decode window</td>
+<td>Qwen3.6 on CUDA</td>
+<td>yes</td>
+<td><code>max_seqs</code>, <code>slo</code></td>
+<td>On the shared step, a decode window runs its norms, dense projections, routed experts and LM head over the rows of up to eight sessions in one direct launch (a wider caller window is chunked), while each session's KV planes and recurrent state stay its own (attention is one launch over the window's rows on the standard and packed paths, or two dispatches on the copy-on-write cascade path, each row against its own planes). <code>FIFI_STEP_BATCHED_WINDOW=0</code> time-slices the shared step and <code>Q36_BATCHED_WINDOW=0</code> the Qwen3.6 specialist step: one row per single-row decode, so no matrix multiplication is shared between requests. The specialist step windows only when its load qualifies (native layout and weights, an admitted direct width of at least two rows, no tiered, paged or sparse experts, an untiled head and MoE, the shortlist on, no tracing, among other conditions) and otherwise decodes one row at a time. Nemotron 3.5 batches routed expert rows, and Flash-Next runs its stateless projections, router and head over rows. Row-batched arithmetic is proven bit-exact per operation on synthetic fixtures and for single-sequence windows on those fixtures. The served multi-session pooled window is measured against one-row decode and does not match it: on a real routed Qwen3.6 checkpoint at direct width eight, 5 to 8 of 8 rows per session differed and 4 of 160 compared window rows changed their greedy token (lane pooled-parity-probe, December 2026; internal qualification receipt not included in this publication). Pooled-window exactness is unqualified, and the eight-row direct bound stays the safe reference</td>
+</tr>
+<tr>
+<td>Concurrent residency</td>
+<td>More than one model stays loaded on one GPU; admission is serialized and reserves device and host memory before a worker starts</td>
+<td>Two workers resident at once on one RTX 3090: Qwen3.6 and SenseNova, with exact output parity in the recorded run (lane tier2-co-resident-admission, 9 December 2026; identical replies resident alone and together; internal qualification receipt not included in this publication). SenseNova on CUDA is itself experimental and opt-in</td>
+<td>no; opt in with <code>co_resident_admission: true</code> or <code>FIFI_RESIDENCY_CO_RESIDENT=1</code></td>
+<td><code>max_resident</code>, <code>co_resident_admission</code></td>
+<td><code>max_resident</code> accepts up to <code>4</code>, but only two simultaneous workers were measured. A plan that does not fit is refused with HTTP <code>409</code> before a worker starts. An idle worker is evicted when another engine needs the memory, and a killed worker is recovered. Each engine needs its own <code>kv_cache.dir</code>. Automatic enablement waits on a long concurrent soak, combined-stack verification and unified-memory qualification.</td>
+</tr>
+<tr>
+<td>Physical accounting rows</td>
+<td>Execution owners publish immutable per-category physical backing and finalized requirements at an owner-thread lifecycle boundary; residency releases only verified excess per category and snapshot sequence</td>
+<td>Qwen3.6, Raon-1 and Flash-Next device steps on CUDA</td>
+<td>yes when an execution owner publishes a row; other engines leave the field absent</td>
+<td>—</td>
+<td>A missing, stale or unbound category keeps its commitment; a report alone never authorizes a release</td>
+</tr>
+<tr>
+<td>Output constraints</td>
+<td><code>response_format</code>, <code>text.format</code> and a forced <code>tool_choice</code> are enforced by the shared sampler</td>
+<td>Host CPU and verified CUDA serving paths (reporting <code>grammar_constrained: true</code> on <code>GET /v1/system</code>); Apple Silicon Metal and MLX executors report <code>grammar_constrained: false</code> pending Mac runtime qualification</td>
+<td>yes, in qualified scope</td>
+<td>—</td>
+<td>Any engine reporting <code>grammar_constrained: false</code> (Apple Metal/MLX, <code>fake</code>) refuses constraints with <code>400</code></td>
+</tr>
+<tr>
+<td>Token scoring</td>
+<td><code>POST /v1/score</code> returns raw model probabilities, per-token log-probabilities, top-N entries, entropy and bits per byte for a prompt and optional continuation, and restores/saves the executor's shared prompt prefix unless prompt log-probabilities are requested</td>
+<td>Qwen3.6 on CUDA (single-session; the internal cross-family scoring qualification matrix is not included in this publication). Flash-Next, Bolt/Gemma4, Flint MLX, Inkling 2 Mini MLX and Nemotron 3.5 executors advertise <code>token_scoring</code> but their scores are implemented, not hardware-qualified. Pooled sessions score on native CUDA and MLX builds; that pooled path has no hardware qualification record</td>
+<td>yes on engines that advertise scoring; other engines refuse with HTTP 400</td>
+<td>—</td>
+<td>Sampling and grammar fields are refused because the score is the raw distribution; <code>include_prompt_logprobs: true</code> bypasses prefix restore. A pooled session scores one session at a time once its live decode slots have drained; a pooled executor on a build without a native CUDA or MLX backend refuses with HTTP 400. Scoring by a multi-card session that mixes compute capabilities (<code>INFERENCE_CUDA_PEER_MIXED_CC=1</code>, experimental) is refused with HTTP 400 before the session is reset, and the engine reports <code>token_scoring: false</code> for that session</td>
+</tr>
+<tr>
+<td>Effective settings</td>
+<td>Serving starters publish resolved backend, weight format, checkpoint basename, context limit, recurrent loop depth, prefix-reuse and disk-cache provenance with each value's origin on <code>GET /v1/system</code></td>
+<td>Qwen3.6, Raon-1, Bolt, Flint, Flash-Next, Nemotron 3.5, Mellum 2.1 and SenseNova serving starters</td>
+<td>yes</td>
+<td>—</td>
+<td>Values are resolved at startup; an unknown property stays absent rather than guessed, and checkpoint paths reduce to the file name</td>
+</tr>
+<tr>
+<td>Speculative decoding</td>
+<td>Candidate tokens are drafted and verified in one pass</td>
+<td>No profile enables it automatically</td>
+<td>no</td>
+<td>per-model drafting configuration</td>
+<td>The state after a verified window equals sequential decoding</td>
+</tr>
+<tr>
+<td>Multiple GPUs</td>
+<td>Peer-to-peer execution across GPUs</td>
+<td>Experimental</td>
+<td>no</td>
+<td><code>cuda_devices</code></td>
+<td>Multi-device serving refuses tiered expert banks, host-paged state and graph capture</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="per-family-qualification-matrix">Per-family qualification matrix</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Family (<code>config</code> id)</th>
+<th>Model</th>
+<th>Backend &amp; format</th>
+<th>Status</th>
+<th>Default-on scope</th>
+<th>Context</th>
+<th>Key operational notes &amp; limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qwen3_6_35b_a3b</code></td>
+<td>Qwen3.6-35B-A3B</td>
+<td><strong>CUDA</strong> GGUF</td>
+<td><strong>Qualified</strong></td>
+<td><strong>Default-on</strong> (<code>LoopStep</code> + <code>Int8G32</code> Q8 KV + NVMe <code>kv_cache</code> + Ampere+ session parking)</td>
+<td>Admitted capacity <strong>262,144</strong> (24 GB RTX 3090)</td>
+<td><code>Q4_K_M</code> fits 237.8K on 24 GB (<code>UD-IQ4_XS</code> / <code>UD-IQ3_XXS</code> fit full 262.1K). Refuses <code>exl3</code> weight format. Tier-aware admission splits KV in whole positions across device, host RAM and NVMe when a spill tier is authorized; execution owners publish physical accounting rows.</td>
+</tr>
+<tr>
+<td><code>qwen3_6_35b_a3b</code></td>
+<td>Qwen3.6-35B-A3B</td>
+<td><strong>Apple Metal</strong> GGUF</td>
+<td><strong>Qualified</strong> (M4 Max)</td>
+<td><strong>Default-on</strong> on M4 Max (<code>&gt;= 28 GiB</code> working set, <code>&lt;= 262,144</code> ctx); <code>FIFI_Q36_METAL=0</code> -&gt; MLX</td>
+<td>Configured limit <strong>262,144</strong> default-on (<strong>512K</strong> opt-in YaRN); independently qualified to 262,144 on M4 Max</td>
+<td>Single active decode sequence (<code>SerialDecode</code>). Smaller Apple Silicon Macs default to MLX unless <code>FIFI_Q36_METAL=1</code>.</td>
+</tr>
+<tr>
+<td><code>qwen3_6_35b_a3b</code></td>
+<td>Qwen3.6-35B-A3B</td>
+<td><strong>Apple MLX</strong> 4-bit</td>
+<td><strong>Qualified</strong></td>
+<td><strong>Default-on</strong> where Metal does not auto-select</td>
+<td>Configured limit <strong>262,144</strong> (36 GB Mac; admitted capacity is shrunk to the host budget)</td>
+<td>Supports compiled multi-sequence decoding (<code>max_seqs</code> positive; automatic starts target the memory-funded session count, with decode windows chunked at the exact eight-row kernel bound) and incremental <code>step-state-v2</code> NVMe disk cache.</td>
+</tr>
+<tr>
+<td><code>inkling2_mini</code></td>
+<td>Inkling 2 Mini</td>
+<td><strong>Apple Metal</strong> safetensors</td>
+<td><strong>Qualified</strong> (M4 Max)</td>
+<td><strong>Default-on</strong> on M4 Max (<code>&gt;= 28 GiB</code>, <code>&lt;= 262,144</code> F16 ctx, including warm prefix reuse)</td>
+<td>Configured limit <strong>262,144</strong> default-on (<strong>512K</strong> opt-in Int8 KV); independently qualified to 262,144 on M4 Max</td>
+<td>Single-frame decode + GPU-resident prefill. GGUF checkpoints stay on MLX unless opted in.</td>
+</tr>
+<tr>
+<td><code>inkling2_mini</code></td>
+<td>Inkling 2 Mini</td>
+<td><strong>Apple MLX</strong> safetensors / GGUF</td>
+<td>Measured</td>
+<td><strong>Default-on</strong> fallback when Metal is off or unselected</td>
+<td>Admitted capacity 32,768+ (admission-bounded)</td>
+<td>Functional fallback; ~10x slower decode and ~16x higher RAM footprint than native Metal on M4 Max.</td>
+</tr>
+<tr>
+<td><code>inkling2_loop</code></td>
+<td>Inkling 2 Mini</td>
+<td><strong>CUDA</strong> GGUF / safetensors</td>
+<td><strong>Qualified</strong> (1-GPU)</td>
+<td><strong>Default-on</strong> on <code>native-cuda</code> Linux (progressive KV default-on for partial-fit cards; default <code>prefix_reuse</code> with direct Honeycomb parking on <code>&gt;= 20 GiB</code> discrete Ampere+ GPUs)</td>
+<td>Admitted capacity <strong>128K–256K</strong> (auto-planned; architectural limit 1M)</td>
+<td>Requires <code>--config</code> JSON (no <code>fifisrv serve</code> shortcut yet). Direct Honeycomb parking avoids the 3 extra legacy host-snapshot copies (<code>FIFI_HONEYCOMB_SESSION_PARK=0</code> rolls back).</td>
+</tr>
+<tr>
+<td><code>raon1</code></td>
+<td>Raon-1-mini (28B MLA)</td>
+<td><strong>CUDA</strong> GGUF</td>
+<td><strong>Qualified</strong> (Ampere+)</td>
+<td><strong>Default-on</strong> (<code>Pooled + Auto + semantic anchors</code> auto-enabled on <code>&gt;= 20 GiB</code> Ampere+ GPUs)</td>
+<td>Configured limit <strong>262,144</strong> (24 GB RTX 3090; default auto-sized from free VRAM)</td>
+<td>Reads embedded tokenizer and chat template from GGUF. CUDA only.</td>
+</tr>
+<tr>
+<td><code>gemma4</code></td>
+<td>Nemotron Bolt E4B</td>
+<td><strong>CUDA</strong> GGUF</td>
+<td><strong>Qualified</strong></td>
+<td><strong>Default-on</strong> (<code>Int8G32</code> KV8 + host/NVMe prefix reuse; automatic GPU CoW on qualified SM86/SM89 with paged <code>WideAttention</code>; decode graph automatic on SM86)</td>
+<td>Admitted capacity <strong>65,536–131,072</strong> (auto-admitted)</td>
+<td>Serves Bolt E4B <code>Q8_0</code> and K-quant conversions only; other Gemma 4 checkpoints do not serve yet. Set <code>FIFI_HONEYCOMB_GPU_COW=0</code> or <code>FIFI_BOLT_DECODE_GRAPH=0</code> to roll back.</td>
+</tr>
+<tr>
+<td><code>mellum2_1</code></td>
+<td>Mellum 2.1 (12B-A2.5B)</td>
+<td><strong>Apple Metal</strong> GGUF</td>
+<td><strong>Qualified</strong> (M4 Max)</td>
+<td><strong>Default-on</strong> on M4 Max (<code>&gt;= 28 GiB</code>, <code>&lt;= 32,768</code> ctx)</td>
+<td>Configured limit <strong>32,768</strong> default-on (<code>131,072</code> max with <code>=1</code>); independently qualified to 32,768 on M4 Max</td>
+<td>Requires <code>--features native-metal</code> and <code>--config</code> JSON. Zero-byte recurrent overhead on prefix reuse.</td>
+</tr>
+<tr>
+<td><code>flint</code></td>
+<td>Flint (39.8B-A2.5B)</td>
+<td><strong>CUDA</strong> GGUF</td>
+<td><strong>Qualified</strong></td>
+<td>Configured Flint GGUF on CUDA; routing spillover and <code>prefix_reuse</code> automatic</td>
+<td>Auto-sized up to <strong>262,144</strong></td>
+<td>Serves via shared <code>LoopStep</code> + automatic routed-expert spillover; RTX 3090 32K/128K/256K spillover and Honeycomb restart verified. <code>FIFI_MOE_EVICT=1</code> opts into the resident expert store path.</td>
+</tr>
+<tr>
+<td><code>flint</code></td>
+<td>Flint (39.8B-A2.5B)</td>
+<td><strong>Apple Metal</strong> GGUF</td>
+<td><strong>Qualified</strong> (M4 Max)</td>
+<td><strong>Default-on</strong> on M4 Max (<code>&gt;=28 GiB</code>, <code>&lt;=128K</code>); <code>FIFI_FLINT_METAL=0</code> rolls back; <code>=1</code> opts in above 128K or on other Macs</td>
+<td>Configured limit <strong>32,768</strong> default (<strong>262,144</strong> max)</td>
+<td>Shared <code>MetalStepRunner</code>/<code>SerialDecode</code>; GGUF only.</td>
+</tr>
+<tr>
+<td><code>flint</code></td>
+<td>Flint (39.8B-A2.5B)</td>
+<td><strong>Apple MLX</strong> <code>int4</code></td>
+<td><strong>Qualified</strong> (32K–256K)</td>
+<td><strong>Default-on</strong> on Apple Silicon MLX (<code>prefix_reuse</code> stays opt-in via <code>FIFI_FLINT_PREFIX_REUSE=1</code>)</td>
+<td>Configured limit <strong>32,768</strong> default (<code>513..=262,144</code> continuous, memory-admitted)</td>
+<td>Incremental <code>PageChunk</code> NVMe persistence, cross-process restart, cancellation safety, and corruption recovery qualified up to 256K when prefix reuse is opted in.</td>
+</tr>
+<tr>
+<td><code>muse_glimmer</code></td>
+<td>Muse Glimmer 1.5 30B (text core)</td>
+<td><strong>CUDA</strong> INT4 GGUF</td>
+<td><strong>Qualified</strong> text core</td>
+<td>Explicit <code>--family muse_glimmer</code>; <code>prefix_reuse</code>, <code>kv_cache</code> disk tier, and <code>FIFI_STEP_BATCHED_WINDOW</code> default-on CUDA (<code>=0</code> rolls back)</td>
+<td>Checkpoint context <strong>1,048,576</strong> (32,768 admission target; 4K–4096-token qualification used)</td>
+<td>Shared <code>LoopStep</code> + <code>PooledSessions</code>, HF tokenizer/Harmony-ATEM protocol, constrained JSON and forced <code>tool_choice</code> qualified; optional DFlash-2 assistant via <code>FIFI_DFLASH2_GGUF</code> (legacy alias <code>FIFI_SENSENOVA_DFLASH2_GGUF</code>). RTX 3090: DFlash Pre k=4/k=7 +21%/+75% decode on code/math with greedy parity; after <code>#172</code> aligned F16 split-KV <code>min_keys</code> (<code>multi_row_attend_min_keys</code>) and final RMSNorm dispatch (<code>launch_rmsnorm_q8</code>), 4-session pooled batched-window parity (<code>prefix=48</code>, <code>windows=8</code>, widths <code>[2, 4]</code>, 4K context) matched single-row decode bit-exact (<code>greedy_flips=0</code>, <code>max_abs_diff=0.000000</code>), replacing the 2026-12-20 2-of-4 mismatch (60.42 vs 44.24 tok/s). Vision <code>mmproj</code> is not yet consumed: text-only chat requests are served and non-text parts are refused or omitted.</td>
+</tr>
+<tr>
+<td><code>muse_glimmer</code></td>
+<td>Muse Glimmer 1.5 30B (text core)</td>
+<td><strong>Apple Metal</strong> GGUF</td>
+<td><strong>Qualified</strong> text core (M4 Max)</td>
+<td><strong>Default-on</strong> on M4 Max (<code>&gt;= 28 GiB</code>, <code>&lt;= 262,144</code> ctx); <code>FIFI_MUSE_METAL=0</code> disables; <code>=1</code> opts in on other Apple Silicon SKUs</td>
+<td>Default <strong>32,768</strong>, qualified <strong>262,144</strong></td>
+<td>Shared <code>MetalStepRunner</code>/<code>SerialDecode</code> with <code>Site::PostNorm</code>, interleaved-RoPE q/k reorder, NormedEmbedding, mixed SWA/full NoPE layout, folded <code>logit_scale</code>, and device softcap. M4 Max real INT4 checkpoint: <code>262K</code> open <code>0.67 s</code> (<code>20,439.3 / 31,744.0 MiB</code>, <code>11,304.7 MiB</code> headroom); <code>32K</code> (<code>live_mib=17,149.3</code>) SWA-wrap <code>2,560</code>-token prefix reuse warm <code>0.0 ms</code> (<code>max_abs=0.000000</code>) and fresh-executor NVMe disk restore <code>8.6 ms</code> (<code>115,910,362 B</code>, <code>max_abs=0.000000</code>, <code>1,816.28x</code> vs <code>15.62 s</code> cold prefill), partial-prefill reset recovery exact (<code>32/32</code>), <code>=0</code> rollback refused. Cross-backend <code>#211</code> (202,048-vocab, identical prompt IDs vs CUDA): <code>716/720</code> (<code>99.44%</code>) exact teacher-forced match (<code>hello</code> <code>48/48</code>, <code>code</code> <code>256/256</code>, <code>math</code> <code>159/160</code>, <code>code_rust</code> <code>253/256</code>), step-0 <code>cos=0.999905..0.999988</code> / <code>KL=8.5e-9..8.0e-8</code>, all 4 flips exact top-1/top-2 near-tie swaps (<code>margins 0.00078..0.072</code>) from <code>F32</code>-activation Metal vs <code>Q8_1</code>-activation CUDA; Metal self-consistency <code>0/64</code> flips (<code>15.89 tok/s</code>). <code>F16</code> KV stays the default. Opt-in <code>FIFI_STEP_KV_FORMAT=q8</code> (<code>Int8G32</code>, <code>136 B/head</code> at <code>D=128</code>) is measured on M4 Max: <code>262K</code> opens in <code>0.51 s</code> (<code>18,824.4 / 31,744.0 MiB</code>, <code>1,614.9 MiB</code> lower than <code>F16</code>, <code>12,919.6 MiB</code> headroom). At <code>32K</code> (<code>16,913.2 MiB</code>), <code>2,560</code>-token warm reuse takes <code>0.01 ms</code> (<code>max_abs=0.000000</code>) and disk restore takes <code>5.03 ms</code> (<code>max_abs=0.000000</code>, <code>3,107.36x</code> vs <code>15.63 s</code> cold prefill), with <code>step0_cos=0.999811</code>, <code>60/64</code> (<code>93.75%</code>) greedy match vs <code>F16</code>, and <code>13.36 tok/s</code> (<code>64 / 4.79 s</code>). Single-session serving (<code>max_seqs: 1</code>) remains the default, with <code>FIFI_METAL_BATCHED_WINDOW</code> off by default. Opt-in <code>PooledSessions</code> and batched <code>decode_window</code> over <code>MetalPartHost</code> are live-verified on M4 Max: <code>F16</code> 2-session <code>PooledSessions</code> plus serial <code>Int8G32</code> vs <code>F16</code> (<code>16/16</code> parity, <code>-63.22 MiB</code> live bytes), and <code>F16</code>/<code>Int8G32</code> 2-session 8-step <code>decode_window</code> (exact intra-format parity, single-run smoke timing). DFlash-2 and <code>SessionParkStore</code> remain open (<code>#173</code>), and <code>mmproj</code> vision is not yet consumed.</td>
+</tr>
+<tr>
+<td><code>nemotron35</code></td>
+<td>Nemotron 3.5 Super (120B-A12B)</td>
+<td><strong>CUDA</strong> / <strong>CPU</strong> NVFP4 safetensors</td>
+<td>Measured (greedy)</td>
+<td>Explicit <code>nemotron.backend</code> in <code>--config</code></td>
+<td>Configured (architectural limit 262,144; populated execution 8K–32K)</td>
+<td>Host+GPU hybrid execution; device argmax fast path for unconstrained greedy and shared host-readback <code>Sampler</code> / <code>LazyGrammar</code> on CUDA (<code>temperature: 0</code> live-measured; non-greedy &amp; constrained execution implemented and fixture-tested); no prefix reuse; refuses GGUF. Optional <code>max_seqs &gt; 1</code> hosts independent sessions over shared weights with per-session Mamba and attention K/V state; decode windows chunk at the exact eight-row bound, keeping Mamba and attention per row and batching routed MoE rows (hybrid CPU-routed stacks stay sequential).</td>
+</tr>
+<tr>
+<td><code>qwen3_8_flash_next</code></td>
+<td>Qwen3.8-Flash-Next (80B-A3B)</td>
+<td><strong>CUDA</strong> GGUF opt-in / <strong>Apple MLX</strong></td>
+<td>Experimental</td>
+<td>EXL3 is not a supported weight format; MLX active when configured; CUDA GGUF opt-in (<code>FIFI_FLASH_NEXT_GGUF=1</code>)</td>
+<td>Configured limit <strong>262,144</strong> (populated execution 4K–32K)</td>
+<td>GGUF opt-in CUDA serving with host-staged experts (<code>gguf_start</code>) and shared <code>qwen4exp</code> reader. Physical accounting rows are published by the device step. Explicit CUDA GGUF <code>max_seqs &gt; 1</code> hosts independent pooled sessions (per-session state arena and PLE feed, shared weights) and runs exact shared decode windows in chunks of at most eight rows: stateless projections, hyper reads, the router and the head run over rows, while stateful mixer kernels and routed experts stay per row over each session's own state.</td>
+</tr>
+<tr>
+<td><code>sensenova</code></td>
+<td>SenseNova-Loop-9B</td>
+<td><strong>CPU</strong> / opt-in <strong>CUDA</strong> GGUF</td>
+<td>Experimental</td>
+<td>CPU default (<code>&lt;= 4,096</code> ctx); CUDA opt-in (<code>FIFI_SENSENOVA_CUDA=1</code>, up to 262K)</td>
+<td>Configured limit 4,096 (CPU) / populated execution 8K+ (CUDA)</td>
+<td>Pass <code>--family sensenova</code> on CLI startup.</td>
+</tr>
+<tr>
+<td><code>qwen3_8_27b_dense</code></td>
+<td>Qwen3.8-27B (dense)</td>
+<td><strong>Apple MLX</strong> safetensors</td>
+<td>In source tree</td>
+<td>MLX only (<code>max_seqs: 1</code>)</td>
+<td>262,144 (basis not recorded)</td>
+<td>Not device-qualified end to end; refused on CUDA.</td>
+</tr>
+<tr>
+<td><code>minicpm5</code></td>
+<td>MiniCPM5</td>
+<td><strong>CUDA</strong> GGUF</td>
+<td>Implemented, not qualified</td>
+<td>CUDA only; active when a MiniCPM5 GGUF is configured</td>
+<td>not recorded</td>
+<td>Runs on the shared step code through a family adapter, one session at a time. It serves on CUDA only; a build without CUDA refuses to start it. Batching, expert virtualization, progressive state and speculative execution are not implemented. No performance figures are published.</td>
+</tr>
+<tr>
+<td><code>nemochonk</code></td>
+<td>Mistral NemoChonk Nano Preview (95B-A7B)</td>
+<td><strong>CUDA</strong> GGUF (<code>native-cuda</code> Linux) / <strong>Host CPU</strong> checkpoint and fallback</td>
+<td>Implemented, not qualified</td>
+<td>Only when explicitly configured (<code>family: nemochonk</code> or <code>serve --model</code>); default off</td>
+<td>1,048,576 declared by <code>params.json</code> (checkpoint) or <code>nemochonk.context_length</code> (GGUF); not qualified</td>
+<td>Serial decode (<code>PREFILL_PIECE=16</code>) over packed weights. On discrete Linux CUDA, the pinned split GGUF runs through <code>CudaStep</code> using <code>CudaWeights</code> (<code>BorrowedLoader::load_native_dense</code>), device F32 GDP and DSA caches, shared <code>StaticHyper</code>, <code>delta::mix</code>, <code>attend::dsa</code>, <code>ffn::ungated</code>, <code>BlockOp</code>, and <code>UngatedExpertStore</code> (<code>Resident</code>, <code>HostPinned</code>, opt-in <code>FIFI_UNGATED_HOST_MAPPED</code>, and <code>Disk</code> tiers). <code>FIFI_NEMOCHONK_CUDA=0</code> rolls back to the host CPU path. Builds without <code>native-cuda</code>, integrated UMA hosts, and the consolidated safetensors checkpoint stay on host CPU. Top-level <code>kv_cache</code> is accepted in config files when <code>prefix_reuse</code> is enabled. Both backends require the official Tekken v15 <code>tekken.json</code> asset (GGUF metadata is compared and mismatches are refused) and Mistral v15 reasoning/tools. Real-weight CUDA text smokes were captured. Full real-weight, performance, Metal/MLX GPU, vision, MTP, hardware MXFP8 kernel, and long-context qualification remain open.</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Qwen4-35B-A3B</td>
+<td>GGUF loading and tokenizer only</td>
+<td>In source tree, not served</td>
+<td>None</td>
+<td>not applicable</td>
+<td>The recipe, the tokenizer and the GGUF weight loading are verified against the reference. Execution is not implemented and no device kernel is qualified.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="operational-guardrails-and-explicit-refusals">Operational guardrails and explicit refusals</h2>
+<p><code>fifi</code> fails closed at startup or request admission rather than silently degrading quality or swapping:</p>
+<ul>
+<li><strong>Insufficient VRAM refusal</strong>: When free GPU memory after loading weights cannot hold the requested KV cache and prefill workspace (for example, Qwen3.6 <code>Q4_K_M</code> with only 5.8 GiB free VRAM), startup exits immediately naming the required and available byte counts. Weights do not spill silently to host RAM unless <code>tiered</code> or <code>kv_offload_host_bytes</code> is explicitly configured.</li>
+<li><strong>Container and cgroup memory caps</strong>: Host memory admission reads Linux cgroup v2 limits alongside <code>/proc/meminfo</code>. Tested under 6, 8, 12, and 20 GiB container caps on RTX 3090: resident-VRAM Qwen3.6 continues serving cleanly while sizing host prefix pools down to zero if needed.</li>
+<li><strong>Network filesystem refusal</strong>: <code>model_dir</code> on NFS, SMB, AFP, sshfs, WebDAV, or Ceph is refused at startup so memory-mapped checkpoints cannot stall GPU execution threads on network faults.</li>
+<li><strong>Jetson AGX Xavier thermal cutoff</strong>: On Jetson AGX Xavier (32 GB unified memory), <code>fifi</code> serves Qwen3.6 <code>Q4_K_M</code> at <code>~20 tok/s</code> decode up to 16K context (<code>kv_dtype: q8</code>), and aborts prefill runs cleanly if GPU temperature reaches the <code>88 °C</code> thermal guard.</li>
+<li><strong>Unqualified experimental switches kept off by default</strong>: Features that did not clear quality or latency gates remain off by default even when merged — for example, sparse dormant KV recall (<code>FIFI_KV_DORMANT_RECALL</code>, which hurt 256K needle retrieval and decode speed compared to dense <code>Int8G32</code> Q8 KV), host-RAM cold-KV attention partials (<code>FIFI_KV_DORMANT_HOST_ATTN</code>, SM86 parity/serving landed; SM89 and CoW wiring open), sparse block-sketch prefill (<code>FIFI_KV_DORMANT_SPARSE_PREFILL</code>, experimental quality/recall sweep pending), device-side exact verification of speculative draft rows (<code>FIFI_DEVICE_EXACT_VERIFY</code>), CUDA virtual-memory backing (<code>FIFI_CUDA_VMM</code>), and vectorized RMSNorm and shortlist kernels (<code>FIFI_CUDA_RMSNORM_VEC128</code>, <code>FIFI_CUDA_SHORTLIST_FAST</code>). The falsified Raon-1 cold-boot embedding eviction switch (<code>FIFI_RAON_MOE_EVICT_COLD_BOOT_EMBED</code>, where miss cost exceeded CUDA Graph savings) has been retired.</li>
+</ul>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/explanation/kld-vs-llamacpp/"><small>← Previous</small><span>KLD vs llama.cpp</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#capability-support">Capability support</a></li><li class="toc-top"><a href="#per-family-qualification-matrix">Per-family qualification matrix</a></li><li class="toc-top"><a href="#operational-guardrails-and-explicit-refusals">Operational guardrails and explicit refusals</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

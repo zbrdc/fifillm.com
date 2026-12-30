@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>fifi and llama.cpp next-token divergence — fifi Docs</title>
+    <meta name="description" content="This report compares next-token probability distributions between fifi and llama.cpp on identical weights and token sequences.">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/kld-vs-llamacpp/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="fifi and llama.cpp next-token divergence — fifi Docs">
+    <meta property="og:description" content="This report compares next-token probability distributions between fifi and llama.cpp on identical weights and token sequences.">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/kld-vs-llamacpp/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="fifi and llama.cpp next-token divergence — fifi Docs">
+    <meta name="twitter:description" content="This report compares next-token probability distributions between fifi and llama.cpp on identical weights and token sequences.">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "fifi and llama.cpp next-token divergence \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/kld-vs-llamacpp/",
+      "description": "This report compares next-token probability distributions between fifi and llama.cpp on identical weights and token sequences.",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "fifi and llama.cpp next-token divergence \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "KLD vs llama.cpp",
+          "item": "https://fifillm.com/docs/explanation/kld-vs-llamacpp/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">fifi and llama.cpp next-token divergence</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/" aria-current="page" class="active">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>KLD vs llama.cpp</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/kld-vs-llamacpp.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="fifi-and-llamacpp-next-token-divergence">fifi and llama.cpp next-token divergence</h1>
+<p>This report compares next-token probability distributions between <code>fifi</code> and <code>llama.cpp</code> on identical weights and token sequences.</p>
+<h2 id="setup">Setup</h2>
+<ul>
+<li><strong>Weights</strong>: <code>Qwen3.6-35B-A3B-Q4_K_M.gguf</code> on an RTX 3090 (24 GB).</li>
+<li><strong>Corpus</strong>: 12 long-context documents (<code>2,402</code> to <code>32,768</code> tokens each, <code>768</code> scored positions per window, <code>9,216</code> scored positions total).</li>
+<li><strong>Builds</strong>: <code>fifi</code> (<code>native-cuda</code>) vs <code>llama.cpp</code> (<code>acecd5603</code> for the 5-arm cache/batch matrix, and <code>55b2238be</code> for the <code>Q8_0</code> oracle check).</li>
+<li><strong>Metric</strong>: <code>KL(A || B)</code> over the top 256 probabilities per position in <code>f64</code> (covering ~98.6% of probability mass), plus true-token negative log-likelihood (NLL) and top-1 argmax agreement.</li>
+</ul>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine-q8</code></td>
+<td><code>fifi</code> with 8-bit (<code>Int8G32</code>) KV cache (default CUDA Qwen3.6 format).</td>
+</tr>
+<tr>
+<td><code>engine-f16</code></td>
+<td><code>fifi</code> with 16-bit FP16 KV cache (<code>kv_dtype: f32</code> on CUDA).</td>
+</tr>
+<tr>
+<td><code>llama-ub1</code></td>
+<td><code>llama.cpp</code> with <code>f16</code> KV cache, 512-token prefix batches, and 1-token decode steps.</td>
+</tr>
+<tr>
+<td><code>llama-ub512</code></td>
+<td><code>llama.cpp</code> scoring inside 512-token batches.</td>
+</tr>
+<tr>
+<td><code>llama-q8</code></td>
+<td><code>llama.cpp</code> with <code>q8_0</code> KV cache and 1-token decode steps.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="results">Results</h2>
+<p>Cross-engine comparisons (matched and mixed cache formats):</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th class="align-right">KL (A || B)</th>
+<th class="align-right">KL (B || A)</th>
+<th class="align-right">Same argmax</th>
+<th class="align-right">NLL diff (A - B)</th>
+<th>True-token hits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fifi</code> int8 vs <code>llama.cpp</code> <code>q8_0</code></td>
+<td class="align-right">0.0345</td>
+<td class="align-right">0.0337</td>
+<td class="align-right">96.77%</td>
+<td class="align-right">+0.0093</td>
+<td>66.96% vs 67.08%</td>
+</tr>
+<tr>
+<td><code>fifi</code> fp16 vs <code>llama.cpp</code> <code>f16</code></td>
+<td class="align-right">0.0366</td>
+<td class="align-right">0.0351</td>
+<td class="align-right">96.80%</td>
+<td class="align-right">+0.0108</td>
+<td>67.12% vs 67.24%</td>
+</tr>
+<tr>
+<td><code>fifi</code> int8 vs <code>llama.cpp</code> <code>f16</code></td>
+<td class="align-right">0.0363</td>
+<td class="align-right">0.0364</td>
+<td class="align-right">96.65%</td>
+<td class="align-right">+0.0090</td>
+<td>66.96% vs 67.24%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Self-comparisons (cache format or batching path within one engine):</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th class="align-right">KL (A || B)</th>
+<th class="align-right">KL (B || A)</th>
+<th class="align-right">Same argmax</th>
+<th class="align-right">NLL diff (A - B)</th>
+<th>True-token hits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>llama.cpp</code> 512-batch vs 1-token</td>
+<td class="align-right">0.0330</td>
+<td class="align-right">—</td>
+<td class="align-right">96.88%</td>
+<td class="align-right">+0.0033</td>
+<td>67.05% vs 67.24%</td>
+</tr>
+<tr>
+<td><code>fifi</code> int8 vs <code>fifi</code> fp16</td>
+<td class="align-right">—</td>
+<td class="align-right">0.0377</td>
+<td class="align-right">96.69%</td>
+<td class="align-right">-0.0019</td>
+<td>66.96% vs 67.12%</td>
+</tr>
+<tr>
+<td><code>llama.cpp</code> <code>q8_0</code> vs <code>f16</code></td>
+<td class="align-right">0.0232</td>
+<td class="align-right">0.0233</td>
+<td class="align-right">96.70%</td>
+<td class="align-right">-0.0003</td>
+<td>67.08% vs 67.24%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mean NLL across all 9,216 positions: the <code>fifi</code> means are <code>1.5105</code> (<code>Int8G32</code>) and <code>1.5124</code> (FP16). The <code>llama.cpp</code> means are <code>1.5016</code> (<code>f16</code>) and <code>1.5012</code> (<code>q8_0</code>).</p>
+<p>In a separate full-vocabulary comparison of <code>Q4_K_M</code> against a higher-precision <code>Q8_0</code> GGUF oracle checkpoint, <code>fifi</code> recorded <code>0.01595 nats</code> mean KL (<code>92.76%</code> top-1 agreement with <code>Q8_0</code>) vs <code>0.01604 nats</code> (<code>92.55%</code> top-1 agreement) for <code>llama.cpp</code>.</p>
+<h2 id="findings">Findings</h2>
+<ul>
+<li><strong>Cross-engine distance matches internal batching noise.</strong> <code>fifi</code> vs <code>llama.cpp</code> (<code>0.034–0.037 nats</code>, <code>96.8%</code> argmax agreement) is the same magnitude as <code>llama.cpp</code> against itself across batching sizes (<code>0.033 nats</code>, <code>96.9%</code>) and <code>fifi</code> across FP16 vs Q8 KV caches (<code>0.038 nats</code>).</li>
+<li><strong>Sparse MoE router boundary flips drive the mean.</strong> Median KL across positions is <code>0.0006–0.001 nats</code>. Fewer than <code>0.55%</code> of positions exceed <code>1 nat</code>. Those positions account for <code>73%–83%</code> of total KL. Their exclusion drops mean KL to <code>0.006–0.007 nats</code> and NLL deltas to <code>0.0009–0.0025 nats</code>. Layer-by-layer traces on 45 outlier positions show uniform <code>0.2%</code> initial residual norm differences at layer 3. These differences swap the 8th and 9th routed experts at router logits within <code>0.02–0.05</code> of each other.</li>
+<li><strong>Identical 8-bit KV block layout.</strong> Both <code>fifi</code> <code>Int8G32</code> and <code>llama.cpp</code> <code>q8_0</code> pack 32 signed <code>int8</code> values per FP16 scale (<code>max(abs) / 127</code>), differing only in tie-rounding and scale division order (<code>~1/16</code> quantization step).</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The report scores only <code>Q4_K_M</code> (and the <code>Q8_0</code> oracle reference). No BF16 master checkpoint fits a single 24 GB GPU.</li>
+<li>Scoring runs used chunked prefill and 1-token decode up to 32,768 tokens without prefix reuse. See <a href="/docs/explanation/benchmarks/">Benchmarks</a> for 32K–256K Q8 perplexity and throughput sweeps.</li>
+</ul>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/explanation/benchmarks/"><small>← Previous</small><span>Benchmarks</span></a><a class="docs-pager-link next" href="/docs/explanation/status/"><small>Next →</small><span>Current status</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#setup">Setup</a></li><li class="toc-top"><a href="#results">Results</a></li><li class="toc-top"><a href="#findings">Findings</a></li><li class="toc-top"><a href="#limits">Limits</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

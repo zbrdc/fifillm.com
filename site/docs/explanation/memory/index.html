@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How fifi plans memory — fifi Docs</title>
+    <meta name="description" content="fifi computes how much memory a model needs before loading it. A plan that does not fit makes the engine refuse to load, and the server log names the part…">
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/docs/explanation/memory/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="How fifi plans memory — fifi Docs">
+    <meta property="og:description" content="fifi computes how much memory a model needs before loading it. A plan that does not fit makes the engine refuse to load, and the server log names the part…">
+    <meta property="og:url" content="https://fifillm.com/docs/explanation/memory/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How fifi plans memory — fifi Docs">
+    <meta name="twitter:description" content="fifi computes how much memory a model needs before loading it. A plan that does not fit makes the engine refuse to load, and the server log names the part…">
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <script src="/theme.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
+    <script src="/analytics.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/docs/docs.css">
+    <script src="/docs/docs.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "How fifi plans memory \u2014 fifi Docs",
+      "url": "https://fifillm.com/docs/explanation/memory/",
+      "description": "fifi computes how much memory a model needs before loading it. A plan that does not fit makes the engine refuse to load, and the server log names the part\u2026",
+      "image": "https://fifillm.com/og-card.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": {
+        "@type": "Person",
+        "@id": "https://fifillm.com/about/#author",
+        "name": "Dan Campos",
+        "url": "https://fifillm.com/about/"
+      },
+      "headline": "How fifi plans memory \u2014 fifi Docs"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "fifi",
+          "item": "https://fifillm.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://fifillm.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Memory planning",
+          "item": "https://fifillm.com/docs/explanation/memory/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/cassettes/">Cassettes</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-btn" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar">
+        Docs menu
+      </button>
+      <span class="docs-mobile-crumb">How fifi plans memory</span>
+    </div>
+    <div class="docs-backdrop" data-docs-backdrop hidden></div>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><div class="docs-search-wrap"><label class="sr-only" for="docs-search">Search docs and API</label><input id="docs-search" type="search" placeholder="Search docs &amp; API…  /" autocomplete="off" data-docs-search><div class="docs-search-results" id="docs-search-results" hidden></div></div><div class="docs-nav-group"><h2>Start</h2><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/api/">API Reference (OpenAPI)</a></li></ul></div><div class="docs-nav-group"><h2>Reference</h2><ul><li><a href="/docs/reference/http-api/">HTTP API guide</a></li><li><a href="/docs/reference/configuration/">Configuration file</a></li><li><a href="/docs/reference/environment/">Environment variables</a></li><li><a href="/docs/reference/models/">Models</a></li></ul></div><div class="docs-nav-group"><h2>How-to guides</h2><ul><li><a href="/docs/how-to/serve-a-model/">Serve without a config</a></li><li><a href="/docs/how-to/clients/">Connect a client</a></li><li><a href="/docs/how-to/web-ui/">Use the web UI</a></li><li><a href="/docs/how-to/diagnostics/">Diagnostics &amp; doctor</a></li><li><a href="/docs/how-to/single-gpu-residency/">Share one GPU</a></li><li><a href="/docs/how-to/qwen36/">Run Qwen3.6</a></li><li><a href="/docs/how-to/nemotron/">Run Nemotron 3.5 Super</a></li><li><a href="/docs/how-to/flint/">Run Flint</a></li><li><a href="/docs/how-to/inkling/">Run Inkling (Mac)</a></li><li><a href="/docs/how-to/inkling-loop/">Run Inkling (CPU/CUDA)</a></li></ul></div><div class="docs-nav-group"><h2>Explanation</h2><ul><li><a href="/docs/explanation/architecture/">Architecture</a></li><li><a href="/docs/explanation/memory/" aria-current="page" class="active">Memory planning</a></li><li><a href="/docs/explanation/prefix-reuse/">Prefix &amp; state reuse</a></li><li><a href="/docs/explanation/benchmarks/">Benchmarks</a></li><li><a href="/docs/explanation/kld-vs-llamacpp/">KLD vs llama.cpp</a></li><li><a href="/docs/explanation/status/">Current status</a></li></ul></div><div class="docs-nav-group"><h2>Downloads</h2><ul><li><a href="/docs/openapi.yaml">OpenAPI 3.1 YAML</a></li><li><a href="/docs/openapi.json">OpenAPI 3.1 JSON</a></li><li><a href="https://github.com/zbrdc/fifi/blob/main/doc/">GitHub source ↗</a></li></ul></div></aside>
+      <main class="docs-content">
+        <div class="docs-topbar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">fifi</a> <span aria-hidden="true">/</span> <a href="/docs/">Docs</a> <span aria-hidden="true">/</span> <span>Memory planning</span>
+          </nav>
+          <a class="docs-source-link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/memory.md">View source on GitHub ↗</a>
+        </div>
+        <article class="docs-article">
+          <h1 id="how-fifi-plans-memory">How fifi plans memory</h1>
+<p>fifi computes how much memory a model needs before loading it.
+A plan that does not fit makes the engine refuse to load, and the server log names the part that failed.
+fifi never lowers an explicit <code>context_limit</code> or <code>kv_dtype</code> that you set in the <a href="/docs/reference/configuration/">configuration file</a>.
+With those fields omitted on auto-sizing paths, startup calculates and announces the largest context that fits available memory. Auto-sizing paths include single-GPU Qwen3.6, Bolt, Raon-1, and Inkling 2 on CUDA.</p>
+<p>On CUDA, an authorized spill tier lets the shared admission planner divide KV positions across device memory, host RAM and local NVMe. It takes the largest whole number of positions that fit the device budget and assigns the remainder to host RAM and then local NVMe. Unknown or unavailable spill capacity counts as zero, and a remainder that exceeds the authorized capacity refuses the load rather than truncating the context.</p>
+<p>The server starts listening before engines finish loading. A failure of every configured engine makes it exit with a non-zero code.
+With several engines configured, the server stays up while at least one engine is ready or busy (or managed under dynamic <code>residency</code>). <code>/v1/models</code> reports the error of any failed engine.</p>
+<h2 id="what-takes-memory">What takes memory</h2>
+<p>An engine needs room for:</p>
+<ul>
+<li><strong>Weights.</strong> Roughly the size of the checkpoint on disk. On Apple Silicon native Metal, the weights are zero-copy file-backed <code>mmap</code> pages that count inside Metal's working set rather than anonymous RSS.</li>
+<li><strong>The KV cache.</strong> Attention keys and values up to the context limit, or up to the sliding-window width on local attention layers. MLA models such as Raon-1 store compressed 576-value latent rows.</li>
+<li><strong>Recurrent and convolutional state.</strong> Qwen3.6 mixes full attention with recurrent DeltaNet layers (<code>65,863,680</code> bytes per session regardless of context length). Raon-1, Nemotron 3.5, and Inkling 2 carry fixed-size DeltaNet, Mamba, or 4-tap short-convolution states.</li>
+<li><strong>Working buffers</strong> for chunked prompt processing and token decoding.</li>
+<li><strong>Saved prefixes and parked sessions</strong> under an active prefix reuse or pressure-aware session parking.</li>
+</ul>
+<p>For each execution owner that publishes physical accounting, the server keeps the planned per-category requirement separate from actual physical backing and occupied bytes. Residency releases only verified excess above the parent requirement and credit, per category, once per snapshot sequence. A missing or stale category keeps its commitment.</p>
+<h2 id="qwen36-kv-cache">Qwen3.6 KV cache</h2>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>Backend</th>
+<th><code>kv_dtype</code></th>
+<th class="align-right">Bytes per position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apple Silicon (MLX)</td>
+<td><code>f32</code></td>
+<td class="align-right">40,960</td>
+</tr>
+<tr>
+<td>Apple Silicon (MLX / Metal)</td>
+<td><code>q8</code> (<code>Int8G32</code>), <code>bf16</code>/<code>f16</code> activations</td>
+<td class="align-right">10,880</td>
+</tr>
+<tr>
+<td>Apple Silicon (MLX)</td>
+<td><code>q8</code>, <code>f32</code> activations</td>
+<td class="align-right">11,520</td>
+</tr>
+<tr>
+<td>CUDA</td>
+<td><code>f32</code> (stored as FP16)</td>
+<td class="align-right">20,480</td>
+</tr>
+<tr>
+<td>CUDA</td>
+<td><code>q8</code> (<code>Int8G32</code>, default on <code>LoopStep</code>)</td>
+<td class="align-right">10,880</td>
+</tr>
+</tbody>
+</table></div>
+<p>At <code>262,144</code> positions with the 8-bit cache, the Qwen3.6 KV cache takes <code>2,852,126,720</code> bytes (<code>2.66 GiB</code>).</p>
+<h3 id="on-apple-silicon-metal-and-mlx">On Apple Silicon (Metal and MLX)</h3>
+<p>Unified memory holds weights, KV caches, and scratch buffers:</p>
+<ul>
+<li><strong>Native Metal (<code>--features native-metal</code>, default-on on M4 Max <code>&gt;= 28 GiB</code> working set)</strong>: Checks the total resident working set (<code>metal_live_mib</code>: zero-copy <code>mmap</code> weights + KV rings + prefill/decode scratch) against <code>MTLDevice.recommendedMaxWorkingSetSize</code> before starting. Because clean <code>mmap</code> weight pages stay file-backed, process <code>phys_footprint</code> stays small (<code>1.0–6.4 GiB</code> on 35B–40B checkpoints). Warm prefix reuse budgets host snapshot memory from remaining working-set headroom (<code>metal_prefix_reuse_budget</code>).</li>
+<li><strong>MLX (<code>--features native-mlx</code>)</strong>: Uses a budget split across two limits. The default <code>session_cap_bytes</code> is <code>4 GiB</code>. With prefix reuse at <code>262,144</code> tokens, raise it to at least <code>5,770,117,120</code> bytes so live state plus one saved prefix fit. <code>prefill_budget_bytes</code> sizes the largest chunk up to <code>prefill_chunk</code> rows after weights and <code>prefill_session_reserve_bytes</code>. Omitting <code>prefill_session_reserve_bytes</code> derives it automatically from the resolved cache limit, KV format, and DeltaNet state.</li>
+</ul>
+<h3 id="on-nvidia-cuda">On NVIDIA CUDA</h3>
+<p>Startup measures free GPU memory after loading weights and refuses KV caches and prompt buffers that do not fit.
+Other programs count: a desktop GUI session typically uses <code>400–900 MiB</code> of VRAM.
+On a 24 GB RTX 3090 with Qwen3.6 <code>Q4_K_M</code>, the <code>180,224</code>-token profile fits with up to <code>1,536 MiB</code> used by other programs. Full <code>262,144</code> context fits on <code>UD-IQ4_XS</code> (<code>2.6 GiB</code> free) or <code>UD-IQ3_XXS</code> (<code>6.9 GiB</code> free). On a headless card, <code>Q4_K_M</code> fits up to <code>237,778</code>.</p>
+<p>On discrete Ampere+ GPUs (<code>sm_80+</code>), qualified pooled <code>LoopStep</code> Qwen3.6 and auto-pooled Raon-1 (<code>&gt;= 20 GiB</code> VRAM) also enable <strong>pressure-aware session parking</strong> (<code>FIFI_HONEYCOMB_SESSION_PARK=auto</code>) with semantic DeltaNet anchors. Idle sessions evict their GPU KV cells to host RAM (and optionally NVMe) after pool usage crosses the high watermark (<code>85%</code>). This reclaims gigabytes of live VRAM across multi-agent sessions. The engine restores the waves asynchronously after the session resumes. Active host KV waves stage through a graph-compatible double-buffered pool, with coalesced snapshots and batched block-table updates. Dormant NVMe recall uses bounded coalesced slab reads with parallel SHA-256 verification.</p>
+<p>Saved prefixes on the resident CUDA path live in pinned host memory: up to nine slots or half of available host RAM. <code>Q36_CUDA_PINNED_PREFIX_BYTES</code> caps that memory and leaves at least <code>1 GiB</code> of free host RAM. Older snapshots spill asynchronously to local NVMe after host prefix memory fills with <code>kv_cache</code> enabled. The cache is on by default under an active <code>prefix_reuse</code>.</p>
+<h3 id="progressive-physical-kv-on-constrained-gpus">Progressive physical KV on constrained GPUs</h3>
+<p>Some smaller GPUs cannot hold weights and a full long-context KV allocation at the same time. One example is a 6 GB laptop GPU with Inkling 2 Mini GGUF. There <code>fifi</code> enables <strong>progressive physical KV allocation</strong> (<code>FIFI_PROGRESSIVE_KV</code>, default-on for qualified partial-fit Inkling 2 loads). Physical KV buffers start at <code>16,384</code> tokens under a <code>131,072</code> logical ceiling. This preserves <code>&gt; 1.8 GiB</code> of VRAM for resident layers and expert cache slots on short turns. The buffers then double on demand (<code>16K -&gt; 32K -&gt; 64K -&gt; 128K</code>) as a conversation grows. On discrete CUDA, the shared step path (<code>FIFI_STEP_PROGRESSIVE_KV</code>) also enables progressive KV automatically on pooled hosts. Integrated and unified-memory CUDA devices stay off and refuse explicit opt-in.</p>
+<h3 id="host-ram-cold-kv-attention-experimental-opt-in">Host-RAM cold KV attention (experimental, opt-in)</h3>
+<p>An opt-in path (<code>FIFI_KV_DORMANT_HOST_ATTN=1</code>) serves long-context bounded exact decode with dormant KV recall enabled (<code>FIFI_KV_DORMANT_RECALL=1</code>). It computes exact FP32 online-softmax partials over host-RAM-resident cold <code>Int8G32</code> KV blocks directly on host CPU cores. It uploads only the small per-layer partial slot instead of streaming cold KV across PCIe. SM86 parity, the sanitizer results (<code>0/0/0/0</code>), and matched <code>Qwen3.6</code>/<code>SenseNova-Loop-9B</code> serving receipts are on <code>main</code>. SM89 and CoW wiring remain open, so the switch stays off by default. An opt-in sparse prefill path (<code>FIFI_KV_DORMANT_SPARSE_PREFILL=1</code>, default off) selects mandatory (<code>sink</code>, <code>recent</code>), hot, and top <code>FIFI_KV_DORMANT_PREFILL_COLD_BLOCKS</code> cold past KV blocks per chunk. The selection uses existing VRAM sketch reductions to avoid <code>O(N^2)</code> cold-KV prefill read amplification.</p>
+<h3 id="on-nvidia-jetson-tegra-unified-memory-nvmap_page_pool">On NVIDIA Jetson / Tegra unified memory (<code>nvmap_page_pool</code>)</h3>
+<p>On Jetson/Tegra systems (such as AGX Xavier 32 GB), GPU and CPU share unified physical RAM. The Tegra kernel keeps freed CUDA allocations inside <code>nvmap_page_pool</code> rather than returning them immediately to Linux <code>MemFree</code> or <code>MemAvailable</code>.</p>
+<ul>
+<li><strong>Symptom:</strong> After heavy CUDA workloads or device test suites, <code>/proc/meminfo</code> can report depressed <code>MemAvailable</code> even with no GPU processes running. One example is <code>5.95 GB</code> free on a 32 GB Xavier. Depressed <code>MemAvailable</code> makes host-memory admission skip prefix saves.</li>
+<li><strong>Diagnosis:</strong> Compare <code>/proc/meminfo</code> (<code>MemAvailable</code>) and <code>/sys/kernel/nvmap/nvmap_page_pool/pool_size</code> (4 KiB pages):</li>
+</ul>
+<p><code>bash
+  grep -E 'MemTotal|MemFree|MemAvailable|Buffers|Cached' /proc/meminfo
+  cat /sys/kernel/nvmap/nvmap_page_pool/pool_size</code></p>
+<ul>
+<li><strong>Operational recovery:</strong> Because <code>nvmap_page_pool</code> registers a Linux kernel shrinker, normal page-cache reads trigger <code>kswapd</code> to reclaim pooled <code>nvmap</code> pages without root privileges or a reboot. Reading the checkpoint file (<code>dd if=&lt;model.gguf&gt; of=/dev/null bs=4M status=none</code>) drains <code>nvmap_page_pool</code> and restores normal <code>MemAvailable</code> headroom.</li>
+</ul>
+<h2 id="bolt-gemma4">Bolt (<code>gemma4</code>)</h2>
+<p>Bolt keeps saved prefixes in host memory and spills evicted entries to NVMe under an active <code>kv_cache</code>. Four global-attention layers retain every position (<code>8,704</code> bytes each), while twenty sliding-window layers keep only their last <code>512</code> positions (<code>10.6 MiB</code> total). A <code>32,768</code>-token prefix takes ~<code>283 MiB</code> and a <code>4,000</code>-token prefix takes ~<code>46 MB</code>. Every save re-checks free host memory (respecting Linux cgroup limits). The save waits for tight memory to end and resumes after headroom returns.</p>
+<h2 id="flint-apple-silicon-mlx">Flint (Apple Silicon MLX)</h2>
+<p>Flint runs on Apple Silicon MLX (<code>--features native-mlx</code>). Full-attention KV planes grow dynamically with use: they start from the prompt length rounded up and double as the conversation grows, up to <code>32,768</code> tokens. Sliding-window layers clamp to a <code>513</code>-token ring.</p>
+<h2 id="nemotron-35-super">Nemotron 3.5 Super</h2>
+<p>The NVFP4 safetensors checkpoint stays on local disk and streams on demand. Startup plans host memory for dense weights, Mamba/attention session state, <code>cache_entries</code> decoded expert tensors, and working buffers, alongside GPU memory for CUDA buffers. Without <code>cache_entries</code>, the loader sizes the host expert cache to 85% of the cgroup-aware host budget and trims the <code>12 GiB</code> device cache request to fit free VRAM.</p>
+        </article>
+        <nav class="docs-pager" aria-label="Previous and next documentation pages">
+          <a class="docs-pager-link prev" href="/docs/explanation/architecture/"><small>← Previous</small><span>Architecture</span></a><a class="docs-pager-link next" href="/docs/explanation/prefix-reuse/"><small>Next →</small><span>Prefix &amp; state reuse</span></a>
+        </nav>
+      </main>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#what-takes-memory">What takes memory</a></li><li class="toc-top"><a href="#qwen36-kv-cache">Qwen3.6 KV cache</a></li><li class="toc-sub"><a href="#on-apple-silicon-metal-and-mlx">On Apple Silicon (Metal and MLX)</a></li><li class="toc-sub"><a href="#on-nvidia-cuda">On NVIDIA CUDA</a></li><li class="toc-sub"><a href="#progressive-physical-kv-on-constrained-gpus">Progressive physical KV on constrained GPUs</a></li><li class="toc-sub"><a href="#host-ram-cold-kv-attention-experimental-opt-in">Host-RAM cold KV attention (experimental, opt-in)</a></li><li class="toc-sub"><a href="#on-nvidia-jetson-tegra-unified-memory-nvmap_page_pool">On NVIDIA Jetson / Tegra unified memory (nvmap_page_pool)</a></li><li class="toc-top"><a href="#bolt-gemma4">Bolt (gemma4)</a></li><li class="toc-top"><a href="#flint-apple-silicon-mlx">Flint (Apple Silicon MLX)</a></li><li class="toc-top"><a href="#nemotron-35-super">Nemotron 3.5 Super</a></li></ul></aside>
+    </div>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/docs/">Docs</a>
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>
