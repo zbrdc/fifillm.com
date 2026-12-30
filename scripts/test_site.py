@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+"""Unit and Playwright E2E tests for fifillm.com (all fixtures live in temp dirs)."""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import cassette_ctl  # noqa: E402
+
+PROD_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self'; connect-src 'self'; object-src 'none'; "
+    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
+
+
+def make_test_card(
+    name: str = "Unit Test Patch",
+    version: str = "0.2.0",
+    *,
+    dataset_license: str = "Apache-2.0",
+    license_flags: list[str] | None = None,
+) -> dict[str, object]:
+    return {
+        "card_schema": 1,
+        "name": name,
+        "version": version,
+        "specialist_mode": "coding",
+        "capabilities": ["python", "tests"],
+        "base_model": {
+            "arch": "qwen3moe",
+            "source_file_size": 10737418240,
+            "expert_count": 128,
+            "block_count": 40,
+            "model_id": "test-org/test-moe",
+        },
+        "manifest_file": "patch.manifest.json",
+        "manifest_sha256": "a" * 64,
+        "payload_file": "patch.bin",
+        "payload_sha256": "b" * 64,
+        "patch_bytes": 1048576,
+        "modified_tensors": ["blk.0.ffn_gate_exps.weight"],
+        "datasets": [
+            {
+                "name": "test-corpus",
+                "source": "https://example.org/corpus",
+                "license": dataset_license,
+                "split_notes": "train split",
+            }
+        ],
+        "license_flags": license_flags if license_flags is not None else [],
+        "training": {
+            "method": "expert_only",
+            "trainable_scope": ["blk.0.slot.3"],
+            "hyperparams": {},
+        },
+        "evaluation": {
+            "baseline_metrics": {"pass": 0.4},
+            "cassette_metrics": {"pass": 0.5},
+            "general_regressions": {},
+            "mcnemar_p": 0.12,
+            "limitations": ["Small synthetic test card for automated verification."],
+        },
+        "qualification": {
+            "memory_overhead_bytes": 1048576,
+            "swap_ms": None,
+            "revert_ms": None,
+            "concurrent_qualified": False,
+            "worker_mode": "worker_wide",
+        },
+    }
+
+
+def start_csp_server(site_dir: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
+    class CspHandler(http.server.SimpleHTTPRequestHandler):
+        def end_headers(self) -> None:
+            self.send_header("Content-Security-Policy", PROD_CSP)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            super().end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            return
+
+    handler = functools.partial(CspHandler, directory=str(site_dir))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    port = server.server_address[1]
+    return server, f"http://127.0.0.1:{port}"
+
+
+class CassetteCtlUnitTests(unittest.TestCase):
+    def _copy_site_tree(self, tmp: Path) -> Path:
+        repo = tmp / "repo"
+        shutil.copytree(ROOT / "site", repo / "site")
+        (repo / "cassettes").mkdir()
+        cassette_ctl.build_catalog(repo)
+        return repo
+
+    def test_live_repo_has_zero_demo_data_and_validates(self) -> None:
+        cassette_ctl.validate_site(ROOT)
+        catalog = json.loads((ROOT / "site" / "cassettes" / "catalog.json").read_text())
+        self.assertEqual(catalog["schema"], 1)
+        self.assertEqual(catalog["cassettes"], [])
+        sitemap = (ROOT / "site" / "sitemap.xml").read_text()
+        for url in (
+            "https://fifillm.com/",
+            "https://fifillm.com/cassettes/",
+            "https://fifillm.com/about/",
+            "https://fifillm.com/contact/",
+            "https://fifillm.com/privacy/",
+        ):
+            self.assertIn(f"<loc>{url}</loc>", sitemap)
+
+    def test_license_flag_detection(self) -> None:
+        self.assertEqual(
+            cassette_ctl.detect_license_flags(["CC-BY-NC-SA-4.0"]),
+            ["non_commercial", "share_alike"],
+        )
+        self.assertEqual(cassette_ctl.detect_license_flags(["GPL-3.0-only"]), ["copyleft"])
+        self.assertEqual(cassette_ctl.detect_license_flags(["Apache-2.0"]), [])
+
+    def test_add_report_withdraw_remove_lifecycle(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="fifi-ctl-") as td:
+            tmp = Path(td)
+            repo = self._copy_site_tree(tmp)
+            card_path = tmp / "card.json"
+            card_path.write_text(json.dumps(make_test_card()))
+
+            rc = cassette_ctl.main([
+                "--root", str(repo),
+                "add",
+                "--card", str(card_path),
+                "--author", "tester",
+                "--summary", "Automated lifecycle test cassette.",
+                "--specialty", "Coding",
+                "--quantization", "Q4_K_M",
+            ])
+            self.assertEqual(rc, 0)
+            cassette_ctl.validate_site(repo)
+            catalog = json.loads((repo / "site" / "cassettes" / "catalog.json").read_text())
+            self.assertEqual(len(catalog["cassettes"]), 1)
+            slug = catalog["cassettes"][0]["slug"]
+
+            rc = cassette_ctl.main([
+                "--root", str(repo),
+                "add-report", slug,
+                "--reviewer", "rev1",
+                "--verdict", "reproduced",
+                "--summary", "Matched baseline vs cassette.",
+                "--fifi-rev", "deadbeef",
+                "--backend", "cuda",
+                "--device", "RTX 3090",
+            ])
+            self.assertEqual(rc, 0)
+            catalog = json.loads((repo / "site" / "cassettes" / "catalog.json").read_text())
+            self.assertEqual(len(catalog["cassettes"][0]["reports"]), 1)
+
+            rc = cassette_ctl.main(["--root", str(repo), "withdraw", slug, "--reason", "Superseded"])
+            self.assertEqual(rc, 0)
+            catalog = json.loads((repo / "site" / "cassettes" / "catalog.json").read_text())
+            self.assertEqual(catalog["cassettes"][0]["status"], "withdrawn")
+            self.assertEqual(catalog["cassettes"][0]["distribution"], "metadata_only")
+            self.assertIsNone(catalog["cassettes"][0]["download_url"])
+
+            rc = cassette_ctl.main(["--root", str(repo), "remove", slug])
+            self.assertEqual(rc, 0)
+            catalog = json.loads((repo / "site" / "cassettes" / "catalog.json").read_text())
+            self.assertEqual(catalog["cassettes"], [])
+
+    def test_rejects_bad_card_slug_url_and_flags(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="fifi-bad-") as td:
+            tmp = Path(td)
+            repo = self._copy_site_tree(tmp)
+
+            bad_card = make_test_card(dataset_license="CC-BY-NC-4.0", license_flags=[])
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_card_metadata(bad_card)
+
+            bool_schema = make_test_card()
+            bool_schema["card_schema"] = True
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_card_metadata(bool_schema)
+
+            unhashable_flags = make_test_card()
+            unhashable_flags["license_flags"] = [{}]
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_card_metadata(unhashable_flags)
+
+            nul_manifest = make_test_card()
+            nul_manifest["manifest_file"] = "bad\x00.json"
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_card_metadata(nul_manifest)
+
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_slug("foo\n")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_distribution("reviewed_download", "http://insecure.example/x.bin", "published")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_distribution("reviewed_download", "https://user:pw@example.org/x.bin", "published")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_distribution("metadata_only", "https://example.org/x.bin", "published")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_distribution("reviewed_download", None, "withdrawn")
+
+            bad_path = tmp / "bad.json"
+            bad_path.write_text(json.dumps(bad_card))
+            self.assertEqual(
+                cassette_ctl.main([
+                    "--root", str(repo),
+                    "add",
+                    "--card", str(bad_path),
+                    "--author", "tester",
+                    "--summary", "Should fail license flags.",
+                ]),
+                1,
+            )
+
+    def test_rejects_inline_script_data_src_symlink_and_demo_text(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="fifi-guard-") as td:
+            repo = self._copy_site_tree(Path(td))
+            html = repo / "site" / "cassettes" / "index.html"
+            orig = html.read_text()
+
+            html.write_text(orig + "<script>alert(1)</script>")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_site(repo)
+
+            html.write_text(orig + '<script data-src="x.js">alert(1)</script>')
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_site(repo)
+
+            html.write_text(orig + "<!-- Kernel Lab -->")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_site(repo)
+
+            html.write_text(orig)
+            link = repo / "site" / "evil-link"
+            link.symlink_to("/etc/hosts")
+            with self.assertRaises(cassette_ctl.SiteError):
+                cassette_ctl.validate_site(repo)
+
+
+class BrowserE2ETests(unittest.TestCase):
+    def test_all_pages_seo_and_empty_site_under_strict_csp(self) -> None:
+        server, base_url = start_csp_server(ROOT / "site")
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                for width, height in ((1440, 900), (390, 844)):
+                    page = browser.new_page(viewport={"width": width, "height": height})
+                    errors: list[str] = []
+                    page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                    page.on(
+                        "console",
+                        lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                        if msg.type == "error"
+                        else None,
+                    )
+
+                    for route, expected_canonical in (
+                        ("/", "https://fifillm.com/"),
+                        ("/cassettes/", "https://fifillm.com/cassettes/"),
+                        ("/about/", "https://fifillm.com/about/"),
+                        ("/contact/", "https://fifillm.com/contact/"),
+                        ("/privacy/", "https://fifillm.com/privacy/"),
+                    ):
+                        page.goto(f"{base_url}{route}", wait_until="networkidle")
+                        canonical = page.locator('link[rel="canonical"]').get_attribute("href")
+                        self.assertEqual(canonical, expected_canonical)
+                        self.assertTrue(page.locator('meta[property="og:image"]').get_attribute("content"))
+                        ld_text = page.locator('script[type="application/ld+json"]').text_content() or ""
+                        json.loads(ld_text)
+                        self.assertIn("© 2026 Dan Campos", page.inner_text("footer"))
+                        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+                        self.assertFalse(overflow, f"horizontal overflow on {route} at {width}x{height}")
+
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    self.assertNotIn("fictional", page.inner_text("body").lower())
+                    self.assertNotIn("demo library", page.inner_text("body").lower())
+                    page.locator('#platforms button[data-host="nvidia"]').click()
+                    self.assertIn("native-cuda", page.inner_text("#code"))
+
+                    page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
+                    self.assertTrue(page.locator("#empty-catalog").is_visible())
+                    self.assertIn("No cassettes published yet", page.inner_text("#empty-catalog"))
+                    self.assertFalse(page.locator("#controls").is_visible())
+
+                    with tempfile.TemporaryDirectory(prefix="fifi-card-") as td:
+                        bad_file = Path(td) / "bad.json"
+                        bad_file.write_text(json.dumps(make_test_card(dataset_license="CC-BY-NC-4.0", license_flags=[])))
+                        good_file = Path(td) / "good.json"
+                        good_file.write_text(json.dumps(make_test_card(name="Local Check Card")))
+
+                        page.locator("#empty-preview-btn").click()
+                        page.locator("#card-file").set_input_files(str(bad_file))
+                        page.wait_for_selector(".validation-list")
+                        self.assertIn("non_commercial", page.inner_text("#preview-output"))
+
+                        page.locator("#card-file").set_input_files(str(good_file))
+                        page.wait_for_timeout(150)
+                        self.assertIn("Valid v1 card metadata", page.inner_text("#preview-output"))
+                        self.assertIn("Local Check Card", page.inner_text("#preview-output"))
+                        page.locator("#modal-close").click()
+
+                    self.assertEqual(errors, [], f"errors at {width}x{height}: {errors}")
+                    page.close()
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_populated_temp_catalog_interactions_and_xss_escape(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="fifi-pop-") as td:
+            tmp = Path(td)
+            repo = tmp / "repo"
+            shutil.copytree(ROOT / "site", repo / "site")
+            (repo / "cassettes").mkdir()
+
+            card1 = tmp / "c1.json"
+            c1 = make_test_card(name="Safe <img src=x onerror=alert(1)>", version="1.0.0")
+            c1["manifest_file"] = "weird'name.json"
+            card1.write_text(json.dumps(c1))
+            card2 = tmp / "c2.json"
+            card2.write_text(json.dumps(make_test_card(name="Withdrawn Patch", version="0.1.0")))
+
+            self.assertEqual(
+                cassette_ctl.main([
+                    "--root", str(repo), "add",
+                    "--card", str(card1),
+                    "--slug", "safe-patch",
+                    "--author", "alice",
+                    "--summary", "Tests escaping and reviewed download.",
+                    "--specialty", "CUDA",
+                    "--distribution", "reviewed_download",
+                    "--download-url", "https://example.org/safe.bin",
+                ]),
+                0,
+            )
+            self.assertEqual(
+                cassette_ctl.main([
+                    "--root", str(repo), "add-report", "safe-patch",
+                    "--reviewer", "bob",
+                    "--verdict", "reproduced",
+                    "--summary", "Clean reproduction.",
+                    "--fifi-rev", "abc1234",
+                    "--backend", "cuda",
+                    "--device", "RTX 3090",
+                ]),
+                0,
+            )
+            self.assertEqual(
+                cassette_ctl.main([
+                    "--root", str(repo), "add",
+                    "--card", str(card2),
+                    "--slug", "old-patch",
+                    "--author", "carol",
+                    "--summary", "Legacy patch.",
+                    "--specialty", "Reasoning",
+                ]),
+                0,
+            )
+            self.assertEqual(
+                cassette_ctl.main(["--root", str(repo), "withdraw", "old-patch", "--reason", "Superseded by safe-patch"]),
+                0,
+            )
+
+            server, base_url = start_csp_server(repo / "site")
+            try:
+                with sync_playwright() as p:
+                    browser = p.chromium.launch()
+                    page = browser.new_page(viewport={"width": 1280, "height": 900})
+                    errors: list[str] = []
+                    page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
+                    page.on(
+                        "console",
+                        lambda msg: errors.append(f"console.{msg.type}: {msg.text}")
+                        if msg.type == "error"
+                        else None,
+                    )
+
+                    page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
+                    self.assertTrue(page.locator("#controls").is_visible())
+                    self.assertFalse(page.locator("#empty-catalog").is_visible())
+                    self.assertIn("Explore / 2 results", page.text_content("#count") or "")
+                    self.assertEqual(page.locator("#grid img").count(), 0)
+
+                    page.select_option("#filter-skill", "CUDA")
+                    self.assertIn("Explore / 1 result", page.text_content("#count") or "")
+                    page.locator('[data-save-slug="safe-patch"]').click()
+
+                    page.reload(wait_until="networkidle")
+                    page.locator("#saved-tab").click()
+                    self.assertIn("Saved / 1 result", page.text_content("#count") or "")
+
+                    page.locator('[data-open-slug="safe-patch"]').click()
+                    self.assertIn("Clean reproduction.", page.inner_text("#modal-body"))
+                    self.assertIn("'weird'\\''name.json'", page.inner_text("#release-cmd"))
+                    self.assertEqual(
+                        page.locator("#modal-body a.download-btn").get_attribute("href"),
+                        "https://example.org/safe.bin",
+                    )
+                    page.locator("#modal-close").click()
+
+                    page.locator("#browse-tab").click()
+                    page.locator('[data-open-slug="old-patch"]').click()
+                    self.assertIn("Withdrawn release.", page.inner_text("#modal-body"))
+                    self.assertIn("Superseded by safe-patch", page.inner_text("#modal-body"))
+                    page.locator("#modal-close").click()
+
+                    self.assertEqual(errors, [], f"browser errors: {errors}")
+                    browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

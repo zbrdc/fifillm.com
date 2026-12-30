@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "slug": "<lowercase-slug>",
+  "author": "<maintainer-handle>",
+  "summary": "<one or two sentences describing what this cassette changes>",
+  "specialty": "<e.g. Coding, Reasoning, CUDA>",
+  "base_label": "<optional human-readable model label>",
+  "base_revision": "<optional exact base build or commit hash; omit if unknown>",
+  "quantization": "<optional quantization label, e.g. Q4_K_M; omit if unknown>",
+  "shard_layout": "<optional shard layout description; omit if unknown>",
+  "tags": [],
+  "distribution": "metadata_only",
+  "download_url": null,
+  "status": "published",
+  "withdrawn_reason": null,
+  "withdrawn_at": null,
+  "published_at": "<ISO-8601 UTC timestamp, e.g. 2026-12-30T00:00:00Z>",
+  "code": "<optional short label code, e.g. F-01>",
+  "accent": "<optional hex color, e.g. #79356e>",
+  "bg": "<optional hex color, e.g. #ead8e7>"
+}

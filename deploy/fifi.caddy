@@ -1,0 +1,21 @@
+# fifi public website and cassette library
+fifillm.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	}
+	@static_assets path *.css *.js *.svg *.png *.xml *.txt
+	header @static_assets Cache-Control "public, max-age=86400"
+	@pages path / /cassettes/ /about/ /privacy/ /cassettes/catalog.json
+	header @pages Cache-Control "public, max-age=300, must-revalidate"
+	reverse_proxy fifi-static:8080
+}
+
+www.fifillm.com, fifillm.si, www.fifillm.si {
+	redir https://fifillm.com{uri} permanent
+}

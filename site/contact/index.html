@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact &amp; Support — fifi Local Inference &amp; fifillm.com</title>
+    <meta
+      name="description"
+      content="Contact the fifi project, report inference engine bugs with a diagnostic bundle, or submit updates to fifillm.com and the Cassette Library via GitHub."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/contact/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Contact &amp; Support — fifi">
+    <meta
+      property="og:description"
+      content="Report inference engine bugs with a diagnostic bundle or submit updates to fifillm.com and the Cassette Library via GitHub."
+    >
+    <meta property="og:url" content="https://fifillm.com/contact/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Contact &amp; Support — fifi">
+    <meta
+      name="twitter:description"
+      content="Report inference engine bugs with a diagnostic bundle or submit updates to fifillm.com and the Cassette Library via GitHub."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ContactPage",
+            "name": "Contact & Support — fifi",
+            "url": "https://fifillm.com/contact/",
+            "description": "Issue trackers, diagnostic bundle guidance, and website contact channels for fifi and fifillm.com.",
+            "inLanguage": "en",
+            "author": {
+              "@type": "Person",
+              "name": "Dan Campos"
+            },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "fifi",
+                "item": "https://fifillm.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Contact",
+                "item": "https://fifillm.com/contact/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/#start">Quick start</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+    </header>
+
+    <main class="prose-page">
+      <section class="prose-hero">
+        <small>Contact &amp; support</small>
+        <h1>Questions, bugs, and <span>catalog updates.</span></h1>
+        <p class="byline">Maintained by <a rel="author" href="/about/">Dan Campos</a> · Updated <time itemprop="datePublished" datetime="2026-12-30">December 30, 2026</time></p>
+        <p>fifi is developed in the open on GitHub. Choose the repository that matches your question so reports reach the right backlog with reproducible details.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Engine bugs &amp; documentation</h2>
+        <p>Open an issue at <a class="link" href="https://github.com/zbrdc/fifi/issues">github.com/zbrdc/fifi/issues ↗</a> for build errors, backend crashes, numerical mismatches, API compatibility questions, or missing model documentation.</p>
+        <ul>
+          <li><strong>Include environment details:</strong> Name the model, checkpoint format, backend (CUDA, Metal, MLX, or CPU), git commit revision, configuration file, and steps to reproduce.</li>
+          <li><strong>Attach a reviewed diagnostic bundle:</strong> Run <code>fifisrv doctor --bundle bundle.json</code> to gather hardware and configuration metadata without reading model weights, prompts, or replies. Review the bundle before uploading it.</li>
+          <li><strong>Check current status first:</strong> The <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/status.md">status matrix ↗</a> notes which features are experimental, unqualified, or disabled by default.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Website &amp; Cassette Library</h2>
+        <p>For broken links, styling fixes, privacy questions, or cassette catalog metadata submissions, open an issue at <a class="link" href="https://github.com/zbrdc/fifillm.com/issues">github.com/zbrdc/fifillm.com/issues ↗</a>.</p>
+        <ul>
+          <li><strong>Submitting a cassette listing:</strong> Validate your v1 <code>card.json</code> metadata locally in the <a class="link" href="/cassettes/">Cassette Library</a> inspector first, and ensure every dataset license flag matches upstream terms.</li>
+          <li><strong>Binary download reviews:</strong> Listings default to metadata-only. Requesting a reviewed download link requires documented redistribution rights for both the original base slices and the replacement slices.</li>
+          <li><strong>Community evaluation reports:</strong> Include the exact <code>fifi</code> commit hash, hardware model, backend, paired baseline results, evaluation dataset details, and any observed regressions.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Scope, security &amp; privacy</h2>
+        <p>Do not post API keys, private source code, session tokens, or sensitive prompts inside public GitHub issues. If you believe you found a security issue affecting local server authentication, path confinement, or catalog validation, share a minimal reproduction without live credentials and note the affected release or commit.</p>
+        <p>See the <a class="link" href="/privacy/">Privacy Policy</a> for details on how this static website handles browser storage, Content Security Policy headers, and transport logs, or visit <a class="link" href="/about/">About fifi</a> for project architecture and licensing notes.</p>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

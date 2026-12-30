@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "reviewer": "<reviewer-handle>",
+  "verdict": "reproduced",
+  "summary": "<paired baseline vs cassette findings>",
+  "fifi_rev": "<git commit sha>",
+  "backend": "<cuda | metal | mlx | cpu>",
+  "device": "<hardware description>",
+  "base_build": "<optional exact base model revision or build>",
+  "regressions": "<optional regressions, truncations, or limitations>",
+  "created_at": "<ISO-8601 UTC timestamp, e.g. 2026-12-30T00:00:00Z>"
+}

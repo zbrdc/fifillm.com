@@ -1,0 +1,16 @@
+services:
+  fifi-static:
+    image: ${CADDY_IMAGE:?Supply the approved Caddy image}
+    restart: unless-stopped
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["caddy", "file-server", "--root", "/srv/fifi", "--listen", ":8080"]
+    volumes:
+      - ./site:/srv/fifi:ro
+    networks: [edge]
+networks:
+  edge:
+    external: true
+    name: seras_default

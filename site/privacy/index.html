@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy Policy — fifi Local Inference &amp; fifillm.com</title>
+    <meta
+      name="description"
+      content="fifillm.com is a static website with zero analytics scripts, zero tracking cookies, browser-local bookmarks, and local-only metadata preview."
+    >
+    <meta name="author" content="Dan Campos">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <link rel="canonical" href="https://fifillm.com/privacy/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="fifi">
+    <meta property="og:title" content="Privacy Policy — fifillm.com">
+    <meta
+      property="og:description"
+      content="Static website with zero analytics scripts, zero tracking cookies, browser-local bookmarks, and local-only metadata preview."
+    >
+    <meta property="og:url" content="https://fifillm.com/privacy/">
+    <meta property="og:image" content="https://fifillm.com/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Privacy Policy — fifillm.com">
+    <meta
+      name="twitter:description"
+      content="Static website with zero analytics scripts, zero tracking cookies, browser-local bookmarks, and local-only metadata preview."
+    >
+    <meta name="twitter:image" content="https://fifillm.com/og-card.png">
+    <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/fifi-logo.svg">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "Privacy Policy — fifillm.com",
+            "url": "https://fifillm.com/privacy/",
+            "description": "Privacy practices for the static fifillm.com website and the local fifi inference engine.",
+            "inLanguage": "en",
+            "author": {
+              "@type": "Person",
+              "name": "Dan Campos"
+            },
+            "datePublished": "2026-12-30",
+            "dateModified": "2026-12-30"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "fifi",
+                "item": "https://fifillm.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Privacy",
+                "item": "https://fifillm.com/privacy/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/fifi-logo.svg" alt="fifi home" width="89" height="45"></a>
+      <nav aria-label="Primary">
+        <a href="/#models">Models</a>
+        <a href="/#start">Quick start</a>
+        <a href="/cassettes/">Cassettes</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="btn" href="https://github.com/zbrdc/fifi">GitHub ↗</a>
+    </header>
+
+    <main class="prose-page">
+      <section class="prose-hero">
+        <small>Privacy policy</small>
+        <h1>Simple, local-first <span>privacy.</span></h1>
+        <p class="byline">Published by <a rel="author" href="/about/">Dan Campos</a> · Updated <time itemprop="datePublished" datetime="2026-12-30">December 30, 2026</time></p>
+        <p><code>fifillm.com</code> is a static website. It does not run advertising scripts, third-party analytics, user accounts, or tracking cookies.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>What happens in your browser</h2>
+        <ul>
+          <li><strong>Saved cassette bookmarks:</strong> When you bookmark a release in the Cassette Library, the slug is saved in your browser's <code>localStorage</code> under <code>fifi.cassettes.saved.v1</code>. You can clear saved slugs anytime from the library or through your browser site-data settings. Nothing is sent to a server.</li>
+          <li><strong>Local metadata preview:</strong> Choosing a JSON file in the Cassette Library inspector parses and validates it inside your browser tab using standard JavaScript APIs. The file is never uploaded, stored on a remote host, or shared with third parties.</li>
+          <li><strong>Content Security Policy:</strong> The server sends a strict Content Security Policy restricting scripts, styles, images, and network connections to <code>'self'</code>. It also disables frames, embedded objects, form submissions, and cross-origin asset loading.</li>
+          <li><strong>No cookies or fingerprinting:</strong> Pages do not set browser cookies, load external web fonts, embed third-party widgets, or collect behavioral telemetry across visits.</li>
+        </ul>
+      </section>
+
+      <section class="prose-section">
+        <h2>Server &amp; transport logs</h2>
+        <p>Like any HTTPS website, the web server handling requests for <code>fifillm.com</code> (and permanent redirects from <code>www.fifillm.com</code>, <code>fifillm.si</code>, and <code>www.fifillm.si</code>) processes standard connection metadata such as IP address, timestamp, requested path, HTTP status code, and user agent in order to deliver static files, prevent abuse, and renew TLS certificates.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>The local fifi engine</h2>
+        <p>When you build and run <code>fifisrv</code> on your own machine, prompts, tokens, KV caches, and model outputs remain on your local hardware and loopback interface by default. Diagnostic bundles created with <code>fifisrv doctor --bundle</code> exclude prompt text, replies, and model weight bytes so you can inspect them before sharing. If you connect external editors, extensions, or third-party model registries such as Hugging Face, review the privacy policies of those tools separately.</p>
+      </section>
+
+      <section class="prose-section">
+        <h2>Questions &amp; external links</h2>
+        <p>Links to GitHub, Hugging Face, and upstream project repositories lead to external sites governed by their own privacy policies and terms. For privacy questions regarding <code>fifillm.com</code> or requests to update public catalog metadata, visit the <a class="link" href="/contact/">Contact page</a> or open an issue at <a class="link" href="https://github.com/zbrdc/fifillm.com/issues">github.com/zbrdc/fifillm.com/issues ↗</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <img src="/fifi-logo.svg" alt="fifi" width="80" height="40">
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/cassettes/">Cassettes</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <span class="credit">© 2026 Dan Campos</span>
+    </footer>
+  </body>
+</html>

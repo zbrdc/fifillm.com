@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+.pytest_cache/
+website.sha256
+site-stage.tar.gz
