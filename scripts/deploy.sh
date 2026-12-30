@@ -138,6 +138,7 @@ check_hash() {
 check_hash "/" "/opt/fifi/site/index.html"
 check_hash "/styles.css" "/opt/fifi/site/styles.css"
 check_hash "/app.js" "/opt/fifi/site/app.js"
+check_hash "/analytics.js" "/opt/fifi/site/analytics.js"
 check_hash "/theme.js" "/opt/fifi/site/theme.js"
 check_hash "/fifi-logo.svg" "/opt/fifi/site/fifi-logo.svg"
 check_hash "/og-card.png" "/opt/fifi/site/og-card.png"
@@ -163,6 +164,7 @@ SH
 echo "Verifying public HTTPS endpoints..."
 for url in \
   https://fifillm.com/ \
+  https://fifillm.com/analytics.js \
   https://fifillm.com/theme.js \
   https://fifillm.com/cassettes/ \
   https://fifillm.com/cassettes/catalog.json \

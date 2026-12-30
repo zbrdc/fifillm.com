@@ -20,10 +20,26 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cassette_ctl  # noqa: E402
 
 PROD_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; "
-    "img-src 'self'; connect-src 'self'; object-src 'none'; "
-    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "default-src 'self'; script-src 'self' https://www.googletagmanager.com; "
+    "style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; "
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
+    "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
+GA_MEASUREMENT_ID = "G-M5EQJ1ZFLM"
+
+
+def stub_ga_routes(target: object) -> None:
+    """Keep Playwright tests deterministic and never send synthetic traffic to live GA4."""
+
+    def handle_gtag(route: object) -> None:
+        route.fulfill(status=200, content_type="application/javascript", body="")
+
+    def handle_collect(route: object) -> None:
+        route.fulfill(status=204, body="")
+
+    target.route("https://www.googletagmanager.com/**", handle_gtag)
+    target.route("https://*.google-analytics.com/**", handle_collect)
+    target.route("https://*.analytics.google.com/**", handle_collect)
 
 
 def make_test_card(
@@ -127,6 +143,28 @@ class CassetteCtlUnitTests(unittest.TestCase):
         self.assertTrue((ROOT / "site" / ".well-known" / "security.txt").is_file())
         self.assertTrue((ROOT / "site" / "llms.txt").is_file())
         self.assertTrue((ROOT / "site" / "404.html").is_file())
+        self.assertTrue((ROOT / "site" / "analytics.js").is_file())
+
+    def test_ga4_tag_present_on_all_pages(self) -> None:
+        expected_gtag = f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>'
+        expected_local = '<script src="/analytics.js" defer></script>'
+        for rel in (
+            "index.html",
+            "cassettes/index.html",
+            "about/index.html",
+            "contact/index.html",
+            "privacy/index.html",
+            "404.html",
+        ):
+            html = (ROOT / "site" / rel).read_text(encoding="utf-8")
+            self.assertIn(expected_gtag, html, rel)
+            self.assertIn(expected_local, html, rel)
+        analytics_js = (ROOT / "site" / "analytics.js").read_text(encoding="utf-8")
+        self.assertIn(GA_MEASUREMENT_ID, analytics_js)
+        self.assertIn('window.location.hostname !== "fifillm.com"', analytics_js)
+        privacy = (ROOT / "site" / "privacy" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Google Analytics 4", privacy)
+        self.assertIn(GA_MEASUREMENT_ID, privacy)
 
     def test_license_flag_detection(self) -> None:
         self.assertEqual(
@@ -265,6 +303,7 @@ class BrowserE2ETests(unittest.TestCase):
                 browser = p.chromium.launch()
                 for width, height in ((1440, 900), (390, 844)):
                     page = browser.new_page(viewport={"width": width, "height": height})
+                    stub_ga_routes(page)
                     errors: list[str] = []
                     page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
                     page.on(
@@ -386,6 +425,7 @@ class BrowserE2ETests(unittest.TestCase):
                 with sync_playwright() as p:
                     browser = p.chromium.launch()
                     page = browser.new_page(viewport={"width": 1280, "height": 900})
+                    stub_ga_routes(page)
                     errors: list[str] = []
                     page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
                     page.on(
@@ -465,6 +505,7 @@ class BrowserE2ETests(unittest.TestCase):
                             color_scheme="dark",
                         )
                         page = context.new_page()
+                        stub_ga_routes(page)
                         errors: list[str] = []
                         page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
                         page.on(
@@ -503,6 +544,7 @@ class BrowserE2ETests(unittest.TestCase):
                     # 2. Manual toggle persists across reloads and navigation.
                     light_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light")
                     page = light_ctx.new_page()
+                    stub_ga_routes(page)
                     errors = []
                     page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
                     page.on(

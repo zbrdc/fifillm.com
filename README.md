@@ -5,7 +5,7 @@ Canonical source for [fifillm.com](https://fifillm.com/) and the [fifi Cassette 
 ## Layout
 
 - `site/` — Static files deployed verbatim to `seras:/opt/fifi/site`.
-  - `index.html`, `styles.css`, `app.js`, `theme.js`, `fifi-logo.svg` — Main fifi website.
+  - `index.html`, `styles.css`, `app.js`, `analytics.js`, `theme.js`, `fifi-logo.svg` — Main fifi website.
   - `cassettes/index.html`, `styles.css`, `app.js` — Data-driven Cassette Library (zero demo data).
   - `cassettes/catalog.json` — Generated catalog consumed by the Cassette Library. Do not edit by hand.
   - `about/`, `privacy/` — Project overview and privacy policy pages.
@@ -82,4 +82,4 @@ python3 scripts/test_site.py
 ./scripts/deploy.sh
 ```
 
-See [deploy/fifi.caddy](deploy/fifi.caddy) for the required Caddy CSP headers (`script-src 'self'`, `connect-src 'self'`). When updating `/opt/seras/caddy/Caddyfile` on the VPS, always overwrite the file in place (`cat file > /opt/seras/caddy/Caddyfile`) to preserve the Docker bind-mount inode, validate with `seras-caddy-1`, reload, and verify `https://seras.tv/`.
+See [deploy/fifi.caddy](deploy/fifi.caddy) for the required Caddy CSP headers (`script-src 'self' https://www.googletagmanager.com`, `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`, zero inline scripts). When updating `/opt/seras/caddy/Caddyfile` on the VPS, always overwrite the file in place (`cat file > /opt/seras/caddy/Caddyfile`) to preserve the Docker bind-mount inode, validate with `seras-caddy-1`, reload, and verify `https://seras.tv/`.
