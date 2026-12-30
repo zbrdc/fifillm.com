@@ -147,13 +147,13 @@
       <rect x="14" y="13" width="292" height="137" rx="9" fill="#faf3df"/>
       <path fill="${accent}" d="M14 60H306V132H14Z"/>
       <path stroke="#33342f" stroke-width="4" d="M14 111H306 M14 120H306"/>
-      <text x="26" y="46" fill="#1a1b19" font-family="Arial" font-size="25" font-weight="bold" letter-spacing="-1">${escapeHtml(title)}</text>
-      <text x="290" y="43" fill="#1a1b19" text-anchor="end" font-family="monospace" font-size="14">${escapeHtml(code)}</text>
+      <text x="26" y="46" fill="#1a1b19" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="25" font-weight="600" letter-spacing="-0.5">${escapeHtml(title)}</text>
+      <text x="290" y="43" fill="#1a1b19" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14">${escapeHtml(code)}</text>
       <rect x="60" y="68" width="200" height="58" rx="27" fill="#363632" stroke="#191915" stroke-width="3"/>
       <rect x="122" y="81" width="76" height="32" rx="4" fill="#171714"/>
       <path d="M146 84Q151 97 146 110H181Q177 97 181 84" fill="#cac6b9"/>
       ${reel(91)}${reel(229)}
-      <text x="24" y="145" fill="#1a1b19" font-family="monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
+      <text x="24" y="145" fill="#1a1b19" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
       <text x="290" y="145" fill="#1a1b19" text-anchor="end" font-size="12" font-weight="bold">fifi</text>
       <path d="M53 196L65 160H255L267 196Z" fill="#43433d" stroke="#191915" stroke-width="2"/>
       ${holes}${screws}

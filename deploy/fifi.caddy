@@ -9,7 +9,7 @@ fifillm.com {
 		Permissions-Policy "camera=(), geolocation=(), microphone=()"
 		Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 	}
-	@static_assets path *.css *.js *.svg *.png *.xml *.txt
+	@static_assets path *.css *.js *.svg *.png *.xml *.txt *.woff2
 	header @static_assets Cache-Control "public, max-age=86400"
 	@pages path / /cassettes/ /about/ /contact/ /privacy/ /tools/ /tools/vram-calculator/ /tools/gguf-inspector/ /guides/ /guides/cuda-oom-and-vram/ /guides/kv-cache-and-prefix-reuse/ /guides/gguf-and-quantization/ /guides/local-openai-coding-clients/ /cassettes/catalog.json
 	header @pages Cache-Control "public, max-age=300, must-revalidate"
