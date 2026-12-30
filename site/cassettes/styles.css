@@ -698,10 +698,6 @@ li {
   footer {
     display: block;
   }
-
-  footer p {
-    margin: 10px 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
