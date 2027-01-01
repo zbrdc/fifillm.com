@@ -162,7 +162,8 @@ if (C) {
     updateBar(weightBytes, kvBytes, reserveBytes, vramBytes);
 
     const alt = altKvOption(weightBytes, reserveBytes, vramBytes, perTokenBytes8, perTokenBytes16, ctx, sessions);
-    const verdict = vramVerdict(headroomBytes, placement, spanning, alt);
+    const vramHeadroomBytes = Math.max(0, vramBytes - reserveBytes) - placement.vram;
+    const verdict = vramVerdict(headroomBytes, placement, spanning, alt, vramHeadroomBytes);
     out.verdict.className = `verdict ${verdict.cls}`;
     out.verdict.textContent = verdict.text;
     if (elAdvSummary) {

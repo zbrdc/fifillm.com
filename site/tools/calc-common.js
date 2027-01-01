@@ -115,7 +115,7 @@ function fifiPlaceTiers(input) {
   };
 }
 
-function fifiVramVerdict(headroomBytes, placement, span, alt) {
+function fifiVramVerdict(headroomBytes, placement, span, alt, vramHeadroomBytes) {
   if (span && placement.limitingTier) {
     return { cls: "verdict-over", text: `Over by ${fifiFmtGiB(placement.unplaced)} — ${placement.limitingTier} is full. Lower context, use a smaller quantization, or add capacity.` };
   }
@@ -123,6 +123,9 @@ function fifiVramVerdict(headroomBytes, placement, span, alt) {
     return { cls: "verdict-warn", text: "KV spills to host RAM; dense weights stay in VRAM. Use a smaller quant or MoE checkpoint to reduce VRAM." };
   }
   if (span) {
+    if (!placement.activeSpill) {
+      return { cls: "verdict-ok", text: `Fits entirely in VRAM — no streaming needed (${fifiFmtGiB(vramHeadroomBytes)} headroom).` };
+    }
     const where = placement.nvme > 0 ? "RAM and NVMe" : "pinned host RAM";
     return { cls: "verdict-ok", text: `Fits with VMM streaming: ${fifiFmtGiB(placement.ram + placement.nvme)} of cold experts/KV in ${where}. Expect slower decode than all-hot VRAM.` };
   }
