@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Benchmarks — fifi Docs">
     <meta name="twitter:description" content="This page reports what fifisrv delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -124,7 +124,7 @@
         </div>
         <article class="docs-article">
           <h1 id="benchmarks">Benchmarks</h1>
-<p>This page reports what <code>fifisrv</code> delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run records are not in this repository. Thus no figure here is independently verified from raw records. Fourteen figures in eight rows of the earlier version of this page have no measurement record in the source repository. Those cells now read unverified and await a measurement. The measurement tables kept with the charts and benchmark scripts supply the rest, except eight figures that appear only in a document. Those eight appear in an earlier qualification report, a planning note, or the context limit recorded in <code>models.md</code>. Run-to-run variance on these hosts is about 4%, so treat smaller differences as noise.</p>
+<p>This page reports what <code>fifisrv</code> delivers on tested hardware. The project measured these figures on 2 December 2026 and reported them then. The raw per-run records are not in this repository. Thus no figure here is independently verified from raw records. Fourteen figures in eight rows of the earlier version of this page have no measurement record in the source repository. Those cells now read unverified and await a measurement. The measurement tables kept with the charts and benchmark scripts supply the rest, except seven figures that appear only in a document. Those seven appear in an earlier qualification report, a planning note, or a context limit recorded in <code>models.md</code>. Run-to-run variance on these hosts is about 4%, so treat smaller differences as noise.</p>
 <p>This page groups its sections by capability: prompt reading and token generation, context capacity, state reuse across turns, concurrent requests, memory, and numerical quality. Each section names the model, the weights, the hardware and the conditions of its runs. Model switching has no published measurement on this page. See <a href="/docs/how-to/single-gpu-residency/">Share one GPU across multiple models</a>.</p>
 <h2 id="at-a-glance">At a glance</h2>
 <p>On one RTX 3090 (24 GB), <code>Qwen3.6-35B-A3B</code> with <code>Q4_K_M</code> weights and fifi's default 8-bit KV cache admits 237,778 tokens of context. At 4K it reads a prompt at 6,146 tokens per second. At 128K it reads a prompt at 2,960 tokens per second and generates at 137.3 tokens per second. A second turn in a 32K conversation starts in 0.82 s from NVMe and 0.13 s from RAM. For comparison, a cold read of the prompt takes 8.31 s. A 128K conversation restored after a full server restart starts in 1.31 s.</p>

@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Diagnostics: doctor, check, and the support bundle — fifi Docs">
     <meta name="twitter:description" content="Use these commands to diagnose why fifi will not run, before or after a failure. None loads model weights, starts a server, or touches the network.">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -186,9 +186,10 @@ prints it only with <code>FIFI_CAPABILITY_RECORD</code> set to <code>1</code>, <
   selected GGUF and the estimate uses its byte count. Exit 0 reports a servable
   model.</li>
 <li><code>config validate &lt;path&gt; [--json]</code> — the same startup preflight as
-  <code>--check-config</code>, run against a file: JSON syntax, schema bounds, loopback
-  listen address, <code>api_key_env</code> and <code>tenant_keys_env</code> presence, <code>web_dir/index.html</code>,
-  and the model and tokenizer directories. It does not touch GPUs or bind a port.
+  <code>--check-config</code>, run against a file: JSON syntax, schema bounds, the listen
+  address rule, <code>api_key_env</code> and <code>tenant_keys_env</code> presence, <code>web_dir/index.html</code>,
+  and the model and tokenizer directories. A non-loopback <code>listen</code> needs <code>allow_lan</code>.
+  It does not touch GPUs or bind a port.
   Exit 0 reports a configuration that would start.</li>
 <li><code>config effective</code> — the resolved configuration with the origin of every
   value (<code>config file</code>, <code>environment</code>, <code>derived</code>, <code>default</code>, or

@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Run Flint — fifi Docs">
     <meta name="twitter:description" content="Flint (including Flint v1.1) is a mixture-of-experts model with 39.8B parameters, 2.5B of them active per token. fifi serves Flint GGUF checkpoints natively…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -143,6 +143,7 @@ fifi serves Flint GGUF checkpoints natively on NVIDIA CUDA (<code>--features nat
 <p><code>sh
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv serve --model /path/to/flint-v1.1-UD-Q4_K_XL.gguf --context 65536</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require the key. The <code>ENGINESRV_API_KEY</code> line applies to that case only.</p>
 <p>Or write a JSON config file with explicit paths (optional <code>kv_cache</code> enables Honeycomb disk persistence across restarts):</p>
 <p><code>json
    {
@@ -203,6 +204,7 @@ The int4 safetensors checkpoint is 22.6 GB.</p>
 <p><code>sh
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv --config flint.json</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require this key.</p>
 <p>The MLX default context limit is 32,768 tokens. Set <code>FIFI_FLINT_MLX_CONTEXT_LIMIT</code> to any capacity in <code>513..=262144</code> that unified memory can admit (for example <code>8192</code> for a tight memory budget, or <code>262144</code> when unified memory admits the model and requested KV capacity). Out-of-range or un-admittable settings refuse startup explicitly.
 Experimental MLX conversation prefix reuse remains opt-in via <code>"prefix_reuse": true</code> and <code>FIFI_FLINT_PREFIX_REUSE=1</code>. Its incremental <code>PageChunk</code> disk persistence (qualified up to 256K on Apple Silicon unified memory) opts in through <code>FIFI_KV_CACHE=1</code> or <code>FIFI_KV_CACHE_DIR</code> rather than the <code>kv_cache</code> configuration key; <code>FIFI_MLX_CANONICAL_SNAPSHOT=0</code> rolls back canonical snapshots.</p>
 <h2 id="see-also">See also</h2>

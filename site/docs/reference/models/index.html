@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Models — fifi Docs">
     <meta name="twitter:description" content="The table lists the family ids this build accepts. Inkling 2 Mini has two entries, inkling2_mini and inkling2_loop . qwen is accepted as an alias of the…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -260,7 +260,7 @@
 <p>See <a href="/docs/how-to/serve-a-model/">Serve a model without a config file</a> for CLI auto-detection rules and <a href="/docs/explanation/status/">Current status</a> for how far each model is qualified. The table's qualification words (<code>merged</code>, <code>measured</code>, <code>qualified</code>, <code>enabled by default</code>) name how far each model is qualified.</p>
 <p>On CUDA (and Apple Silicon Metal), any valid <code>.gguf</code> quantization of <code>Qwen3.6-35B-A3B</code> in <code>model_dir</code> serves (<code>Q36_ALLOW_UNPINNED_GGUF=0</code> restricts startup to the pinned <code>Q4_K_M</code> file). For a directory with multiple <code>.gguf</code> files, the loader picks the pinned <code>Q4_K_M</code> file. In its absence, it picks the largest valid file. To bind CUDA startup to an exact SHA-256 file digest, set <a href="/docs/reference/configuration/#gguf-content-pinning-cuda"><code>qwen36.gguf_sha256</code></a>.</p>
 <h2 id="sensenova-loop">SenseNova-Loop</h2>
-<p>With <code>ENGINESRV_API_KEY</code> set (or using auto-generated <code>loopback-key</code>), run:</p>
+<p>Run:</p>
 <div class="docs-code-block"><pre><code class="language-sh">fifisrv serve --model /path/to/SenseNova-Loop-9B-Q4_K_M.gguf --family sensenova
 </code></pre></div>
 <p>Without <code>FIFI_SENSENOVA_CUDA=1</code>, the experimental CPU reference path serves text up to <code>4,096</code> tokens using the GGUF's embedded tokenizer and chat template. On a <code>native-cuda</code> Linux build, <code>FIFI_SENSENOVA_CUDA=1</code> serves from one GPU up to the checkpoint's trained context (admitted against free VRAM).</p>
@@ -272,6 +272,7 @@ fifisrv decision --model /path/to/model.gguf &lt; request.json
 <p><code>fifisrv serve</code> auto-detects <code>qwen35.decision.type = sensenova-decision</code> and keeps weights warm across requests. <code>POST /v1/decision</code> shares bearer auth, request logging, <code>/metrics</code>, cancellation, and <code>FIFI_TRACE</code> spans with generation routes. Generation routes refuse decision engines with <code>400</code>. <code>POST /v1/decision</code> refuses generation engines with <code>400</code>.</p>
 <p>The request holds a <code>state</code> and a <code>questions</code> object. Each question has a <code>type</code> (<code>choice</code>, <code>noul</code> or <code>score</code>), optional <code>instructions</code>, and <code>criteria</code> in the vendor's format. The reply matches the vendor answer JSON with selected option or score, probabilities, and confidence. Each question runs one whole-sequence pass. Images, videos, assets, and localization questions (<code>bbox</code>, <code>box</code>, <code>temporal_grounding</code>) are refused.</p>
 <p><code>--workers N</code> sets the number of CPU threads on <code>fifisrv decision</code> (default: one per core). On a <code>native-cuda</code> Linux build, both paths run on CUDA device 0 automatically for <code>7,142,027,264</code> weight bytes plus <code>256 MiB</code> activation headroom (<code>7,410,462,720</code> free bytes). <code>DecisionDevice</code> reserves and commits staged weights in <code>ResourceLedger</code>. Serving falls back to CPU on automatic memory or backend refusal. Pass <code>--device cpu</code> or <code>FIFI_SENSENOVA_DECISION_CUDA=0</code> to keep the trunk on the host. Pass <code>--device cuda</code> or <code>FIFI_SENSENOVA_DECISION_CUDA=1</code> to force the CUDA device without fallback. A build without <code>native-cuda</code> refuses <code>--device cuda</code> and the value <code>1</code>.</p>
+<p>On the device trunks, CUDA and Metal, each question's rendered prompt takes at most <code>32,768</code> tokens. <code>MAX_BATCH_TOKENS</code> is the smaller of the attention row cap and the dense GEMV activation row cap (<code>engine/src/family/qwen/sensenova/decision_device.rs</code>, <code>decision_metal.rs</code>). Both caps are <code>32,768</code>. Each trunk refuses a longer prompt before it gathers embedding rows or allocates a device buffer. The refusal is 400 <code>bad_request</code>. CUDA says <code>sensenova-decision: the device trunk takes at most 32768 tokens in one pass and this prompt has N. Use host CPU mode (FIFI_SENSENOVA_DECISION_CUDA=0 or --device cpu) for the model's full context</code>. Metal says <code>sensenova-decision metal: prompt length N outside 1..=32768</code>. Automatic mode does not fall back to the CPU on this refusal: the record shows the 400 reaching the client. The checkpoint declares <code>qwen35.context_length = 262,144</code>. Host CPU mode serves that context, with no cap. The time at that length has no measurement. The 256K qualification measured the cap on the RTX 3090 host (driver <code>580.159.03</code>, binary <code>3fa225768c</code>, wave 5, <code>results/sdec-smoke/record.json</code>). The trunk refused a prompt of <code>32,783</code> rendered tokens. It served prompts of <code>32,747</code> and <code>32,698</code> tokens, and the single-needle choice and both <code>noul</code> probes passed.</p>
 <p>On the Jetson AGX Xavier, <code>fifisrv decision</code> (<code>efac7b3ede</code>) answered the three vendor text examples in 14 s, 23 s, and 22 s on the device. The same binary took 49 s, 148 s, and 142 s on the CPU. The device answers agree with the CPU answers to within 5.1e-8.</p>
 <p>On an Apple silicon <code>native-metal</code> build, both paths run on Metal automatically for <code>7,142,027,264</code> weight bytes plus <code>256 MiB</code> activation headroom (<code>7,410,462,720</code> free bytes). <code>DecisionMetal</code> reserves and commits staged weights in <code>ResourceLedger</code>. Serving falls back to CPU on automatic memory or backend refusal. Pass <code>--device cpu</code> or <code>FIFI_SENSENOVA_DECISION_METAL=0</code> to keep the trunk on the host. Pass <code>--device metal</code> or <code>FIFI_SENSENOVA_DECISION_METAL=1</code> to force Metal without fallback. A build without Apple silicon <code>native-metal</code> refuses <code>--device metal</code> and the value <code>1</code>.</p>
 <p>On an Apple silicon Mac (<code>d60308b425</code>), <code>fifisrv decision</code> answered the three vendor text examples in 3.431 s, 7.283 s, and 3.272 s on Metal. The same binary took 11.151 s, 33.445 s, and 12.532 s on the CPU (3.25x, 4.59x, and 3.83x). Metal answers match CPU within 6.736e-7, and <code>FIFI_SENSENOVA_DECISION_METAL=0</code> matches CPU (<code>0.0</code>). Warm <code>POST /v1/decision</code> means were 2.114 s, 6.397 s, and 2.368 s (<code>0.0</code> gap vs one-shot). Cold load finished in 0.989 s, and <code>SIGTERM</code> exited 0 in 0.089 s. The 3-question batch test matched single passes (<code>6411.8 ms</code> batch vs <code>6444.7 ms</code> single sum, 1.005x).</p>
@@ -394,6 +395,11 @@ fifisrv decision --model /path/to/model.gguf &lt; request.json
 <td><code>4,096</code> (CPU), <code>262,144</code> trained (CUDA)</td>
 </tr>
 <tr>
+<td>SenseNova-Decision, CUDA / Metal (device trunk)</td>
+<td class="align-right">Device trunk in automatic mode. Host CPU when forced, when the trunk is unqualified, or when its open fails for memory or backend reasons</td>
+<td><code>32,768</code> per question (<code>MAX_BATCH_TOKENS</code>). The refusal gets no automatic fallback. Host CPU mode serves <code>262,144</code>. The time at that length has no measurement</td>
+</tr>
+<tr>
 <td>NemoChonk Nano (<code>nemochonk</code>), GGUF CUDA / host CPU or checkpoint host CPU</td>
 <td class="align-right"><code>max_position_embeddings</code> from checkpoint <code>params.json</code> or <code>nemochonk.context_length</code> from GGUF (<code>1,048,576</code> for the pinned preview)</td>
 <td><code>1,048,576</code> declared, not qualified</td>
@@ -474,6 +480,39 @@ fifisrv decision --model /path/to/model.gguf &lt; request.json
 </tr>
 </tbody>
 </table></div>
+<p>A checkpoint that loads on the generic protocol takes its thinking protocol from the checkpoint's own chat template. This applies to <code>fake</code> and to any family with no protocol of its own. It also applies to <code>vulkan_dense</code>, which tries the Qwen protocol first.</p>
+<div class="docs-table-wrap"><table>
+<thead>
+<tr>
+<th>The chat template</th>
+<th>Default</th>
+<th>Toggleable</th>
+<th>Supported <code>reasoning_effort</code> values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>names <code>enable_thinking</code> or <code>reasoning_effort</code></td>
+<td><code>off</code></td>
+<td>yes</td>
+<td><code>none</code>, <code>high</code></td>
+</tr>
+<tr>
+<td>emits <code>&lt;think&gt;</code> itself</td>
+<td><code>model</code></td>
+<td>no</td>
+<td>none (model-controlled, and explicit overrides return <code>400</code>)</td>
+</tr>
+<tr>
+<td>has neither</td>
+<td><code>off</code></td>
+<td>no</td>
+<td>none (unsupported, and explicit overrides return <code>400</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A Jinja comment does not name a variable. A template that fails the load probe keeps the toggle.</p>
+<p><code>ENGINESRV_STRICT_THINKING=0</code> makes an engine accept an override it does not support. The override then has no effect.</p>
         </article>
         <nav class="docs-pager" aria-label="Previous and next documentation pages">
           <a class="docs-pager-link prev" href="/docs/reference/environment/"><small>← Previous</small><span>Environment variables</span></a><a class="docs-pager-link next" href="/docs/how-to/serve-a-model/"><small>Next →</small><span>Serve without a config</span></a>

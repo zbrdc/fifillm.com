@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Serve a model without a config file — fifi Docs">
     <meta name="twitter:description" content="fifisrv serve starts a single model from a local path, a model name, or a Hugging Face repository. It runs the same startup validation and memory admission…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -125,10 +125,9 @@
         <article class="docs-article">
           <h1 id="serve-a-model-without-a-config-file">Serve a model without a config file</h1>
 <p><code>fifisrv serve</code> starts a single model from a local path, a model name, or a Hugging Face repository. It runs the same startup validation and memory admission checks as <code>--config</code>.</p>
-<div class="docs-code-block"><pre><code class="language-sh">export ENGINESRV_API_KEY=my-secret-key
-fifisrv serve --model ~/models/qwen3.6/Qwen3.6-35B-A3B-Q4_K_M.gguf
+<div class="docs-code-block"><pre><code class="language-sh">fifisrv serve --model ~/models/qwen3.6/Qwen3.6-35B-A3B-Q4_K_M.gguf
 </code></pre></div>
-<p>The server listens on <code>127.0.0.1:18791</code> by default and reads the API key from <code>ENGINESRV_API_KEY</code>. <code>fifisrv serve</code> also starts without <code>ENGINESRV_API_KEY</code> or with an empty value. The server then creates (or reuses) a <code>0600</code> 64-hex-character loopback key at <code>$XDG_CONFIG_HOME/fifi/loopback-key</code> (<code>~/.config/fifi/loopback-key</code>) and prints its path on standard error. A <code>--config</code> start still requires the configured environment variable to be set. A simplified start without <code>ENGINESRV_API_KEY</code> also accepts <code>FIFI_API_KEY</code>, the variable the getting-started configuration names.</p>
+<p>The server listens on <code>127.0.0.1:18791</code> by default and needs no API key. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require one. The server then reads it from <code>ENGINESRV_API_KEY</code>. With the requirement on, <code>fifisrv serve</code> also starts without <code>ENGINESRV_API_KEY</code> or with an empty value. The server then creates (or reuses) a <code>0600</code> 64-hex-character loopback key at <code>$XDG_CONFIG_HOME/fifi/loopback-key</code> (<code>~/.config/fifi/loopback-key</code>) and prints its path on standard error. With the requirement on, a <code>--config</code> start requires the configured environment variable to be set. A <code>--config</code> start never generates a key. A simplified start without <code>ENGINESRV_API_KEY</code> also accepts <code>FIFI_API_KEY</code>, the variable the getting-started configuration names.</p>
 <p>Wait for <code>curl --fail http://127.0.0.1:18791/ready</code> to return ready before you send requests. See <a href="/docs/how-to/clients/">Connect a client</a>.</p>
 <p><code>fifisrv serve</code> leaves <code>prefix_reuse</code> unset in its synthesized configuration. Each family's qualified default then applies automatically (see <a href="/docs/reference/configuration/#top-level"><code>prefix_reuse</code></a>). Conversation reuse is on for a qualified model and backend, and off otherwise. To disable reuse explicitly, or to configure multiple engines, print the generated configuration with <code>--print-config</code>, set <code>"prefix_reuse": false</code> (or adjust entries), and start with <code>--config</code>.</p>
 <h2 id="what-model-accepts">What <code>--model</code> accepts</h2>

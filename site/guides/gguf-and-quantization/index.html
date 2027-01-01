@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="GGUF vs Safetensors &amp; Quantization Guide">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -91,8 +91,7 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Model formats guide</small>
-        <h1>GGUF vs safetensors &amp; <span>quantization.</span></h1>
+        <h1>GGUF vs safetensors &amp; quantization.</h1>
         <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
         <p>Choosing the right checkpoint container and bit width determines both whether a model fits on your hardware and which tokenizers or verification checks apply at startup.</p>
       </section>
@@ -141,15 +140,10 @@
       </section>
 
       <section class="prose-section">
-        <h2>K-quants, I-quants, and low-bit floating-point packs</h2>
-        <p>Within GGUF, K-quants such as <code>Q4_K_M</code> and <code>Q6_K</code> use mixed block precisions that keep sensitive tensors slightly wider for balanced quality and fast matrix-vector decode. Importance-matrix I-quants like <code>IQ4_XS</code> and <code>IQ3_XXS</code> push average bits per weight lower so larger contexts or bigger MoE checkpoints fit into 16–24 GB cards without spilling. On newer NVIDIA and Apple Silicon paths, NVFP4, MXFP8, and MLX affine-quantized safetensors preserve official checkpoint layouts directly without converting to GGUF first.</p>
-      </section>
-
-      <section class="prose-section">
         <h2>Tokenizers &amp; content pinning</h2>
         <ul>
           <li><strong>Embedded GGUF tokenizers:</strong> Families such as <code>raon1</code>, <code>sensenova</code>, <code>mellum2_1</code>, and <code>gemma4</code> read vocabulary and chat template metadata directly from the <code>.gguf</code> header.</li>
-          <li><strong>Verified directory tokenizers:</strong> When <code>tokenizer_dir</code> is set, fifi validates <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, <code>chat_template.jinja</code>, and <code>generation_config.json</code> against tested SHA-256 digests where pinned (and NemoChonk requires the official Tekken v15 <code>tekken.json</code> as tokenizer authority).</li>
+          <li><strong>Verified directory tokenizers:</strong> With <code>tokenizer_dir</code> set, fifi validates <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, <code>chat_template.jinja</code>, and <code>generation_config.json</code> against tested SHA-256 digests where pinned (and NemoChonk requires the official Tekken v15 <code>tekken.json</code> as tokenizer authority).</li>
           <li><strong>GGUF SHA-256 pinning:</strong> On CUDA, setting <code>qwen36.gguf_sha256</code> binds startup strictly to an exact file digest.</li>
         </ul>
       </section>

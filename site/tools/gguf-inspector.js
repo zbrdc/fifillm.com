@@ -38,7 +38,7 @@
 
   const FIFI_ARCH_MAP = {
     qwen35moe: "Supported (check model doc for exact family)",
-    qwen35: "Supported for SenseNova-Decision when decision.type=sensenova-decision",
+    qwen35: "Supported for SenseNova-Decision (decision.type=sensenova-decision)",
     qwen3moe: "Check exact family entry in fifi doc/reference/models.md",
     flint: "Supported on CUDA, Apple Silicon Metal, and MLX",
     raon1: "Supported on NVIDIA CUDA (Ampere+)",

@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Configuration file — fifi Docs">
     <meta name="twitter:description" content="fifisrv --config &lt;file&gt; reads one JSON file. Startup refuses unknown keys, out-of-range values, and models that do not fit in memory. Use fifisrv config…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -143,19 +143,25 @@ Use <code>fifisrv config validate &lt;file&gt;</code>, <code>fifisrv --check-con
 <td><code>listen</code></td>
 <td>yes</td>
 <td></td>
-<td>Loopback address and port, for example <code>127.0.0.1:18791</code> (<code>127.0.0.1</code> or <code>::1</code> only). Startup refuses port <code>8788</code>.</td>
+<td>Address and port, for example <code>127.0.0.1:18791</code>. Loopback (<code>127.0.0.1</code> or <code>::1</code>) always works. Any other address needs <code>allow_lan</code>. Startup refuses port <code>8788</code>.</td>
+</tr>
+<tr>
+<td><code>allow_lan</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Permits a non-loopback <code>listen</code>. Such a start always requires the API key: <code>ENGINESRV_REQUIRE_API_KEY</code> must be <code>1</code>, <code>true</code> or <code>on</code>, and <code>api_key_env</code> must name a set, non-empty variable. Every other route keeps its bearer key, but <code>GET /health</code> and <code>GET /ready</code> are public. With <code>web_dir</code> set, <code>GET /</code> and <code>GET /assets/...</code> are public too. A <code>not_ready</code> answer names every engine id and its state. A non-loopback bind serves no web session, also for a local browser. The transport is plaintext HTTP, so the bearer key is readable on the network segment. <code>fifisrv serve --model --listen</code> never accepts a non-loopback address.</td>
 </tr>
 <tr>
 <td><code>api_key_env</code></td>
 <td>yes</td>
 <td></td>
-<td>Name of the environment variable holding the primary operator API key. Startup fails if unset or empty.</td>
+<td>Name of the environment variable holding the primary operator API key. It names the variable only: the key requirement is off unless <code>ENGINESRV_REQUIRE_API_KEY</code> is <code>1</code>, <code>true</code> or <code>on</code>. Startup fails if the variable is unset or empty while the requirement is on. A non-loopback <code>listen</code> fails unless the requirement is on and the variable is set and non-empty.</td>
 </tr>
 <tr>
 <td><code>tenant_keys_env</code></td>
 <td>no</td>
 <td><code>{}</code></td>
-<td>Map of <code>tenant_id</code> (<code>[A-Za-z0-9_-]{1,64}</code>, <code>"default"</code> reserved) to environment variable names holding per-tenant bearer keys. Isolates <code>/v1/sampler-trace</code> rings per tenant and restricts <code>/v1/slo*</code> to the primary operator key.</td>
+<td>Map of <code>tenant_id</code> (<code>[A-Za-z0-9_-]{1,64}</code>, <code>"default"</code> reserved) to environment variable names holding per-tenant bearer keys. Isolates <code>/v1/sampler-trace</code> rings per tenant and restricts <code>/v1/slo*</code> to the primary operator key. A start that requires no key is refused when this map is not empty.</td>
 </tr>
 <tr>
 <td><code>prefix_reuse</code></td>

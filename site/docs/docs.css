@@ -50,7 +50,7 @@
 .docs-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 11, 18, 0.5);
+  background: rgba(0, 0, 0, 0.5);
   z-index: 35;
 }
 
@@ -137,7 +137,7 @@
 .docs-search-item small {
   display: block;
   font-size: 11px;
-  color: var(--accent);
+  color: var(--text-subtle);
   margin-top: 2px;
 }
 
@@ -190,10 +190,10 @@
 }
 
 .docs-nav-group a.active {
-  background: var(--promo-bg);
-  color: var(--accent);
+  background: var(--surface-subtle);
+  color: var(--text);
   font-weight: 600;
-  border: 1px solid var(--promo-border);
+  border: 1px solid var(--border-soft);
 }
 
 .docs-content {
@@ -234,7 +234,7 @@
 
 .docs-breadcrumb a:hover,
 .docs-source-link:hover {
-  color: var(--accent);
+  color: var(--text);
   text-decoration: underline;
 }
 
@@ -247,6 +247,7 @@
 
 .docs-article h1 {
   font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0 0 14px;
@@ -254,16 +255,13 @@
 
 .docs-article h2 {
   font-size: 22px;
+  font-weight: 600;
   line-height: 1.25;
-  margin: 34px 0 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-soft);
+  margin: 42px 0 10px;
   scroll-margin-top: 24px;
 }
 
 .docs-article section:first-child h2 {
-  border-top: 0;
-  padding-top: 0;
   margin-top: 24px;
 }
 
@@ -297,7 +295,8 @@
 }
 
 .docs-article a {
-  color: var(--accent);
+  color: var(--text);
+  text-decoration: underline;
   text-underline-offset: 2px;
 }
 
@@ -307,9 +306,11 @@
   height: auto;
 }
 
+/* Charts are generated upstream with the fifi repository palette; the site shows them in its gray palette. */
 .docs-article img {
   display: block;
   margin: 14px 0;
+  filter: grayscale(1);
 }
 
 .docs-article code {
@@ -332,16 +333,27 @@
   position: relative;
   margin: 14px 0 18px;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--terminal-border);
   background: var(--terminal-bg);
+}
+
+.docs-code-block::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: 54px;
+  width: 32px;
+  height: 21px;
+  background: var(--cat-badge) center / contain no-repeat;
+  pointer-events: none;
 }
 
 .docs-code-block pre {
   margin: 0;
   padding: 14px 52px 14px 16px;
   overflow-x: auto;
-  color: #f4f2ea;
+  color: #e6e6e6;
   font: 400 13px/1.55 var(--font-mono);
 }
 
@@ -362,7 +374,7 @@
   border: 1px solid var(--terminal-btn-border);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.08);
-  color: #f4f2ea;
+  color: #e6e6e6;
   font: 500 11.5px/1 var(--font-sans);
   padding: 5px 8px;
   cursor: pointer;
@@ -441,8 +453,12 @@
   text-decoration: none;
 }
 
+.docs-article a.docs-hero-card {
+  text-decoration: none;
+}
+
 .docs-hero-card:hover {
-  border-color: var(--accent);
+  border-color: var(--text-subtle);
 }
 
 .docs-hero-card-accent {
@@ -451,21 +467,15 @@
   color: var(--promo-text);
 }
 
-.docs-hero-card small {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  font-weight: 600;
-}
-
 .docs-hero-card h2 {
   border: 0;
   padding: 0;
   margin: 6px 0 8px;
   font-size: 20px;
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
 
 .docs-hero-card p {
@@ -526,7 +536,7 @@
 }
 
 .docs-pager-link:hover {
-  border-color: var(--accent);
+  border-color: var(--text-subtle);
 }
 
 .docs-pager-link.next {
@@ -542,7 +552,7 @@
 .docs-pager-link span {
   font-weight: 600;
   font-size: 14px;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .docs-toc {
@@ -586,7 +596,7 @@
 }
 
 .docs-toc a:hover {
-  color: var(--accent);
+  color: var(--text);
 }
 
 /* OpenAPI 3.1 API Reference */
@@ -606,9 +616,9 @@
   font: 600 12px/1 var(--font-mono);
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--promo-bg);
-  color: var(--accent);
-  border: 1px solid var(--promo-border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .api-download-row {
@@ -732,27 +742,8 @@
   min-width: 56px;
   text-align: center;
   letter-spacing: 0.04em;
-  color: #ffffff;
-}
-
-.api-method-get {
-  background: #2364aa;
-}
-
-.api-method-post {
-  background: #2d7a47;
-}
-
-.api-method-put {
-  background: #9a5b13;
-}
-
-.api-method-patch {
-  background: #6f42c1;
-}
-
-.api-method-delete {
-  background: #a4262c;
+  background: var(--solid-bg);
+  color: var(--solid-text);
 }
 
 .api-path {
@@ -779,20 +770,8 @@
 }
 
 .api-auth-public {
-  border-color: #3a8052;
-  color: #26603b;
-}
-
-:root[data-theme="dark"] .api-auth-public {
-  border-color: #5ea977;
-  color: #9be0b1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .api-auth-public {
-    border-color: #5ea977;
-    color: #9be0b1;
-  }
+  border-color: var(--text-muted);
+  color: var(--text);
 }
 
 .api-op-body {
@@ -812,12 +791,8 @@
   display: inline-block;
   font: 600 10.5px/1 var(--font-mono);
   text-transform: uppercase;
-  color: #a4262c;
+  color: var(--text-subtle);
   margin-left: 4px;
-}
-
-:root[data-theme="dark"] .api-req {
-  color: #f49b9e;
 }
 
 .api-constraints {
@@ -837,36 +812,17 @@
   border-radius: 4px;
 }
 
+/* Success and failure without hue: neutral chip for 2xx, inverted chip for the rest. */
 .api-status-ok {
-  background: #dff2e5;
-  color: #1c5931;
+  background: var(--surface-subtle);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .api-status-err {
-  background: #f8e0e0;
-  color: #8c1f24;
-}
-
-:root[data-theme="dark"] .api-status-ok {
-  background: #1a2d21;
-  color: #9be0b1;
-}
-
-:root[data-theme="dark"] .api-status-err {
-  background: #381c20;
-  color: #f49b9e;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .api-status-ok {
-    background: #1a2d21;
-    color: #9be0b1;
-  }
-
-  :root:not([data-theme="light"]) .api-status-err {
-    background: #381c20;
-    color: #f49b9e;
-  }
+  background: var(--solid-bg);
+  color: var(--solid-text);
+  border: 1px solid var(--solid-bg);
 }
 
 .api-muted {

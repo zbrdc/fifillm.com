@@ -6,7 +6,7 @@
     <title>Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi</title>
     <meta
       name="description"
-      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — local AI &amp; SI engine."
     >
     <meta name="google-site-verification" content="JYHTbJojxFYvn1y1268vGAMIgB1UCj1Vw_WNo2ec2sg">
     <meta name="author" content="Dan Campos">
@@ -18,25 +18,25 @@
     <meta property="og:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       property="og:description"
-      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — local AI &amp; SI engine."
     >
     <meta property="og:url" content="https://fifillm.com/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local LLM &amp; AI Inference — CUDA, Mac &amp; Vulkan — fifi">
     <meta
       name="twitter:description"
-      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — Rust local AI &amp; SI engine."
+      content="Run Qwen, Nemotron, Gemma, Muse Glimmer &amp; Mistral NemoChonk offline on Mac (Metal/MLX), NVIDIA CUDA, Vulkan, or CPU — local AI &amp; SI engine."
     >
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -51,8 +51,8 @@
             "name": "fifi",
             "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
-            "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
-            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
+            "description": "Open-source inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "inLanguage": "en",
             "author": {
               "@type": "Person",
@@ -71,8 +71,8 @@
             "name": "fifi",
             "alternateName": ["fifillm", "fifi local LLM", "fifisrv"],
             "url": "https://fifillm.com/",
-            "description": "Open-source Rust inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
-            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, Rust inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
+            "description": "Open-source inference engine for local LLMs, private AI, and synthetic intelligence (SI) on CUDA, Mac (Metal, MLX), opt-in Vulkan, and CPU.",
+            "keywords": "local LLM, local inference, local AI, synthetic intelligence, SI, offline AI, self-hosted LLM, inference engine, CUDA, Mac, Apple Silicon, Metal, MLX, Vulkan, Qwen, Nemotron, Gemma, Muse, Muse Glimmer, Mistral, NemoChonk, Flint, Raon, MiniCPM5, GGUF, OpenAI API, Anthropic API",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Linux, macOS",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -117,66 +117,38 @@
     <main>
       <section class="hero">
         <div>
-          <small>Free and open source</small>
-          <h1>Run local LLMs<br>on Mac, CUDA<br>&amp; <span>Vulkan.</span></h1>
-          <p>fifi is an open-source Rust inference engine for local AI, synthetic intelligence (SI), and open models including Qwen, Nemotron, Muse Glimmer, Mistral NemoChonk, Gemma, and Flint — chat offline or connect coding assistants.</p>
+          <h1>Run local LLMs<br>on Mac, CUDA<br>&amp; Vulkan.</h1>
+          <p>An open-source inference engine for Qwen, Nemotron, Gemma, Flint and more. Chat offline, or connect a coding assistant.</p>
           <div class="actions">
             <a href="#start" class="btn dark">Get started ↓</a>
             <a class="btn" href="#models">Explore models</a>
           </div>
         </div>
-        <figure>
-          <svg viewBox="0 0 500 424" role="img" aria-label="The fifi cat peeking over a stack of computer chips">
-            <defs>
-              <path
-                id="plate"
-                d="M42 112L239 12Q250 6 261 12L458 112Q468 118 458 124L261 224Q250 230 239 224L42 124Q32 118 42 112Z"
-              />
-              <g id="tier" stroke="#20211e" stroke-width="2.5" stroke-linejoin="round">
-                <path d="M37 118V144Q37 148 43 151L239 251Q250 257 261 251L457 151Q463 148 463 144V118" fill="#282924" />
-                <use href="#plate" />
-                <path d="M65 144L125 174M65 151L125 181" stroke="#f7f7ea" stroke-width="3" />
-                <path stroke="#dea2eb" stroke-width="5" stroke-linecap="round" d="M431 149l1 -.5M419 155l1 -.5M407 161l1 -.5" />
-                <use href="#plate" transform="translate(25 12) scale(.9)" fill="none" stroke-width="1.4" />
-              </g>
-            </defs>
-            <use class="hero-shadow" href="#plate" y="185" fill="#d8d7cc" />
-            <use href="#tier" y="155" fill="#f9f8ee" />
-            <use href="#tier" y="83" fill="#cfb4d9" />
-            <g stroke="#1a1b19" stroke-width="3.5" fill="#fffaf0" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M328 95Q318 75 331 54L338 14 361 36Q375 33 391 40L415 25 411 68Q415 93 386 111Z" />
-              <path d="M337 78q-21 -4 -26 14t17 25l70 24q15 -20 1 -37" />
-              <path d="M347 59l.1 .1m36 5 .1 .1" stroke-width="6" />
-              <path d="M363 69q1 5 5 2m-5 -2q-3 4 -6 1" stroke-width="2.4" fill="none" />
-              <path d="M330 66l-15 -6m14 12 -16 1m89 3 17 -1m-18 6 14 5" stroke-width="2.5" />
-            </g>
-            <use href="#tier" y="11" fill="#783573" />
-            <g fill="#fffaf0" stroke="#1a1b19" stroke-width="3.5" stroke-linecap="round" transform="translate(311 52) rotate(27)">
-              <g id="paw">
-                <path d="M-14 4Q-14 -9 -1 -9Q14 -9 14 4V12C14 28 -14 28 -14 12Z" />
-                <path d="M-5 15v6M4 15v6" stroke-width="2.2" />
-              </g>
-              <use href="#paw" x="90" />
-            </g>
-            <g transform="matrix(1 .51 -1 .51 250 129)" stroke="#1c1d19" stroke-width="2" fill="none">
-              <rect x="-82" y="-82" width="164" height="164" rx="12" fill="#be82bc" />
-              <rect x="-72" y="-72" width="144" height="144" rx="7" fill="#fff6db" />
-              <path
-                id="pins"
-                d="M-60 -82v-19M-40 -82v-19M-20 -82v-19M0 -82v-19M20 -82v-19M40 -82v-19M60 -82v-19"
-                stroke-width="5"
-              />
-              <use href="#pins" transform="rotate(90)" />
-              <use href="#pins" transform="rotate(180)" />
-              <use href="#pins" transform="rotate(270)" />
-              <image href="/fifi-logo.svg" x="-68" y="-34" width="136" height="68" />
+        <div class="hero-console" role="img" aria-label="Local fifisrv session: serving on 127.0.0.1:18791 and listing /v1/models">
+          <svg class="console-cat" viewBox="0 0 140 92" aria-hidden="true">
+            <g stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M28 44L32 4 52 21Q71 14 90 21L110 4 114 44Q116 74 71 74Q26 74 28 44Z" />
+              <path d="M52 44h.1M90 44h.1" stroke-width="6.5" />
+              <path d="M64 53q2 4 5 0q2 4 5 0M30 44l-12 -3m12 9 -12 2m92 -8 12 -3m-12 9 12 2" fill="none" stroke-width="2.4" />
+              <path d="M20 72c0 -13 22 -13 22 0v6c0 14 -22 14 -22 0zM98 72c0 -13 22 -13 22 0v6c0 14 -22 14 -22 0z" />
             </g>
           </svg>
-        </figure>
+          <div class="console-bar" aria-hidden="true">
+            <span class="console-dots"><i></i><i></i><i></i></span>
+            <span>fifisrv · 127.0.0.1:18791</span>
+          </div>
+<pre class="console-body"><code><span class="console-prompt">$ </span>target/release/fifisrv serve --model /path/to/flint.gguf \
+    --web-dir ../web/dist
+<span class="console-dim">key      ~/.config/fifi/loopback-key
+listen   http://127.0.0.1:18791</span>
+
+<span class="console-prompt">$ </span>curl -sS http://127.0.0.1:18791/v1/models \
+    -H "Authorization: Bearer $(cat ~/.config/fifi/loopback-key)"
+{"object":"list","data":[{"id":"default","object":"model"}]}</code></pre>
+        </div>
       </section>
 
       <section id="models">
-        <small>Model library</small>
         <div class="bar">
           <h2>Featured models</h2>
           <label class="sr-only" for="hardware">Hardware filter</label>
@@ -253,9 +225,8 @@
 
       <section id="start" class="setup">
         <div>
-          <small>Quick start</small>
           <h2>Build fifi</h2>
-          <p>fifi builds from source. You’ll need Git, Rust and a C compiler.</p>
+          <p>fifi builds from source. You’ll need Git and a C compiler.</p>
           <p id="requirements" aria-live="polite"></p>
           <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/getting-started.md">Try the server without a model download ↗</a>
         </div>
@@ -277,7 +248,6 @@
 
       <section id="use">
         <div>
-          <small>Using fifi</small>
           <h2>After the build</h2>
         </div>
         <div>
@@ -287,7 +257,7 @@
             <div id="gpuExample">
               <p>For example, follow the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/flint.md">Flint setup guide</a> to download a GGUF file and substitute its path below.</p>
               <pre class="serve">target/release/fifisrv serve --model /path/to/flint.gguf --web-dir ../web/dist</pre>
-              <p>If you didn’t set an API key, the server prints the path to the key file.</p>
+              <p>Without an API key, the server prints the path to the key file it generated.</p>
             </div>
             <div id="cpuExample" hidden>
               <p>Follow the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/inkling-loop.md">Inkling 2 Mini guide</a> to download the model, create <code>inkling-loop.json</code> and set your API key. Include <code>"web_dir": "../web/dist"</code> at the top level of the configuration.</p>
@@ -297,7 +267,7 @@
           </details>
           <details>
             <summary>Can I use my coding assistant?</summary>
-            <p>If it supports a custom OpenAI base URL, try <code>http://127.0.0.1:18791/v1</code> with your fifi API key. Choose the model ID returned by <code>/v1/models</code>. Check the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/clients.md">client guide</a> for supported APIs and tool limitations.</p>
+            <p>Point any client that supports a custom OpenAI base URL at <code>http://127.0.0.1:18791/v1</code> with your fifi API key. Choose the model ID returned by <code>/v1/models</code>. Check the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/how-to/clients.md">client guide</a> for supported APIs and tool limitations.</p>
           </details>
           <details>
             <summary>Does my code stay on my computer?</summary>
@@ -307,31 +277,26 @@
       </section>
 
       <section id="resources">
-        <small>Tools &amp; guides</small>
         <div class="bar">
           <h2>Plan memory, inspect GGUFs, tune local serving</h2>
         </div>
         <div class="tools-promo-grid">
           <a class="hub-card" href="/tools/vram-calculator/">
-            <span class="card-meta">Browser tool</span>
             <h3>LLM VRAM &amp; KV-Cache Calculator</h3>
             <p>Estimate weight footprint, 8-bit vs 16-bit KV cache memory, and maximum context before downloading a checkpoint.</p>
             <span class="card-cta">Open calculator →</span>
           </a>
           <a class="hub-card" href="/tools/tokens-per-second/">
-            <span class="card-meta">Browser tool</span>
             <h3>LLM Tokens per Second Estimator</h3>
             <p>Calculate roofline decode speed (tok/s) from GPU or Apple Silicon memory bandwidth, active MoE parameters, and KV cache reads.</p>
             <span class="card-cta">Estimate speed →</span>
           </a>
           <a class="hub-card" href="/tools/gguf-inspector/">
-            <span class="card-meta">Zero upload</span>
             <h3>Local GGUF Header Inspector</h3>
             <p>Read architecture, quantization, context length, and tokenizer metadata from any local .gguf file header in your browser.</p>
             <span class="card-cta">Inspect a file →</span>
           </a>
           <a class="hub-card" href="/guides/">
-            <span class="card-meta">Guides</span>
             <h3>Mac, CUDA, Private AI &amp; SI Guides</h3>
             <p>Practical guides for Apple Silicon Macs, Linux NVIDIA GPUs, offline synthetic intelligence (SI), OOM fixes, KV caching, and APIs.</p>
             <span class="card-cta">Browse guides →</span>
@@ -341,30 +306,29 @@
 
       <section id="cassettes" class="promo">
         <div>
-          <small>Experimental</small>
           <h2>Meet cassettes</h2>
-          <p>A cassette is a reversible patch for a compatible mixture-of-experts model. You can try a different set of expert weights and switch back without keeping two full copies of the model.</p>
+          <p>Cassettes swap a different set of expert weights into a compatible mixture-of-experts model, and swap back. You keep one copy of the model, not two.</p>
           <p>Live switching is off by default and affects everyone on the same worker. Browse published releases, inspect compatibility and provenance, or validate a local <code>card.json</code>.</p>
           <a class="btn dark promo-cta" href="/cassettes/">Open the cassette library →</a>
         </div>
         <svg aria-hidden="true" viewBox="0 0 320 200">
-          <rect y="4" width="320" height="196" rx="14" fill="#171715" />
-          <rect x="2" y="1" width="316" height="194" rx="12" fill="#343530" stroke="#191916" stroke-width="2" />
-          <rect x="15" y="13" width="290" height="137" rx="8" fill="#faf6e7" />
+          <rect y="4" width="320" height="196" rx="14" fill="#171717" />
+          <rect x="2" y="1" width="316" height="194" rx="12" fill="#343434" stroke="#191919" stroke-width="2" />
+          <rect x="15" y="13" width="290" height="137" rx="8" fill="#f6f6f6" />
           <image href="/fifi-logo.svg" x="24" y="16" width="75" height="37" />
-          <text x="287" y="40" fill="#1a1b19" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="bold" font-size="14">SIDE A</text>
-          <path d="M15 58H305V131H15Z" fill="#783573" />
-          <path d="M15 110H305M15 119H305" fill="none" stroke="#31312d" stroke-width="4" />
-          <rect x="54" y="66" width="212" height="58" rx="29" fill="#171715" stroke="#44453e" stroke-width="3" />
-          <rect x="117" y="80" width="86" height="30" rx="4" fill="#353631" />
-          <path d="M138 82Q144 95 138 108H186Q180 95 186 82" fill="#cfb4d9" />
+          <text x="287" y="40" fill="#1b1b1b" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="bold" font-size="14">SIDE A</text>
+          <path d="M15 58H305V131H15Z" fill="#484848" />
+          <path d="M15 110H305M15 119H305" fill="none" stroke="#313131" stroke-width="4" />
+          <rect x="54" y="66" width="212" height="58" rx="29" fill="#171717" stroke="#444444" stroke-width="3" />
+          <rect x="117" y="80" width="86" height="30" rx="4" fill="#353535" />
+          <path d="M138 82Q144 95 138 108H186Q180 95 186 82" fill="#bcbcbc" />
           <g id="wheel">
-            <circle cx="84" cy="95" r="17" fill="#ebebd9" />
-            <circle cx="84" cy="95" r="12" fill="#343530" stroke="#ebebd9" stroke-width="6" stroke-dasharray="5 7.56" />
+            <circle cx="84" cy="95" r="17" fill="#eaeaea" />
+            <circle cx="84" cy="95" r="12" fill="#343434" stroke="#eaeaea" stroke-width="6" stroke-dasharray="5 7.56" />
           </g>
           <use href="#wheel" x="152" />
-          <path d="M52 194L65 159H255L268 194Z" fill="#454640" stroke="#171715" stroke-width="2" />
-          <path d="M90 180h.1M119 180h.1M201 180h.1M230 180h.1" stroke="#171715" stroke-width="14" stroke-linecap="round" />
+          <path d="M52 194L65 159H255L268 194Z" fill="#454545" stroke="#171717" stroke-width="2" />
+          <path d="M90 180h.1M119 180h.1M201 180h.1M230 180h.1" stroke="#171717" stroke-width="14" stroke-linecap="round" />
         </svg>
       </section>
     </main>

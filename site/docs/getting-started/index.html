@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Getting started — fifi Docs">
     <meta name="twitter:description" content="Build fifi, start its server, and send your first requests. You do not need a GPU or a model download: the built-in fake engine answers every request with a…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -132,12 +132,12 @@ Once this works, the same steps run a real model.</p>
 <li><code>git</code>, <code>curl</code> and a C compiler. On macOS, run <code>xcode-select --install</code>. On Debian or Ubuntu, run <code>sudo apt install build-essential</code>.</li>
 <li>A few GB of free disk space for the build.</li>
 </ul>
-<h2 id="1-install-rust">1. Install Rust</h2>
-<p>fifi uses Rust. Install the Rust toolchain with <code>rustup</code>:</p>
+<h2 id="1-install-the-toolchain">1. Install the toolchain</h2>
+<p>fifi builds from source. Install the pinned toolchain with <code>rustup</code>:</p>
 <div class="docs-code-block"><pre><code class="language-sh">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 </code></pre></div>
 <p>Accept the defaults, then open a new terminal so that <code>cargo</code> is on your <code>PATH</code>.
-The repository pins the exact Rust version it needs. <code>cargo</code> downloads it on first use.</p>
+The repository pins the exact toolchain version it needs. <code>cargo</code> downloads it on first use.</p>
 <h2 id="2-get-the-source-and-build">2. Get the source and build</h2>
 <p>fifi ships as source. There is no published binary, install script, container image or
 service unit yet, so a checkout is the installation.</p>
@@ -146,7 +146,7 @@ cd fifi/engine
 cargo build --locked --release --bin fifisrv
 </code></pre></div>
 <p><code>--locked</code> builds the exact dependency versions the repository pins, so two builds of the same
-commit agree. The repository also pins the Rust toolchain (1.98.1). <code>cargo</code> downloads it on first
+commit agree. The repository also pins the toolchain (1.98.1). <code>cargo</code> downloads it on first
 use.</p>
 <p>This builds without a GPU backend, which is all the <code>fake</code> engine needs. For real models, rebuild
 with a backend:</p>
@@ -197,12 +197,13 @@ Create <code>fifi.json</code> in the <code>engine</code> directory:</p>
 </code></pre></div>
 <ul>
 <li><code>listen</code> is the address of the server. It must be on this machine (<code>127.0.0.1</code> or <code>::1</code>).</li>
-<li><code>api_key_env</code> names the environment variable that holds the API key clients must send.</li>
+<li><code>api_key_env</code> names the environment variable that holds the API key for clients.</li>
 <li><code>engines</code> lists the models to serve. <code>fake</code> needs only a tokenizer. The repository ships a small one for tests.</li>
 </ul>
 <h2 id="4-start-the-server">4. Start the server</h2>
-<p>Choose an API key, set the variable you named, and start the server:</p>
-<div class="docs-code-block"><pre><code class="language-sh">export FIFI_API_KEY=my-secret-key
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> and the variable you named to require one, then start the server:</p>
+<div class="docs-code-block"><pre><code class="language-sh">export ENGINESRV_REQUIRE_API_KEY=1
+export FIFI_API_KEY=my-secret-key
 target/release/fifisrv --config fifi.json
 </code></pre></div>
 <p>The server prints:</p>
@@ -218,7 +219,7 @@ The server also prints one JSON line for each request it handles.</p>
 </code></pre></div>
 <div class="docs-code-block"><pre><code class="language-json">{&quot;status&quot;:&quot;ready&quot;}
 </code></pre></div>
-<p><code>/ready</code> answers once at least one engine loads. Without <code>--web</code>, <code>/ready</code> and <code>/health</code> are the two routes that need no API key. With <code>--web</code> or <code>web_dir</code> set, static <code>/</code> and <code>/assets/*</code> are also public. <code>/health</code> also reports whether the loaded models can serve. After a failed load under residency the server stays up. That engine answers 503 with the cause. <code>inference.not_serviceable</code> lists its id until a later request loads it again.
+<p><code>/ready</code> answers once at least one engine loads. <code>/ready</code> and <code>/health</code> are public in every mode. With the key requirement on, they are the only routes that need no key, plus static <code>/</code> and <code>/assets/*</code> for <code>--web</code> or <code>web_dir</code>. <code>/health</code> also reports whether the loaded models can serve. After a failed load under residency the server stays up. That engine answers 503 with the cause. <code>inference.not_serviceable</code> lists its id until a later request loads it again.
 A failure of every engine makes the server exit with a non-zero code and print the cause on standard error. The server does not wait.</p>
 <h2 id="6-send-a-chat-request">6. Send a chat request</h2>
 <div class="docs-code-block"><pre><code class="language-sh">curl http://127.0.0.1:18791/v1/chat/completions \
@@ -238,7 +239,7 @@ A failure of every engine makes the server exit with a non-zero code and print t
 }
 </code></pre></div>
 <p><code>model</code> is the name clients use to pick an engine. It defaults to the family name.
-Without the <code>Authorization</code> header, the server answers <code>401</code>.</p>
+With the key requirement on, a request without the <code>Authorization</code> header gets <code>401</code>.</p>
 <h2 id="7-stream-the-reply">7. Stream the reply</h2>
 <p>Add <code>"stream": true</code> to receive the reply as the server generates it:</p>
 <div class="docs-code-block"><pre><code class="language-sh">curl -N http://127.0.0.1:18791/v1/chat/completions \
@@ -268,7 +269,7 @@ data: [DONE]
 <h2 id="9-stop-the-server">9. Stop the server</h2>
 <p>Press <code>Ctrl+C</code> in the terminal where the server runs.</p>
 <h2 id="what-you-did">What you did</h2>
-<p>You built <code>fifisrv</code> and configured an engine. You protected the server with an API key. You sent requests through the OpenAI-style and Anthropic-style APIs.
+<p>You built <code>fifisrv</code> and configured an engine. You started the server with an API key configured. You sent requests through the OpenAI-style and Anthropic-style APIs.
 Every real model works the same way. Only the engine entry and the build change.</p>
 <h2 id="next-steps">Next steps</h2>
 <ul>
@@ -283,7 +284,7 @@ Every real model works the same way. Only the engine entry and the build change.
           <a class="docs-pager-link prev" href="/docs/"><small>← Previous</small><span>Overview</span></a><a class="docs-pager-link next" href="/docs/api/"><small>Next →</small><span>API Reference (OpenAPI)</span></a>
         </nav>
       </main>
-      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#what-you-need">What you need</a></li><li class="toc-top"><a href="#1-install-rust">1. Install Rust</a></li><li class="toc-top"><a href="#2-get-the-source-and-build">2. Get the source and build</a></li><li class="toc-top"><a href="#3-write-a-config-file">3. Write a config file</a></li><li class="toc-top"><a href="#4-start-the-server">4. Start the server</a></li><li class="toc-top"><a href="#5-check-that-it-is-ready">5. Check that it is ready</a></li><li class="toc-top"><a href="#6-send-a-chat-request">6. Send a chat request</a></li><li class="toc-top"><a href="#7-stream-the-reply">7. Stream the reply</a></li><li class="toc-top"><a href="#8-use-the-anthropic-style-api">8. Use the Anthropic-style API</a></li><li class="toc-top"><a href="#9-stop-the-server">9. Stop the server</a></li><li class="toc-top"><a href="#what-you-did">What you did</a></li><li class="toc-top"><a href="#next-steps">Next steps</a></li></ul></aside>
+      <aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-top"><a href="#what-you-need">What you need</a></li><li class="toc-top"><a href="#1-install-the-toolchain">1. Install the toolchain</a></li><li class="toc-top"><a href="#2-get-the-source-and-build">2. Get the source and build</a></li><li class="toc-top"><a href="#3-write-a-config-file">3. Write a config file</a></li><li class="toc-top"><a href="#4-start-the-server">4. Start the server</a></li><li class="toc-top"><a href="#5-check-that-it-is-ready">5. Check that it is ready</a></li><li class="toc-top"><a href="#6-send-a-chat-request">6. Send a chat request</a></li><li class="toc-top"><a href="#7-stream-the-reply">7. Stream the reply</a></li><li class="toc-top"><a href="#8-use-the-anthropic-style-api">8. Use the Anthropic-style API</a></li><li class="toc-top"><a href="#9-stop-the-server">9. Stop the server</a></li><li class="toc-top"><a href="#what-you-did">What you did</a></li><li class="toc-top"><a href="#next-steps">Next steps</a></li></ul></aside>
     </div>
 
     <footer>

@@ -32,13 +32,14 @@ VALID_DISTRIBUTIONS = ("metadata_only", "reviewed_download")
 VALID_STATUSES = ("published", "withdrawn")
 VALID_VERDICTS = ("reproduced", "contradicted", "inconclusive")
 
+# Gray-only card art: (tape stripe, art backdrop). Hue is not part of the site palette.
 PALETTE = [
-    ("#79356e", "#ead8e7"),
-    ("#64245f", "#e8d9e7"),
-    ("#8c4f99", "#ece1f0"),
-    ("#584a8a", "#e1dff0"),
-    ("#73415f", "#ebd8e2"),
-    ("#4f6174", "#dce5ec"),
+    ("#484848", "#e9e9e9"),
+    ("#6e6e6e", "#efefef"),
+    ("#2b2b2b", "#e2e2e2"),
+    ("#8c8c8c", "#f2f2f2"),
+    ("#595959", "#e6e6e6"),
+    ("#3a3a3a", "#dddddd"),
 ]
 
 FORBIDDEN_DEMO_STRINGS = (

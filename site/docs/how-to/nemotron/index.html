@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Run Nemotron 3.5 Super — fifi Docs">
     <meta name="twitter:description" content="Nemotron 3.5 Super is a 120B-parameter mixture-of-experts model with 12B active parameters. fifi runs its NVFP4 checkpoint on Linux with an NVIDIA GPU. The…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -173,6 +173,7 @@ The GPU computes the matrix products and the host runs the rest of each forward 
 <p><code>sh
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv --config nemotron.json</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require the key. The <code>ENGINESRV_API_KEY</code> line applies to that case only.</p>
 <p>Startup checks host and GPU memory. A shortage of either refuses the load. The log names the part that does not fit. On CUDA, the optional device weight cache requests 12 GiB. With a fitted cache count, admission trims that request to what the card holds free.</p>
 <ol>
 <li>In another terminal, wait for <code>curl --fail http://127.0.0.1:18791/ready</code> to return ready, then send requests:</li>

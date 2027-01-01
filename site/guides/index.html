@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local LLM, AI &amp; SI Inference Guides — fifi">
     <meta
@@ -34,14 +34,13 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
     <link rel="stylesheet" href="/styles.css">
-    <script type="application/ld+json">
-      {
+    <script type="application/ld+json">      {
         "@context": "https://schema.org",
         "@graph": [
           {
@@ -58,31 +57,20 @@
             }
           },
           {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Where should I start when running a local LLM on 16–24 GB VRAM?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Start with the CUDA OOM and VRAM guide to size weights, KV cache, and desktop reserve, then use the browser-local VRAM calculator before downloading a checkpoint."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Where do the numbers in these guides come from?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Benchmark rows cite the December 2, 2026 measurements in doc/explanation/benchmarks.md, compatibility rules cite doc/reference/models.md, and API limits cite doc/how-to/clients.md."
-                }
-              }
-            ]
-          },
-          {
             "@type": "BreadcrumbList",
             "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
-              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fifillm.com/guides/" }
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "fifi",
+                "item": "https://fifillm.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Guides",
+                "item": "https://fifillm.com/guides/"
+              }
             ]
           }
         ]
@@ -115,81 +103,53 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Engineering guides</small>
-        <h1>Local LLM, AI &amp; SI <span>guides.</span></h1>
-        <p>Direct technical guides for running Qwen, Nemotron, Gemma, Mistral NemoChonk, and other open LLMs across CUDA, Mac (Metal &amp; MLX), opt-in Vulkan, and CPU — covering memory limits, quantization, KV caching, and private local APIs.</p>
+        <h1>Local LLM, AI &amp; SI guides.</h1>
+        <p>Setup, backends, measured limits, and API integration for CUDA, Mac (Metal &amp; MLX), Vulkan, and CPU.</p>
       </section>
 
       <section class="prose-section">
-        <h2>Browse guides</h2>
         <div class="card-grid">
           <a class="hub-card" href="/guides/supported-models-and-backends/">
-            <span class="card-meta">Matrix</span>
             <h3>Supported Models &amp; CUDA, Mac, Vulkan Backends</h3>
             <p>Qualification status for Qwen, Nemotron, Gemma (Bolt E4B), Mistral NemoChonk, Flint, Raon, Inkling, Mellum, MiniCPM5, and Vulkan dense GGUFs.</p>
             <span class="card-cta">View matrix →</span>
           </a>
           <a class="hub-card" href="/guides/run-llms-on-mac-apple-silicon/">
-            <span class="card-meta">macOS</span>
             <h3>Run Local LLMs &amp; AI on Apple Silicon Macs</h3>
             <p>Unified memory sizing, Metal vs MLX backend selection, and measured M4 Max (36 GB) prompt, decode, and process-memory figures.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/run-llms-on-linux-nvidia-gpu/">
-            <span class="card-meta">Linux CUDA</span>
             <h3>Run Local LLMs &amp; AI on Linux NVIDIA GPUs</h3>
             <p>CUDA setup, fail-closed VRAM admission, 8-bit KV cache, authorized RAM/NVMe spill tiers, and measured RTX 3090 throughput.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/private-local-ai-and-si/">
-            <span class="card-meta">Privacy</span>
             <h3>Private Local AI &amp; Synthetic Intelligence (SI)</h3>
             <p>Run models completely offline with loopback binding, API key auth, disabled disk persistence, and SHA-256 checkpoint verification.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/cuda-oom-and-vram/">
-            <span class="card-meta">Troubleshooting</span>
             <h3>Fixing CUDA Out of Memory (OOM) in Local LLMs</h3>
             <p>Why jobs crash mid-conversation, how fail-closed startup admission avoids wasted loads, and measured 24 GB RTX 3090 context limits across quantizations.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/kv-cache-and-prefix-reuse/">
-            <span class="card-meta">Performance</span>
             <h3>KV Cache, 8-bit Quantization &amp; Prefix Reuse</h3>
             <p>How KV cache bandwidth controls token speed at long context, why 8-bit KV doubles capacity, and measured Honeycomb RAM/NVMe restore times.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/gguf-and-quantization/">
-            <span class="card-meta">Formats</span>
             <h3>GGUF vs Safetensors &amp; Quantization Formats</h3>
             <p>Compare GGUF K-quants, I-quants, NVFP4, MXFP4/MXFP8, and MLX packs, plus embedded vs external tokenizers and SHA-256 weight pinning.</p>
             <span class="card-cta">Read guide →</span>
           </a>
           <a class="hub-card" href="/guides/local-openai-coding-clients/">
-            <span class="card-meta">Integration</span>
             <h3>Local OpenAI &amp; Anthropic API Clients</h3>
             <p>Connect SDKs and coding assistants to <code>/v1/chat/completions</code>, stateless <code>/v1/responses</code>, and <code>/v1/messages</code>, including reasoning controls and current limits.</p>
             <span class="card-cta">Read guide →</span>
           </a>
         </div>
-      </section>
-
-      <section class="prose-section">
-        <h2>How these guides stay grounded</h2>
-        <p>Every guide links back to fifi's public engineering documentation and explicitly marks measurement dates, hardware configurations, and unverified or unsupported features. Reported benchmark tables cite the December 2, 2026 runs in <code>doc/explanation/benchmarks.md</code> along with the exact VRAM lease and conditions recorded for each row. Model compatibility and tokenizer rules follow <code>doc/reference/models.md</code>, and HTTP endpoint limitations match <code>doc/how-to/clients.md</code>. Pair these notes with the <a class="link" href="/tools/">free browser-local tools</a> to estimate your own VRAM headroom or inspect a <code>.gguf</code> header before loading weights.</p>
-        <p>If you are troubleshooting a fresh deployment, start with the CUDA OOM guide to separate weight size, KV cache growth, and desktop compositor reserve. Next, read the KV cache guide to understand why 8-bit KV cuts memory bandwidth per generated token and when Honeycomb prefix reuse beats recomputing long prompts. From there, confirm your checkpoint container and tokenizer requirements in the formats guide before wiring OpenAI or Anthropic coding clients to loopback <code>fifisrv</code>.</p>
-      </section>
-
-      <section class="prose-section faq-list">
-        <h2>Quick questions</h2>
-        <details open>
-          <summary>Where should I start when running a local LLM on 16–24 GB VRAM?</summary>
-          <p>Start with the <a class="link" href="/guides/cuda-oom-and-vram/">CUDA OOM and VRAM guide</a> to size weights, KV cache, and desktop reserve, then run the <a class="link" href="/tools/vram-calculator/">browser-local VRAM calculator</a> before downloading a checkpoint.</p>
-        </details>
-        <details>
-          <summary>Where do the numbers in these guides come from?</summary>
-          <p>Benchmark rows cite the December 2, 2026 measurements in <code>doc/explanation/benchmarks.md</code>, compatibility rules cite <code>doc/reference/models.md</code>, and API limits cite <code>doc/how-to/clients.md</code>.</p>
-        </details>
       </section>
     </main>
 

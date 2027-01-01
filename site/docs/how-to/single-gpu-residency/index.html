@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Share one GPU across multiple models — fifi Docs">
     <meta name="twitter:description" content="Dynamic single-GPU model residency lets one fifisrv coordinator serve multiple large models on a single CUDA GPU by loading them on demand. Eligible cached…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -126,6 +126,7 @@
           <h1 id="share-one-gpu-across-multiple-models">Share one GPU across multiple models</h1>
 <p>Dynamic single-GPU model residency lets one <code>fifisrv</code> coordinator serve multiple large models on a single CUDA GPU by loading them on demand. Eligible cached prefixes can be saved to local storage across unloads. Clients must still send conversation history with each request.</p>
 <p>Dynamic residency is opt-in and off by default. Configurations without a top-level <code>residency</code> block keep the standard startup behavior.</p>
+<p>On a host with several GPUs, set <code>CUDA_VISIBLE_DEVICES</code> to the UUID of one GPU (<code>nvidia-smi -L</code> lists them). The coordinator measures the memory of the first GPU in that variable, and the worker loads onto it.</p>
 <h2 id="how-it-works">How it works</h2>
 <ol>
 <li>At startup, the coordinator lists every configured model on <code>/v1/models</code> and <code>/v1/engines</code>. Each model starts dormant, with one exception: the model that <code>residency.initial_engine</code> names preloads.</li>
@@ -198,6 +199,7 @@ Each worker derives a cryptographic load-identity namespace from its model weigh
 <div class="docs-code-block"><pre><code class="language-sh">export ENGINESRV_API_KEY=my-secret-key
 fifisrv --config engine/config/residency-3090-qwen36-inkling2-raon1.json
 </code></pre></div>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require the key. The <code>ENGINESRV_API_KEY</code> line applies to that case only.</p>
 <p>Send requests to any configured <code>model</code> (<code>fifi-q36</code>, <code>inkling2</code>, or <code>raon1</code>) on <code>http://127.0.0.1:18791/v1/chat/completions</code>. The coordinator swaps workers automatically for a requested model that differs from the currently loaded one.</p>
 <h2 id="inspecting-switches-and-drain-receipts">Inspecting switches and drain receipts</h2>
 <p><code>GET /v1/engines</code> returns each engine's residency state (<code>dormant</code> or <code>resident</code>, plus <code>load_count</code>). A top-level <code>residency</code> summary holds the startup VRAM baseline, the total switch count, the currently resident engine, and recent switch receipts. Each receipt carries:</p>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HTTP API — fifi Docs</title>
-    <meta name="description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta name="description" content="fifisrv serves the routes below on its configured listen address (default 127.0.0.1:18791 on fifisrv serve ). The address is loopback by default. A…">
     <meta name="author" content="Dan Campos">
     <meta property="article:published_time" content="2026-12-30">
     <meta property="article:modified_time" content="2026-12-30">
@@ -12,21 +12,21 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="fifi">
     <meta property="og:title" content="HTTP API — fifi Docs">
-    <meta property="og:description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta property="og:description" content="fifisrv serves the routes below on its configured listen address (default 127.0.0.1:18791 on fifisrv serve ). The address is loopback by default. A…">
     <meta property="og:url" content="https://fifillm.com/docs/reference/http-api/">
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="HTTP API — fifi Docs">
-    <meta name="twitter:description" content="fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…">
+    <meta name="twitter:description" content="fifisrv serves the routes below on its configured listen address (default 127.0.0.1:18791 on fifisrv serve ). The address is loopback by default. A…">
     <meta name="twitter:image" content="https://fifillm.com/og-card.png">
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -41,7 +41,7 @@
       "@type": "TechArticle",
       "name": "HTTP API \u2014 fifi Docs",
       "url": "https://fifillm.com/docs/reference/http-api/",
-      "description": "fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in\u2026",
+      "description": "fifisrv serves the routes below on its configured listen address (default 127.0.0.1:18791 on fifisrv serve ). The address is loopback by default. A\u2026",
       "image": "https://fifillm.com/og-card.png",
       "inLanguage": "en",
       "datePublished": "2026-12-30",
@@ -124,7 +124,9 @@
         </div>
         <article class="docs-article">
           <h1 id="http-api">HTTP API</h1>
-<p><code>fifisrv</code> serves the routes below on its configured loopback <code>listen</code> address (default <code>127.0.0.1:18791</code> on <code>fifisrv serve</code>).
+<p><code>fifisrv</code> serves the routes below on its configured <code>listen</code> address (default <code>127.0.0.1:18791</code> on <code>fifisrv serve</code>).
+The address is loopback by default. A configuration file needs <code>allow_lan</code> for a non-loopback address.
+<code>fifisrv serve</code> accepts a loopback address only.
 The full schema contract is in <a href="/docs/api/"><code>api/openapi.yaml</code></a>.</p>
 <h2 id="routes">Routes</h2>
 <div class="docs-table-wrap"><table>
@@ -289,8 +291,10 @@ The full schema contract is in <a href="/docs/api/"><code>api/openapi.yaml</code
 </tbody>
 </table></div>
 <h2 id="authentication-and-multi-tenancy">Authentication and multi-tenancy</h2>
+<p>No credential is required by default. Set <code>ENGINESRV_REQUIRE_API_KEY</code> to <code>1</code>, <code>true</code> or <code>on</code> to require the API key described below. Leave it unset, or set it to <code>0</code>, <code>false</code> or <code>off</code>, to require none. An empty value counts as unset. Any other value stops startup. A non-loopback listen without the requirement on also stops startup. A configuration that names <code>tenant_keys_env</code> without the requirement on also stops startup.</p>
+<p>Without a key, any process on the machine can run inference on this server. A page on another origin can send such a request from the browser as well. A simple <code>POST</code> with a <code>text/plain</code> body to a raw-body route such as <code>/v1/chat/completions</code> needs no preflight in the common case. The server runs the request. The page cannot read the reply.</p>
 <p>Send the API key as <code>Authorization: Bearer &lt;key&gt;</code>.
-- <strong>Primary operator key (<code>api_key_env</code>)</strong>: Grants access to all authenticated routes, including <code>/v1/slo*</code>, <code>/v1/engines/{id}/stage</code>, and <code>/v1/web-session</code>. On <code>fifisrv serve</code> with <code>ENGINESRV_API_KEY</code> unset, the server auto-provisions <code>~/.config/fifi/loopback-key</code>. When <code>ENGINESRV_API_KEY</code> is unset it first accepts <code>FIFI_API_KEY</code>, the variable the getting-started configuration names.
+- <strong>Primary operator key (<code>api_key_env</code>)</strong>: Grants access to all authenticated routes, including <code>/v1/slo*</code>, <code>/v1/engines/{id}/stage</code>, and <code>/v1/web-session</code>. With the requirement on and <code>ENGINESRV_API_KEY</code> unset, <code>fifisrv serve</code> auto-provisions <code>~/.config/fifi/loopback-key</code>. When <code>ENGINESRV_API_KEY</code> is unset it first accepts <code>FIFI_API_KEY</code>, the variable the getting-started configuration names.
 - <strong>Per-tenant keys (<code>tenant_keys_env</code>)</strong>: Optional distinct bearer tokens per tenant. Tenant keys authenticate generation and read routes, isolate <code>/v1/sampler-trace</code> entries by tenant so one tenant cannot read another's traces, and receive <code>403 forbidden</code> on operator-only <code>/v1/slo*</code> and <code>/v1/engines/{id}/stage</code> routes.
 - <strong>Anthropic header (<code>x-api-key</code>)</strong>: Accepted on <code>/v1/messages</code> and <code>/v1/messages/count_tokens</code> in place of <code>Authorization: Bearer</code> (when <code>x-api-key</code> is present, only that header is checked; <code>fifi_session</code> cookies are not accepted on <code>/v1/messages*</code>).
 - <strong>Loopback web session (<code>fifi_session</code>)</strong>: Same-origin loopback browser cookie minted by <code>POST /v1/web-session</code> when <code>web_dir</code> is enabled.</p>
@@ -432,7 +436,7 @@ The full schema contract is in <a href="/docs/api/"><code>api/openapi.yaml</code
 <tr>
 <td><code>x-thinking</code></td>
 <td><code>default</code></td>
-<td><code>on</code>, <code>off</code>, or <code>default</code> (<code>400</code> on model-controlled <code>flint</code>).</td>
+<td><code>on</code>, <code>off</code>, or <code>default</code> (<code>400</code> on an engine that does not accept a thinking override, such as model-controlled <code>flint</code>).</td>
 </tr>
 <tr>
 <td><code>chat_template_kwargs</code></td>
@@ -523,7 +527,7 @@ The full schema contract is in <a href="/docs/api/"><code>api/openapi.yaml</code
 <tr>
 <td><code>403</code></td>
 <td><code>forbidden</code></td>
-<td>Tenant API key attempted to call an operator-only route (<code>/v1/slo*</code>).</td>
+<td>Tenant API key attempted to call an operator-only route (<code>/v1/slo*</code>) with the requirement on.</td>
 </tr>
 <tr>
 <td><code>404</code></td>

@@ -3,7 +3,7 @@
   "info": {
     "title": "fifi fifisrv API",
     "version": "0.1.0",
-    "description": "The HTTP API of `fifisrv`, the fifi server: an LLM inference server for\nApple Silicon (MLX/Metal) and NVIDIA CUDA with OpenAI-compatible Chat\nCompletions, Completions, and stateless Responses APIs and an\nAnthropic-compatible Messages API.\n\nOne server process runs the engines listed in its configuration file.\nEach engine holds one model and has its own context limit.\n\nRequest fields whose names start with `x-` are extensions of this server.\nThe chat path ignores request fields that this document does not define.\nThe Messages paths ignore them too and log their names.\n\nA path that the server does not serve returns 404 with code `not_found`.\nA path called with a method that it does not accept also returns 404.\n\nCache usage fields: by default, usage objects report the prompt tokens\nthat a cached prefix served (`prompt_tokens_details` on the chat path,\n`cache_read_input_tokens` and `cache_creation_input_tokens` on the\nMessages paths). The server environment variable `ENGINESRV_CACHE_USAGE`\ncontrols them. When it is not set, or is set to exactly `1`, `true`, or\n`on`, the fields are present. Any other value, including an empty value,\nremoves them, and Messages `input_tokens` then counts the whole prompt.\nThe server reads the variable once per process."
+    "description": "The HTTP API of `fifisrv`, the fifi server: an LLM inference server for\nApple Silicon (MLX/Metal) and NVIDIA CUDA with OpenAI-compatible Chat\nCompletions, Completions, and stateless Responses APIs and an\nAnthropic-compatible Messages API.\n\nOne server process runs the engines listed in its configuration file.\nEach engine holds one model and has its own context limit.\n\nThe root `security` requirement and the `401` responses apply only with\n`ENGINESRV_REQUIRE_API_KEY` set to `1`, `true` or `on`. A server that\nrequires no key serves these paths without a credential.\n\nRequest fields whose names start with `x-` are extensions of this server.\nThe chat path ignores request fields that this document does not define.\nThe Messages paths ignore them too and log their names.\n\nA path that the server does not serve returns 404 with code `not_found`.\nA path called with a method that it does not accept also returns 404.\n\nCache usage fields: by default, usage objects report the prompt tokens\nthat a cached prefix served (`prompt_tokens_details` on the chat path,\n`cache_read_input_tokens` and `cache_creation_input_tokens` on the\nMessages paths). The server environment variable `ENGINESRV_CACHE_USAGE`\ncontrols them. When it is not set, or is set to exactly `1`, `true`, or\n`on`, the fields are present. Any other value, including an empty value,\nremoves them, and Messages `input_tokens` then counts the whole prompt.\nThe server reads the variable once per process."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
       "apiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Send `Authorization: Bearer <key>`. Every path except /health, /ready, and static / and /assets/* (when web_dir is enabled) requires an API key or a loopback fifi_session cookie. With `--config`, the server reads keys from `api_key_env` (and optional `tenant_keys_env`) and refuses to start if unset; on `fifisrv serve` with ENGINESRV_API_KEY unset, it creates or reuses `~/.config/fifi/loopback-key`. A request with more than one Authorization header gets 401."
+        "description": "Send `Authorization: Bearer <key>`. No credential is required by default: the key is required only when ENGINESRV_REQUIRE_API_KEY is `1`, `true` or `on`. With the requirement on, every path except /health, /ready, and static / and /assets/* (when web_dir is enabled) requires an API key or a loopback fifi_session cookie; with `--config` the server reads keys from `api_key_env` (and optional `tenant_keys_env`) and refuses to start if unset, and on `fifisrv serve` with ENGINESRV_API_KEY unset it creates or reuses `~/.config/fifi/loopback-key`. A request with more than one Authorization header gets 401."
       },
       "apiKeyHeader": {
         "type": "apiKey",
@@ -4479,6 +4479,39 @@
           }
         }
       },
+      "CassetteLoadReply": {
+        "type": "object",
+        "required": [
+          "engine",
+          "id",
+          "entry_count",
+          "patch_bytes",
+          "generation",
+          "replaced"
+        ],
+        "additionalProperties": false,
+        "description": "Reply of a cassette load; `replaced` is true with 200.",
+        "properties": {
+          "engine": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "entry_count": {
+            "type": "integer"
+          },
+          "patch_bytes": {
+            "type": "integer"
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "replaced": {
+            "type": "boolean"
+          }
+        }
+      },
       "CassetteSummary": {
         "type": "object",
         "required": [
@@ -6315,37 +6348,22 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "An inactive registered cassette was replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CassetteLoadReply"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Cassette bundle validated and registered.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "engine",
-                    "id",
-                    "entry_count",
-                    "patch_bytes",
-                    "generation"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "engine": {
-                      "type": "string"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "entry_count": {
-                      "type": "integer"
-                    },
-                    "patch_bytes": {
-                      "type": "integer"
-                    },
-                    "generation": {
-                      "type": "integer"
-                    }
-                  }
+                  "$ref": "#/components/schemas/CassetteLoadReply"
                 }
               }
             }
@@ -6363,10 +6381,10 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "Cassette ID conflicts with an active or already-registered cassette."
+            "description": "The id is the active cassette; deactivate it first."
           },
           "503": {
-            "description": "Cassettes are disabled (`FIFI_CASSETTES=1` not set)."
+            "description": "Cassettes are disabled (`FIFI_CASSETTES=1` not set) or the cassette directory is not configured (`FIFI_CASSETTE_DIR` unset)."
           }
         }
       }

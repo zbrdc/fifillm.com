@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Connect a client — fifi Docs">
     <meta name="twitter:description" content="fifisrv speaks the OpenAI Chat Completions API ( /v1/chat/completions ), the stateless OpenAI Responses API ( /v1/responses ), and the Anthropic Messages…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -125,7 +125,7 @@
         <article class="docs-article">
           <h1 id="connect-a-client">Connect a client</h1>
 <p><code>fifisrv</code> speaks the OpenAI Chat Completions API (<code>/v1/chat/completions</code>), the stateless OpenAI Responses API (<code>/v1/responses</code>), and the Anthropic Messages API (<code>/v1/messages</code>). Standard SDKs and coding agents connect with their base URL and API key pointed at the server.
-The examples below use <code>http://127.0.0.1:18791</code> and <code>fifi-q36</code>. Replace <code>my-secret-key</code> with the server's configured API key. <code>fifisrv serve</code> prints the path of a generated loopback key at startup. Read the key from that file.</p>
+The examples below use <code>http://127.0.0.1:18791</code> and <code>fifi-q36</code>. The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require one. Replace <code>my-secret-key</code> with the server's configured API key. With the requirement on, <code>fifisrv serve</code> prints the path of a generated loopback key at startup. Read the key from that file.</p>
 <h2 id="find-the-model-name">Find the model name</h2>
 <div class="docs-code-block"><pre><code class="language-sh">curl http://127.0.0.1:18791/v1/models -H &quot;Authorization: Bearer $ENGINESRV_API_KEY&quot;
 </code></pre></div>

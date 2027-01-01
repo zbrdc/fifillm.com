@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="LLM Tokens per Second &amp; Bandwidth Estimator — fifi">
     <meta
@@ -34,12 +34,13 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/tools/calc-common.js" defer></script>
     <script src="/tools/tokens-per-second.js" defer></script>
     <script type="application/ld+json">
       {
@@ -55,36 +56,7 @@
             "description": "Free client-side estimator calculating roofline local LLM decode speed from memory bandwidth, active parameters, quantization, and KV cache length.",
             "author": { "@type": "Person", "@id": "https://fifillm.com/about/#author", "name": "Dan Campos", "url": "https://fifillm.com/about/" }
           },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What determines tokens per second for a local LLM?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Single-user decoding is primarily memory-bandwidth bound. Each generated token reads all active model weights plus the active KV cache, so dividing achievable memory bandwidth by bytes read per token sets the speed ceiling."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Why are mixture-of-experts models faster than dense models of the same file size?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "A mixture-of-experts checkpoint only loads a subset of routed experts per token. A 35B-A3B model reads roughly 3 billion active parameters per generated token rather than all 35 billion."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Why does generation slow down at 64K or 128K context?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "At long context lengths, the KV cache read happens on every generated token alongside the weights. Switching from FP16 to INT8 KV halves that cache traffic and improves sustained throughput."
-                }
-              }
-            ]
-          },
-          {
+                        {
             "@type": "BreadcrumbList",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
@@ -122,8 +94,7 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Free browser tool</small>
-        <h1>LLM tokens per second <span>estimator.</span></h1>
+        <h1>LLM tokens per second estimator.</h1>
         <p>Estimate single-user decode speed from GPU, Apple Silicon, or CPU memory bandwidth, active model parameters, weight quantization, and context length.</p>
       </section>
 
@@ -203,6 +174,37 @@
             </div>
           </div>
 
+          <div class="calc-tiers">
+            <div class="tool-field">
+              <label for="spd-tier-mode">VMM streaming</label>
+              <select id="spd-tier-mode">
+                <option value="vram" selected>All active weights in VRAM</option>
+                <option value="ram">Cold experts in pinned host RAM</option>
+                <option value="nvme">Cold experts in host RAM + NVMe</option>
+              </select>
+            </div>
+            <div class="calc-row-2" id="spd-tier-capacity" hidden>
+              <div class="tool-field">
+                <label for="spd-vram">GPU memory (GiB)</label>
+                <input id="spd-vram" type="number" min="1" max="1024" step="1" value="24">
+              </div>
+              <div class="tool-field">
+                <label for="spd-ram">Host RAM (GiB)</label>
+                <input id="spd-ram" type="number" min="1" max="4096" step="1" value="32">
+              </div>
+            </div>
+            <div class="calc-row-2" id="spd-tier-expert" hidden>
+              <div class="tool-field">
+                <label for="spd-hot-share">Hot expert share in VRAM (%)</label>
+                <input id="spd-hot-share" type="number" min="0" max="100" step="5" value="35">
+              </div>
+              <div class="tool-field" id="spd-nvme-field" hidden>
+                <label for="spd-nvme">Local NVMe (GiB)</label>
+                <input id="spd-nvme" type="number" min="0" max="65536" step="64" value="512">
+              </div>
+            </div>
+          </div>
+
           <details id="spd-advanced" class="calc-advanced">
             <summary>
               <span>Advanced settings</span>
@@ -237,7 +239,15 @@
 
               <div class="tool-field">
                 <label for="spd-head-dim">Head dimension</label>
-                <input id="spd-head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="done">
+                <input id="spd-head-dim" type="number" min="16" max="512" step="16" value="128" enterkeyhint="next">
+              </div>
+              <div class="tool-field">
+                <label for="spd-ram-bw">Host RAM bandwidth (GB/s)</label>
+                <input id="spd-ram-bw" type="number" min="10" max="2000" step="10" value="100" enterkeyhint="next">
+              </div>
+              <div class="tool-field">
+                <label for="spd-nvme-bw">Local NVMe read (GB/s)</label>
+                <input id="spd-nvme-bw" type="number" min="1" max="100" step="1" value="6" enterkeyhint="done">
               </div>
             </div>
           </details>
@@ -285,6 +295,19 @@
             </div>
           </dl>
 
+          <div id="spd-stream-box" class="tier-placement" hidden>
+            <div class="tier-placement-head">
+              <span class="stat-label">VMM streaming</span>
+              <span id="spd-out-stream-tps" class="tier-total">—</span>
+            </div>
+            <dl class="calc-rows">
+              <div class="calc-row"><dt>All-hot VRAM baseline</dt><dd id="spd-out-baseline">—</dd></div>
+              <div class="calc-row"><dt>Streamed per token</dt><dd id="spd-out-stream-bytes">—</dd></div>
+              <div class="calc-row"><dt>Streaming tier</dt><dd id="spd-out-stream-tier">—</dd></div>
+            </dl>
+            <p id="spd-stream-note" class="calc-note"></p>
+          </div>
+
           <div class="calc-max-grid">
             <div>
               <span class="stat-label">INT8 KV speed</span>
@@ -296,31 +319,8 @@
             </div>
           </div>
 
-          <p class="calc-note">Assumes the active weights fit inside local device memory. Offloading experts over PCIe or SSD runs slower.</p>
+          <p class="calc-note">Default assumes all active weights fit in device memory. Enable VMM streaming to include host RAM or NVMe expert reads; MoE expert tiering only.</p>
         </aside>
-      </section>
-
-      <section class="prose-section">
-        <h2>Why memory bandwidth controls local AI speed</h2>
-        <p>When generating one token at a time for a single user, a modern GPU or Apple Silicon chip finishes the arithmetic long before memory delivers the next layer's parameters. That makes local LLM decode speed primarily a bandwidth ratio: divide effective memory bandwidth (decimal gigabytes per second) by the total bytes transferred per generated token.</p>
-        <p>Mixture-of-experts architectures explain why large checkpoints still feel interactive on consumer hardware. A 35B-A3B model stores 35 billion total weights on disk, yet each forward step routes through roughly 3 billion active parameters. Dense checkpoints must stream every parameter on every step, so a 70B dense model moves far more data than a 35B-A3B MoE model.</p>
-        <p>As your prompt grows to 32K, 64K, or 128K tokens, reading the attention KV cache adds steady overhead to every output token. Quantizing that cache from FP16 (two bytes per element) to INT8 (one byte per element) cuts cache bandwidth in half and preserves generation pace on longer coding sessions. Pair this estimator with the <a class="link" href="/tools/vram-calculator/">VRAM &amp; KV-cache calculator</a> to verify the checkpoint fits before measuring real HTTP throughput.</p>
-      </section>
-
-      <section class="prose-section faq-list">
-        <h2>Frequently asked questions</h2>
-        <details open>
-          <summary>Why do real benchmarks differ from the roofline estimate?</summary>
-          <p>Peak datasheet bandwidth excludes kernel launch latency, dequantization overhead, attention reduction passes, and hybrid linear-attention layers. Adjust the efficiency slider between 60% and 85% to bracket real-world engines.</p>
-        </details>
-        <details>
-          <summary>Where can I see measured hardware speeds?</summary>
-          <p>Read the <a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Apple Silicon Mac guide</a> and the <a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Linux NVIDIA CUDA guide</a> for reported M4 Max and RTX 3090 runs, including prompt prefill and Honeycomb prefix restore timings.</p>
-        </details>
-        <details>
-          <summary>Does CPU offloading match these numbers?</summary>
-          <p>No. Once experts or layers spill across PCIe or NVMe, transfer bandwidth drops well below GPU memory bandwidth. Check the <a class="link" href="/guides/kv-cache-and-prefix-reuse/">KV cache &amp; prefix reuse guide</a> for strategies that keep hot data resident.</p>
-        </details>
       </section>
     </main>
 

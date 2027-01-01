@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Run Qwen3.6 — fifi Docs">
     <meta name="twitter:description" content="Run Qwen3.6-35B-A3B on Apple Silicon (native Metal GGUF or MLX 4-bit) or on Linux with an NVIDIA GPU (CUDA GGUF). A first build of fifi needs the…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -151,6 +151,7 @@ A first build of fifi needs the <a href="/docs/getting-started/">getting-started
    cargo build --release --bin fifisrv --features native-metal,native-mlx
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv serve --model ~/models/qwen3.6-gguf/Qwen3.6-35B-A3B-Q4_K_M.gguf --context 32768</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require the key. The <code>ENGINESRV_API_KEY</code> line applies to that case only.</p>
 <p>Without <code>context_limit</code> on native Metal, Qwen3.6 defaults to <code>32,768</code> tokens and supports up to <code>262,144</code> by default on M4 Max.</p>
 <h3 id="option-b-mlx-4-bit-with-the-shipped-36-gb-config">Option B: MLX 4-bit with the shipped 36 GB config</h3>
 <ol>
@@ -166,6 +167,7 @@ A first build of fifi needs the <a href="/docs/getting-started/">getting-started
    cargo build --release --bin fifisrv --features native-mlx
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv --config config/qwen36-mac-studio-36gb.json</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require this key.</p>
 <ol>
 <li>Wait until <code>curl http://127.0.0.1:18791/ready</code> returns <code>{"status":"ready"}</code>. Requests use <code>"model": "fifi-q36"</code>.</li>
 </ol>
@@ -238,6 +240,7 @@ A first build of fifi needs the <a href="/docs/getting-started/">getting-started
 <p><code>sh
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv --config config/qwen36-cuda-3090-kv8-prefix.json</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require this key.</p>
 <p>To verify the GGUF SHA-256 digest at load, set <code>Q36_VERIFY_GGUF_SHA256=1</code> or <code>qwen36.gguf_sha256</code>. One <code>fifisrv</code> process runs at most one in-process Qwen3.6 CUDA engine (use <a href="/docs/how-to/single-gpu-residency/">dynamic single-GPU residency</a> to rotate multiple models).</p>
 <h2 id="conversation-prefix-reuse">Conversation prefix reuse</h2>
 <p>All shipped CUDA profiles enable <code>"prefix_reuse": true</code> (and default-on NVMe <code>kv_cache</code> spill plus Ampere+ idle-session parking).

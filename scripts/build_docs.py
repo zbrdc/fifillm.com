@@ -511,6 +511,23 @@ def rewrite_doc_assets(
     return SRC_RE.sub(replace_src, html_body)
 
 
+DOC_COPY_REPLACEMENTS = (
+    ("## 1. Install Rust", "## 1. Install the toolchain"),
+    (
+        "fifi uses Rust. Install the Rust toolchain with `rustup`:",
+        "fifi builds from source. Install the pinned toolchain with `rustup`:",
+    ),
+    (
+        "The repository pins the exact Rust version it needs.",
+        "The repository pins the exact toolchain version it needs.",
+    ),
+    (
+        "The repository also pins the Rust toolchain (1.98.1).",
+        "The repository also pins the toolchain (1.98.1).",
+    ),
+)
+
+
 def render_markdown_doc(
     source_root: Path,
     rel_source: str,
@@ -524,6 +541,10 @@ def render_markdown_doc(
         extensions=["tables", "fenced_code", "toc"],
         extension_configs={"toc": {"slugify": gh_slugify, "toc_depth": "2-3"}},
     )
+    # Site presentation filter: describe what fifi does, not its implementation language.
+    # The language stays in the source repository on GitHub.
+    for old, new in DOC_COPY_REPLACEMENTS:
+        raw = raw.replace(old, new)
     body = strip_inline_table_align(md.convert(raw))
     body = rewrite_doc_links(body, rel_source, url_map)
     body = rewrite_doc_assets(body, rel_source, source_root, copied_assets)
@@ -694,7 +715,7 @@ def render_page_shell(
     <meta property="og:image" content="{PUBLIC_BASE}/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{esc(meta_title)}">
     <meta name="twitter:description" content="{esc(description)}">
@@ -702,8 +723,8 @@ def render_page_shell(
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>
     <script src="/analytics.js" defer></script>
@@ -806,12 +827,10 @@ def build_overview_html(op_count: int, path_count: int, schema_count: int) -> st
 
 <div class="docs-hero-grid">
   <a class="docs-hero-card" href="/docs/getting-started/">
-    <small>Quick start</small>
     <h2>Getting started →</h2>
     <p>Build <code>fifisrv</code> on Linux (NVIDIA CUDA, opt-in Vulkan, CPU) or macOS (Apple Silicon Metal &amp; MLX) and run your first local model.</p>
   </a>
   <a class="docs-hero-card docs-hero-card-accent" href="/docs/api/">
-    <small>OpenAPI 3.1.0</small>
     <h2>API Reference →</h2>
     <p>Interactive reference for all <strong>{path_count} paths</strong>, <strong>{op_count} operations</strong>, and <strong>{schema_count} schemas</strong>, with live filtering and <code>curl</code> examples.</p>
   </a>
@@ -994,7 +1013,7 @@ def build_api_reference(
                 f'data-method="{esc(method)}" data-group="{esc(gid)}" '
                 f'data-search="{esc(search_blob)}">'
                 "<summary>"
-                f'<span class="api-method api-method-{esc(method)}">{esc(method.upper())}</span>'
+                f'<span class="api-method">{esc(method.upper())}</span>'
                 f'<code class="api-path">{esc(path)}</code>'
                 f'<span class="api-summary">{esc(summary)}</span>'
                 f'<span class="{auth_cls}">{esc(auth_text)}</span>'

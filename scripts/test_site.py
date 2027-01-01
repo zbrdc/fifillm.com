@@ -23,7 +23,7 @@ import cassette_ctl  # noqa: E402
 PROD_CSP = (
     "default-src 'self'; script-src 'self' https://www.googletagmanager.com; "
     "style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; "
-    "connect-src 'self' https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
+    "connect-src 'self' https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://huggingface.co; "
     "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 GA_MEASUREMENT_ID = "G-M5EQJ1ZFLM"
@@ -628,7 +628,7 @@ class BrowserE2ETests(unittest.TestCase):
                         for route in [r for r, _ in ALL_ROUTES] + ["/404.html"]:
                             page.goto(f"{base_url}{route}", wait_until="networkidle")
                             bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
-                            self.assertEqual(bg, "rgb(25, 21, 28)", f"wrong dark bg on {route} at {width}x{height}: {bg}")
+                            self.assertEqual(bg, "rgb(18, 18, 18)", f"wrong dark bg on {route} at {width}x{height}: {bg}")
                             logo_filter = page.evaluate("getComputedStyle(document.querySelector('header img')).filter")
                             self.assertIn("invert", logo_filter, f"header logo not inverted on {route}")
                             toggle = page.locator("[data-theme-toggle]")
@@ -638,16 +638,16 @@ class BrowserE2ETests(unittest.TestCase):
                             violations = page.evaluate("window.__cspViolations || []")
                             self.assertEqual(violations, [], f"dark CSP violations on {route} at {width}x{height}: {violations}")
 
-                        # Check populated cassette card, bookmark accent, and modal in dark mode.
+                        # Check populated cassette card, bookmark fill, and modal in dark mode.
                         page.goto(f"{base_url}/cassettes/", wait_until="networkidle")
                         page.locator('[data-save-slug="dark-patch"]').click()
                         saved_fill = page.evaluate(
                             "getComputedStyle(document.querySelector('[data-save-slug=\"dark-patch\"] svg')).fill"
                         )
-                        self.assertEqual(saved_fill, "rgb(232, 168, 224)")
+                        self.assertEqual(saved_fill, "rgb(234, 234, 234)")
                         page.locator('[data-open-slug="dark-patch"]').click()
                         dialog_bg = page.evaluate("getComputedStyle(document.querySelector('dialog')).backgroundColor")
-                        self.assertEqual(dialog_bg, "rgb(36, 31, 40)")
+                        self.assertEqual(dialog_bg, "rgb(29, 29, 29)")
                         page.locator("#modal-close").click()
 
                         self.assertEqual(errors, [], f"dark mode errors at {width}x{height}: {errors}")
@@ -667,29 +667,29 @@ class BrowserE2ETests(unittest.TestCase):
                     )
 
                     page.goto(f"{base_url}/", wait_until="networkidle")
-                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(248, 247, 240)")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(250, 250, 250)")
                     self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "false")
 
                     page.locator("[data-theme-toggle]").click()
                     self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
                     self.assertEqual(page.evaluate("window.localStorage.getItem('fifi.theme.v1')"), "dark")
-                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(18, 18, 18)")
                     self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "true")
 
                     page.reload(wait_until="networkidle")
                     self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
-                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(18, 18, 18)")
 
                     for route in ("/cassettes/", "/about/"):
                         page.goto(f"{base_url}{route}", wait_until="networkidle")
                         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
-                        self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(25, 21, 28)")
+                        self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(18, 18, 18)")
                         self.assertEqual(page.locator("[data-theme-toggle]").get_attribute("aria-pressed"), "true")
 
                     page.locator("[data-theme-toggle]").click()
                     self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")
                     self.assertEqual(page.evaluate("window.localStorage.getItem('fifi.theme.v1')"), "light")
-                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(248, 247, 240)")
+                    self.assertEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(250, 250, 250)")
 
                     self.assertEqual(errors, [], f"manual toggle errors: {errors}")
                     light_ctx.close()
@@ -740,6 +740,18 @@ class BrowserE2ETests(unittest.TestCase):
 
                 page.locator("#calc-advanced summary").click()
                 self.assertTrue(page.locator("#params-b").is_visible())
+
+                # VMM tier streaming: MoE cold experts spill to pinned host RAM, then NVMe.
+                page.select_option("#preset", "nemochonk-95b")
+                page.select_option("#kv-bits", "8")
+                page.locator('[data-vram="24"]').click()
+                page.select_option("#tier-mode", "ram")
+                self.assertTrue(page.locator("#tier-placement").is_visible())
+                self.assertIn("VMM streaming", page.inner_text("#out-verdict"))
+                page.locator("#host-ram").fill("16")
+                page.select_option("#tier-mode", "nvme")
+                self.assertTrue(page.inner_text("#out-tier-nvme").startswith("15.50 GiB /"))
+                self.assertIn("#preset=", page.evaluate("location.hash"))
                 self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
 
                 # GGUF header inspector: local File.slice() parsing with zero upload.
@@ -778,6 +790,13 @@ class BrowserE2ETests(unittest.TestCase):
 
                 page.locator("#spd-advanced summary").click()
                 self.assertTrue(page.locator("#spd-bw").is_visible())
+
+                # VMM streaming penalty on MoE checkpoints.
+                page.select_option("#spd-preset", "moe-95b-a7b")
+                self.assertEqual(page.inner_text("#spd-out-tps"), "188.8 tok/s")
+                page.select_option("#spd-tier-mode", "ram")
+                self.assertTrue(page.locator("#spd-stream-box").is_visible())
+                self.assertIn("VMM streaming", page.inner_text("#spd-out-pace"))
 
                 self.assertEqual(page.evaluate("window.__cspViolations || []"), [])
                 self.assertEqual(errors, [], f"tool page errors: {errors}")
@@ -848,7 +867,7 @@ class BrowserE2ETests(unittest.TestCase):
                 page.locator("[data-theme-toggle]").click()
                 self.assertEqual(
                     page.evaluate("getComputedStyle(document.body).backgroundColor"),
-                    "rgb(25, 21, 28)",
+                    "rgb(18, 18, 18)",
                 )
                 page.locator("[data-docs-nav-toggle]").click()
                 self.assertTrue(page.locator("#docs-sidebar.open").is_visible())

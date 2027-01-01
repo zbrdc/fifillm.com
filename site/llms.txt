@@ -1,6 +1,6 @@
 # fifi
 
-> fifi is a Rust-native local LLM, AI, and synthetic intelligence (SI) inference engine and HTTP model server for open language models (Qwen, Nemotron, Gemma / Bolt E4B, Mistral NemoChonk, Flint, Raon, Inkling, Mellum, Muse Glimmer, MiniCPM5, SenseNova) on Linux (NVIDIA CUDA, opt-in Vulkan 1.3, CPU) and macOS (Apple Silicon Mac Metal, MLX, CPU), with fail-closed memory planning, OpenAI/Anthropic-compatible APIs, and Honeycomb state reuse.
+> fifi is a local LLM, AI, and synthetic intelligence (SI) inference engine and HTTP model server for open language models (Qwen, Nemotron, Gemma / Bolt E4B, Mistral NemoChonk, Flint, Raon, Inkling, Mellum, Muse Glimmer, MiniCPM5, SenseNova) on Linux (NVIDIA CUDA, opt-in Vulkan 1.3, CPU) and macOS (Apple Silicon Mac Metal, MLX, CPU), with fail-closed memory planning, OpenAI/Anthropic-compatible APIs, and Honeycomb state reuse.
 
 ## Pages
 

@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="KV Cache, 8-bit Quantization &amp; Prefix Reuse">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -91,51 +91,9 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Performance explainer</small>
-        <h1>KV cache, 8-bit quantization &amp; <span>prefix reuse.</span></h1>
+        <h1>KV cache, 8-bit quantization &amp; prefix reuse.</h1>
         <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
-        <p>Every generated token re-reads the attention keys and values (KV cache) from prior tokens. That makes KV cache layout the primary knob controlling both maximum context length and long-context decode speed.</p>
-      </section>
-
-      <section class="prose-section">
-        <h2>Why 8-bit KV is faster — not just smaller</h2>
-        <p>Autoregressive decoding is usually memory-bandwidth bound. Cutting each KV element from 2 bytes (16-bit) to 1 byte (8-bit) halves both VRAM usage and the bytes streamed through the GPU memory bus on every single generated token.</p>
-        <p>On a single 24 GB RTX 3090 (reported December 2, 2026 in <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/explanation/benchmarks.md">benchmarks.md ↗</a>):</p>
-        <div class="table-wrap">
-          <table class="data-table">
-            <caption>Source: fifi <code>doc/explanation/benchmarks.md</code> (reported December 2, 2026, single RTX 3090 with 21 GiB VRAM lease).</caption>
-            <thead>
-              <tr>
-                <th scope="col">Context length</th>
-                <th scope="col">8-bit KV (tokens/s)</th>
-                <th scope="col">16-bit KV (tokens/s)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>32K</td>
-                <td>171.0</td>
-                <td>149.2</td>
-              </tr>
-              <tr>
-                <td>64K</td>
-                <td>158.7</td>
-                <td>128.2</td>
-              </tr>
-              <tr>
-                <td>128K</td>
-                <td>137.3</td>
-                <td>96.4</td>
-              </tr>
-              <tr>
-                <td>256K</td>
-                <td>108.2</td>
-                <td>out of memory</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p><em>Condition note:</em> Populated executions on one RTX 3090 with a 21 GiB VRAM lease; the source table does not record the exact weight quantization for this comparison row, and <code>Q4_K_M</code> admission tops out at 237,778 tokens on the full card.</p>
+        <p>Every generated token re-reads the attention keys and values (KV cache) from prior tokens. KV cache layout therefore sets both maximum context length and long-context decode speed.</p>
       </section>
 
       <section class="prose-section">
@@ -147,16 +105,7 @@
           <li><strong>Second turn restored from RAM:</strong> <code>0.13 s</code></li>
           <li><strong>128K conversation restored after a full server restart:</strong> <code>1.31 s</code></li>
         </ul>
-        <p>fifi's Honeycomb state store persists block-aligned conversation state across turns and restarts, restoring saved state only when loading is cheaper than recomputing the prompt prefix. On fast GPUs with short prompts or small cold prefill costs, skipping disk I/O and recomputing directly avoids unnecessary SSD reads and keeps latency predictable. Long coding sessions, shared system instructions, and repeated document contexts benefit the most because the prefix bytes stay warm in host RAM or sequential NVMe blocks between turns.</p>
-      </section>
-
-      <section class="prose-section">
-        <h2>Try the math yourself</h2>
-        <ul>
-          <li><a class="link" href="/tools/vram-calculator/">Compare INT8 vs FP16 KV memory in the VRAM calculator</a></li>
-          <li><a class="link" href="/guides/cuda-oom-and-vram/">Troubleshoot CUDA OOMs on 16 GB–24 GB cards</a></li>
-          <li><a class="link" href="/guides/local-openai-coding-clients/">Connect Claude Code, Cursor, Cline, or OpenAI clients to local prefix reuse</a></li>
-        </ul>
+        <p>Measured on RTX 3090 (24 GB), <code>Qwen3.6-35B-A3B</code>, <code>Q4_K_M</code>, INT8 KV.</p>
       </section>
     </main>
 

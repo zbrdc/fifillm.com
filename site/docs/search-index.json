@@ -10,13 +10,13 @@
     "url": "/docs/getting-started/",
     "section": "Start",
     "excerpt": "Build fifi, start its server, and send your first requests. You do not need a GPU or a model download: the built-in fake engine answers every request with a…",
-    "headings": "What you need | 1. Install Rust | 2. Get the source and build | 3. Write a config file | 4. Start the server | 5. Check that it is ready | 6. Send a chat request | 7. Stream the reply | 8. Use the Anthropic-style API | 9. Stop the server | What you did | Next steps"
+    "headings": "What you need | 1. Install the toolchain | 2. Get the source and build | 3. Write a config file | 4. Start the server | 5. Check that it is ready | 6. Send a chat request | 7. Stream the reply | 8. Use the Anthropic-style API | 9. Stop the server | What you did | Next steps"
   },
   {
     "title": "fifisrv HTTP API Reference (OpenAPI 3.1)",
     "url": "/docs/api/",
     "section": "API Reference",
-    "excerpt": "Interactive spec covering 37 paths, 44 operations, and 80 schemas."
+    "excerpt": "Interactive spec covering 37 paths, 44 operations, and 81 schemas."
   },
   {
     "title": "GET /health",
@@ -286,7 +286,7 @@
     "title": "HTTP API",
     "url": "/docs/reference/http-api/",
     "section": "Reference",
-    "excerpt": "fifisrv serves the routes below on its configured loopback listen address (default 127.0.0.1:18791 on fifisrv serve ). The full schema contract is in…",
+    "excerpt": "fifisrv serves the routes below on its configured listen address (default 127.0.0.1:18791 on fifisrv serve ). The address is loopback by default. A…",
     "headings": "Routes | Authentication and multi-tenancy | Sampler trace | Chat completions | Responses | Completions | Scoring | Token, template and spell-check routes | Messages | Monitor routes | Engine accounting rows | Errors and engine states"
   },
   {
@@ -300,7 +300,7 @@
     "title": "Environment variables",
     "url": "/docs/reference/environment/",
     "section": "Reference",
-    "excerpt": "Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file .",
+    "excerpt": "Set serving variables before starting fifisrv , unless an entry says otherwise. The API key variable comes from api_key_env in the configuration file . The…",
     "headings": "Build | Server | Model stores and the hub | Apple Silicon | NVIDIA CUDA (Qwen3.6, Flash-Next, Bolt) | Other families"
   },
   {

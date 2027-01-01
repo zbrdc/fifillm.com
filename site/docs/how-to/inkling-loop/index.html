@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Run Inkling 2 Mini on CPU or CUDA — fifi Docs">
     <meta name="twitter:description" content="The inkling2_loop family runs Inkling 2 Mini on one NVIDIA CUDA GPU or on a 64-bit CPU. It serves raw completions, chat, and tool calls with one active…">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -161,6 +161,7 @@ For Apple Silicon, see <a href="/docs/how-to/inkling/">Run Inkling 2 Mini on App
 <p><code>sh
    export ENGINESRV_API_KEY=my-secret-key
    target/release/fifisrv --config inkling-loop.json</code></p>
+<p>The server needs no API key by default. Set <code>ENGINESRV_REQUIRE_API_KEY=1</code> to require the key. The <code>ENGINESRV_API_KEY</code> line applies to that case only.</p>
 <p>With no backend override set, a 64-bit Linux build with <code>native-cuda</code> runs on the first visible CUDA device (<code>CUDA_VISIBLE_DEVICES</code> selects a card). With no override, any other 64-bit build runs on the CPU.
 For <code>fifisrv check</code> on a GGUF directory, pass <code>--tokenizer-dir</code> explicitly.</p>
 <h2 id="common-options">Common options</h2>

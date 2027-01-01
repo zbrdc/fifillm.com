@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="fifi Cassette Library — Reversible MoE Expert Patches">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -109,24 +109,24 @@
     <main>
       <section class="hero">
         <div>
-          <small>MoE expert patches</small>
-          <h1>Cassette <span>library.</span></h1>
+          <h1>Cassette library.</h1>
           <p>Browse versioned weight patches for compatible local models, review base-model requirements and dataset provenance, or validate your own release file in the browser.</p>
         </div>
         <svg class="mascot" viewBox="0 0 230 150" aria-hidden="true">
-          <g fill="#fffaf0" stroke="#1a1b19" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M80 120Q33 152 26 115T10 75" fill="none" />
-            <path d="M55 120Q58 84 96 63H158Q190 90 184 120Z" />
-            <path d="M75 48L80 6 102 24Q123 17 142 24L166 6 170 48Q173 84 122 84Q71 84 75 48Z" />
-            <path d="M102 49h.1M143 49h.1" stroke-width="7" />
-            <path d="M116 58q2 5 6 0q2 5 6 0M77 49l-14 -3m15 10-14 3m104-10 14-3m-15 10 14 3" fill="none" stroke-width="2.5" />
-            <rect x="53" y="72" width="140" height="73" rx="7" fill="#292a25" />
-            <rect x="60" y="79" width="126" height="49" rx="5" fill="#783573" />
-            <path d="M62 110h122" stroke="#faf6ea" stroke-width="7" />
-            <rect x="85" y="92" width="76" height="26" rx="13" fill="#292a25" />
+          <g stroke="#1b1b1b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <path class="cat-art" d="M80 120Q33 152 26 115T10 75" fill="none" />
+            <g class="cat-art">
+              <path d="M75 48L80 6 102 24Q123 17 142 24L166 6 170 48Q173 84 122 84Q71 84 75 48Z" />
+              <path d="M102 49h.1M143 49h.1" stroke-width="7" />
+              <path d="M116 58q2 5 6 0q2 5 6 0M77 49l-14 -3m15 10-14 3m104-10 14-3m-15 10 14 3" fill="none" stroke-width="2.5" />
+            </g>
+            <rect x="53" y="72" width="140" height="73" rx="7" fill="#292929" />
+            <rect x="60" y="79" width="126" height="49" rx="5" fill="#484848" />
+            <path d="M62 110h122" stroke="#f6f6f6" stroke-width="7" />
+            <rect x="85" y="92" width="76" height="26" rx="13" fill="#292929" />
             <circle cx="99" cy="105" r="8" />
             <circle cx="147" cy="105" r="8" />
-            <path d="M66 74c0 -15 26 -15 26 0v6c0 16 -26 16 -26 0zM154 74c0 -15 26 -15 26 0v6c0 16 -26 16 -26 0z" />
+            <path class="cat-art" d="M66 74c0 -15 26 -15 26 0v6c0 16 -26 16 -26 0zM154 74c0 -15 26 -15 26 0v6c0 16 -26 16 -26 0z" />
           </g>
         </svg>
       </section>
@@ -177,7 +177,6 @@
       </div>
 
       <div id="empty-catalog" class="empty-panel" hidden>
-        <small>Catalog empty</small>
         <h2>No cassettes published yet</h2>
         <p>Verified releases appear here once their v1 provenance metadata passes validation and is added to the repository. Inspect a local <code>card.json</code> in your browser now, or package a patch locally with <code>scripts/moe_cassette.py</code>.</p>
         <div class="empty-actions">
@@ -189,30 +188,12 @@
 
       <div id="grid" aria-live="polite"></div>
 
-      <section class="guide-section rule" aria-labelledby="about-cassettes-heading">
-        <div>
-          <small>How the format works</small>
-          <h2 id="about-cassettes-heading">Reversible patches without duplicating base models</h2>
-          <p>A fifi cassette stores replacement slices for selected mixture-of-experts weight slots alongside the original bytes needed to revert. Instead of keeping two full GGUF checkpoints on disk, operators can test a specialist patch on a compatible base model, verify the file state before and after, and roll back cleanly.</p>
-        </div>
-        <div class="guide-grid">
-          <div>
-            <h3>Compatibility &amp; provenance</h3>
-            <p>Every listing pins the target model identifier, architecture, expert count, block count, source file size, modified tensor names, SHA-256 digests, and dataset licenses. Flags highlight non-commercial, share-alike, and copyleft obligations automatically so reviewers spot constraints early.</p>
-          </div>
-          <div>
-            <h3>Metadata first, downloads reviewed</h3>
-            <p>Because a binary payload carries both original and replacement slices, distribution requires an explicit redistribution review for both sets of weights. Unreviewed entries stay metadata-only with download links disabled, while independent community evaluations track paired baseline runs and regressions.</p>
-          </div>
-          <div>
-            <h3>Local packaging workflow</h3>
-            <p>Build patches on your own hardware using <code>scripts/moe_cassette.py make-patch</code>, validate metadata with <code>validate-card</code>, and confirm GGUF state with <code>verify</code> on a disposable copy first. Runtime switching stays off by default and remains strictly operator-controlled across each worker.</p>
-          </div>
-          <div>
-            <h3>Publishing to this catalog</h3>
-            <p>This library is served directly from a static catalog generated by <a class="text-link" href="https://github.com/zbrdc/fifillm.com">github.com/zbrdc/fifillm.com ↗</a>. Maintainers add validated releases, record reproducible community reports, or withdraw superseded entries through one command-line tool with no database or hidden state.</p>
-          </div>
-        </div>
+      <section class="guide-section" aria-labelledby="about-cassettes-heading">
+        <h2 id="about-cassettes-heading">Cassette format</h2>
+        <pre class="serve"><code>scripts/moe_cassette.py make-patch --card-out card.json
+scripts/moe_cassette.py validate-card card.json --metadata-only
+scripts/moe_cassette.py verify --card card.json --gguf /path/to/model.gguf</code></pre>
+        <p>Runtime switching stays off by default. Catalog source: <a class="text-link" href="https://github.com/zbrdc/fifillm.com">github.com/zbrdc/fifillm.com ↗</a></p>
       </section>
     </main>
 

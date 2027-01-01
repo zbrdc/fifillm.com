@@ -122,11 +122,11 @@
     const specialty = String(item.specialty || item.specialist_mode || "MOE")
       .toUpperCase()
       .slice(0, 18);
-    const accent = safeHex(item.accent, "#79356e");
+    const accent = safeHex(item.accent, "#484848");
     const reel = (x) =>
-      `<g transform="translate(${x} 97)"><circle r="24" fill="#181916"/><circle r="16" fill="#eee9db" stroke="#777" stroke-width="2"/><circle r="11" fill="#373731" stroke="#eee9db" stroke-width="6" stroke-dasharray="4 7.52"/></g>`;
+      `<g transform="translate(${x} 97)"><circle r="24" fill="#191919"/><circle r="16" fill="#e9e9e9" stroke="#777" stroke-width="2"/><circle r="11" fill="#373737" stroke="#e9e9e9" stroke-width="6" stroke-dasharray="4 7.52"/></g>`;
     const holes = [87, 119, 201, 233]
-      .map((x) => `<circle cx="${x}" cy="181" r="7" fill="#151512"/>`)
+      .map((x) => `<circle cx="${x}" cy="181" r="7" fill="#151515"/>`)
       .join("");
     const screws = [
       [9, 9],
@@ -137,25 +137,25 @@
     ]
       .map(
         ([x, y]) =>
-          `<g transform="translate(${x} ${y})"><circle r="5" fill="#a8a79f"/><path stroke="#222" d="M-3 0H3M0 -3V3"/></g>`,
+          `<g transform="translate(${x} ${y})"><circle r="5" fill="#a7a7a7"/><path stroke="#222" d="M-3 0H3M0 -3V3"/></g>`,
       )
       .join("");
 
     return `<svg aria-hidden="true" viewBox="0 0 320 202">
-      <rect y="3" width="320" height="199" rx="12" fill="#151512"/>
-      <rect x="2" y="1" width="316" height="195" rx="10" fill="#33342f" stroke="#111"/>
-      <rect x="14" y="13" width="292" height="137" rx="9" fill="#faf3df"/>
+      <rect y="3" width="320" height="199" rx="12" fill="#151515"/>
+      <rect x="2" y="1" width="316" height="195" rx="10" fill="#333333" stroke="#111"/>
+      <rect x="14" y="13" width="292" height="137" rx="9" fill="#f3f3f3"/>
       <path fill="${accent}" d="M14 60H306V132H14Z"/>
-      <path stroke="#33342f" stroke-width="4" d="M14 111H306 M14 120H306"/>
-      <text x="26" y="46" fill="#1a1b19" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="25" font-weight="600" letter-spacing="-0.5">${escapeHtml(title)}</text>
-      <text x="290" y="43" fill="#1a1b19" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14">${escapeHtml(code)}</text>
-      <rect x="60" y="68" width="200" height="58" rx="27" fill="#363632" stroke="#191915" stroke-width="3"/>
-      <rect x="122" y="81" width="76" height="32" rx="4" fill="#171714"/>
-      <path d="M146 84Q151 97 146 110H181Q177 97 181 84" fill="#cac6b9"/>
+      <path stroke="#333333" stroke-width="4" d="M14 111H306 M14 120H306"/>
+      <text x="26" y="46" fill="#1b1b1b" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="25" font-weight="600" letter-spacing="-0.5">${escapeHtml(title)}</text>
+      <text x="290" y="43" fill="#1b1b1b" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14">${escapeHtml(code)}</text>
+      <rect x="60" y="68" width="200" height="58" rx="27" fill="#363636" stroke="#191919" stroke-width="3"/>
+      <rect x="122" y="81" width="76" height="32" rx="4" fill="#171717"/>
+      <path d="M146 84Q151 97 146 110H181Q177 97 181 84" fill="#c6c6c6"/>
       ${reel(91)}${reel(229)}
-      <text x="24" y="145" fill="#1a1b19" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
-      <text x="290" y="145" fill="#1a1b19" text-anchor="end" font-size="12" font-weight="bold">fifi</text>
-      <path d="M53 196L65 160H255L267 196Z" fill="#43433d" stroke="#191915" stroke-width="2"/>
+      <text x="24" y="145" fill="#1b1b1b" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10">A  /  ${escapeHtml(specialty)}</text>
+      <text x="290" y="145" fill="#1b1b1b" text-anchor="end" font-size="12" font-weight="bold">fifi</text>
+      <path d="M53 196L65 160H255L267 196Z" fill="#434343" stroke="#191919" stroke-width="2"/>
       ${holes}${screws}
     </svg>`;
   }
@@ -289,7 +289,7 @@
           : "";
         return `<article class="${isWithdrawn ? "withdrawn" : ""}">
           <button type="button" class="face" data-open-slug="${escapeHtml(item.slug)}">
-            <span class="art" data-bg="${escapeHtml(safeHex(item.bg, "#ead8e7"))}">${tapeSvg(item, idx)}</span>
+            <span class="art" data-bg="${escapeHtml(safeHex(item.bg, "#dddddd"))}">${tapeSvg(item, idx)}</span>
             <span class="info">
               <span class="row">
                 <span class="title">${escapeHtml(item.name)}</span>
@@ -317,7 +317,7 @@
       .join("");
 
     for (const art of grid.querySelectorAll(".art[data-bg]")) {
-      art.style.setProperty("--bg", safeHex(art.dataset.bg, "#ead8e7"));
+      art.style.setProperty("--bg", safeHex(art.dataset.bg, "#dddddd"));
     }
   }
 
@@ -354,9 +354,7 @@
     modal.scrollTop = 0;
   }
 
-  const localSafetyChecks = `<h3>Before trying a cassette locally</h3>
-    <p>Confirm the base model, quantization, and shard layout match your local GGUF files. Verify release digests and original expert weights locally before modifying anything, and keep a clean copy of the base model.</p>
-    <p>Live switching is off by default in fifi. Only the operator can switch cassettes, and a switch applies to everyone on that worker.</p>`;
+  const localSafetyChecks = `<p>Live switching is off by default; an operator controls switches on each worker. Keep a clean copy of the base model and run <code>verify</code> on a disposable copy first.</p>`;
 
   function renderReportsSection(reports) {
     if (!Array.isArray(reports) || reports.length === 0) {
@@ -483,13 +481,10 @@
     openDialog(
       "fifi / guide",
       `<h2>Using a cassette</h2>
-      <p>A cassette replaces selected mixture-of-experts weight slices. You supply the base model and keep the original intact.</p>
-      <h3>Choose and check a release</h3>
-      <p>Compare the exact base model revision, quantization, and shard layout. Inspect license flags, datasets, limitations, and independent reports before trusting a release.</p>
-      <h3>Create and validate a card</h3>
-      <p>Package diffs locally with <code>scripts/moe_cassette.py make-patch --card-out card.json</code>, then verify metadata with <code>validate-card card.json --metadata-only</code> or against full files by supplying <code>--manifest</code>.</p>
-      <h3>Verify states before and after</h3>
-      <p><code>verify</code> reports <code>original</code> or <code>patched</code>. Only <code>original</code> confirms the expected pre-apply state on a clean base model. Test on a disposable copy first.</p>
+      <pre class="serve"><code>scripts/moe_cassette.py make-patch --card-out card.json
+scripts/moe_cassette.py validate-card card.json --metadata-only
+scripts/moe_cassette.py verify --card card.json --gguf /path/to/model.gguf</code></pre>
+      <p><code>verify</code> reports <code>original</code> or <code>patched</code>. Match the base model revision, quantization, and shard layout before applying a release.</p>
       ${localSafetyChecks}`,
     );
   }
@@ -617,8 +612,8 @@
       name: card.name,
       code: `v${card.version}`.slice(0, 8),
       specialty: card.specialist_mode,
-      accent: "#783573",
-      bg: "#ead8e7",
+      accent: "#484848",
+      bg: "#dddddd",
     };
     const limitations = Array.isArray(card.evaluation?.limitations)
       ? card.evaluation.limitations

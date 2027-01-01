@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local GGUF Header Inspector — fifi">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -54,28 +54,7 @@
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "description": "Zero-upload browser parser that slices and decodes GGUF v2/v3 metadata headers locally."
           },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Does this tool upload my .gguf model file?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. It calls File.slice() on the first few megabytes inside your browser tab. No model bytes or metadata leave your computer."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can it inspect very large 50 GB+ GGUF checkpoints?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Only the leading header (starting with 8 MiB, up to 32 MiB if needed for large tokenizer metadata) is read, so tensor weights are never loaded into RAM."
-                }
-              }
-            ]
-          },
-          {
+                        {
             "@type": "BreadcrumbList",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
@@ -113,8 +92,7 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Zero-upload browser tool</small>
-        <h1>Local GGUF header <span>inspector.</span></h1>
+        <h1>Local GGUF header inspector.</h1>
         <p>Drop a <code>.gguf</code> file to inspect its architecture, quantization type, context length, attention heads, MoE experts, and tokenizer keys directly in your browser. Only the leading header slice is read.</p>
       </section>
 
@@ -159,28 +137,6 @@
             </table>
           </div>
         </div>
-      </section>
-
-      <section class="prose-section">
-        <h2>What this inspector reads from a GGUF header</h2>
-        <p>Every GGUF v2 or v3 checkpoint starts with the four-byte <code>GGUF</code> magic signature, the format version, the tensor count, and a key-value metadata table stored ahead of the tensor weights. Using standard browser <code>File.slice()</code> calls, this inspector decodes the header locally in 8 MiB to 32 MiB increments without touching or uploading the weight payload.</p>
-        <p>The summary cards pull out the fields most useful before loading a model on a single GPU or unified-memory Mac: <code>general.architecture</code>, <code>general.name</code>, <code>general.file_type</code> (mapped to quantization labels such as <code>MOSTLY_Q4_K_M</code> or <code>MOSTLY_IQ4_XS</code>), context length, attention and KV head counts, MoE total versus active expert counts, and whether an embedded tokenizer model or chat template is present. Use the live search box to filter hundreds of keys quickly, then cross-check compatibility with fifi's model documentation before starting a download or server run.</p>
-      </section>
-
-      <section class="prose-section faq-list">
-        <h2>Frequently asked questions</h2>
-        <details open>
-          <summary>Does this tool upload my model file?</summary>
-          <p>No. It uses the browser's <code>File.slice()</code> API to read only the header bytes locally inside your tab. No weights or metadata leave your machine.</p>
-        </details>
-        <details>
-          <summary>Why are large token arrays summarized instead of expanded?</summary>
-          <p>GGUF tokenizers often contain 100,000+ strings. Summarizing large arrays keeps inspection fast and responsive while showing a short sample and the exact item count.</p>
-        </details>
-        <details>
-          <summary>Where can I check full model compatibility in fifi?</summary>
-          <p>See the <a class="link" href="https://github.com/zbrdc/fifi/blob/main/doc/reference/models.md">fifi models reference ↗</a> and the <a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors &amp; quantization guide</a>. Next, estimate memory with the <a class="link" href="/tools/vram-calculator/">VRAM calculator</a>.</p>
-        </details>
       </section>
     </main>
 

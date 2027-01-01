@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Free Local LLM &amp; AI Tools — fifi">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -99,52 +99,28 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Browser-local utilities</small>
-        <h1>Local LLM <span>tools.</span></h1>
-        <p>Plan memory before downloading a model and inspect GGUF metadata headers directly in your browser. Neither tool uploads files, requires an account, or depends on a backend server.</p>
+        <h1>Local LLM tools.</h1>
+        <p>Browser-local VRAM, speed, and GGUF header tools. No uploads, accounts, or backend server.</p>
       </section>
 
       <section class="prose-section">
-        <h2>Available tools</h2>
-        <div class="card-grid">
+        <div class="card-grid card-grid-wide-last">
           <a class="hub-card" href="/tools/vram-calculator/">
-            <span class="card-meta">Calculator</span>
             <h3>LLM VRAM &amp; KV-Cache Calculator</h3>
             <p>Compute weight size, 8-bit vs 16-bit KV cache memory, concurrent-session overhead, and estimated maximum context length across common dense and MoE architectures.</p>
             <span class="card-cta">Open calculator →</span>
           </a>
           <a class="hub-card" href="/tools/tokens-per-second/">
-            <span class="card-meta">Estimator</span>
             <h3>LLM Tokens per Second &amp; Bandwidth Estimator</h3>
             <p>Model roofline generation speed (tok/s) across RTX 3090/4090/5090, Apple M3/M4 Max, and DDR5 CPU using active MoE parameters and KV cache bandwidth.</p>
             <span class="card-cta">Estimate speed →</span>
           </a>
           <a class="hub-card" href="/tools/gguf-inspector/">
-            <span class="card-meta">Zero upload</span>
             <h3>Local GGUF Header Inspector</h3>
             <p>Slice and decode GGUF v2/v3 headers in your browser — even for 50 GB+ checkpoints. Check architecture, quantization, context length, MoE experts, and tokenizer keys.</p>
             <span class="card-cta">Inspect a .gguf file →</span>
           </a>
         </div>
-      </section>
-
-      <section class="prose-section">
-        <h2>Local-first design and limits</h2>
-        <p>Both tools run as plain static JavaScript inside your browser under the site's strict Content Security Policy. When you pick a <code>.gguf</code> checkpoint in the header inspector, only a small leading byte slice is read via <code>File.slice()</code> so 50 GB+ files open instantly without exhausting RAM or sending model bytes over the network. The VRAM calculator estimates standard grouped-query attention memory from average bits per weight and does not replace runtime checks for hybrid linear-attention, multi-head latent attention, or mixed-precision layers. Use these pages to narrow down a realistic quantization and context budget before downloading weights, then rely on <code>fifisrv</code>'s fail-closed startup admission for exact device sizing.</p>
-        <p>A typical workflow takes less than two minutes: pick your target GPU memory and desired context length in the VRAM calculator, check whether 8-bit KV cache keeps you comfortably below the display and scratch reserve, then drop a local checkpoint into the GGUF inspector to confirm its exact architecture string, layer count, head count, active MoE experts, and tokenizer keys. If you need reversible expert patches later, switch to the <a class="link" href="/cassettes/">Cassette Library</a> to validate a local <code>card.json</code> manifest with zero uploads.</p>
-      </section>
-
-      <section class="prose-section">
-        <h2>Related reading</h2>
-        <ul>
-          <li><a class="link" href="/guides/supported-models-and-backends/">Supported models &amp; CUDA, Mac, Vulkan backend matrix</a></li>
-          <li><a class="link" href="/guides/run-llms-on-mac-apple-silicon/">Run local LLMs &amp; AI on Apple Silicon Macs (Metal &amp; MLX)</a></li>
-          <li><a class="link" href="/guides/run-llms-on-linux-nvidia-gpu/">Run local LLMs &amp; AI on Linux NVIDIA GPUs (CUDA)</a></li>
-          <li><a class="link" href="/guides/private-local-ai-and-si/">Private local AI &amp; synthetic intelligence (SI) offline</a></li>
-          <li><a class="link" href="/guides/cuda-oom-and-vram/">Fixing CUDA Out of Memory (OOM) in local LLMs</a></li>
-          <li><a class="link" href="/guides/kv-cache-and-prefix-reuse/">KV cache, 8-bit quantization, and Honeycomb prefix reuse</a></li>
-          <li><a class="link" href="/guides/gguf-and-quantization/">GGUF vs safetensors, quantization formats, and tokenizers</a></li>
-        </ul>
       </section>
     </main>
 

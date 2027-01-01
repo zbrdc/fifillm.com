@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Privacy Policy — fifillm.com">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -109,32 +109,32 @@
 
     <main class="prose-page">
       <section class="prose-hero">
-        <small>Privacy policy</small>
-        <h1>Simple, local-first <span>privacy.</span></h1>
+        <h1>Simple, local-first privacy.</h1>
         <p class="byline">Published by Dan Campos (<a rel="author" href="/about/">about fifi</a>) · Updated <time itemprop="datePublished" datetime="2026-12-30">December 30, 2026</time></p>
-        <p><code>fifillm.com</code> is a static website with no user accounts or advertising scripts. It uses Google Analytics 4 (GA4) to measure aggregate site traffic and pageviews.</p>
+        <p><code>fifillm.com</code> has no user accounts and no advertising scripts. Google Analytics 4 (GA4) measures aggregate site traffic and pageviews.</p>
       </section>
 
       <section class="prose-section">
         <h2>What happens in your browser</h2>
         <ul>
-          <li><strong>Saved cassette bookmarks:</strong> When you bookmark a release in the Cassette Library, the slug is saved in your browser's <code>localStorage</code> under <code>fifi.cassettes.saved.v1</code>. You can clear saved slugs anytime from the library or through your browser site-data settings. Nothing is sent to a server.</li>
-          <li><strong>Theme preference:</strong> The site follows your system color scheme by default. If you click the light/dark toggle in the header, your choice is saved in your browser's <code>localStorage</code> under <code>fifi.theme.v1</code> and never sent to a server.</li>
+          <li><strong>Saved cassette bookmarks:</strong> Bookmarking a release in the Cassette Library stores its slug in your browser's <code>localStorage</code> under <code>fifi.cassettes.saved.v1</code>. You can clear saved slugs anytime from the library or through your browser site-data settings. Nothing is sent to a server.</li>
+          <li><strong>Theme preference:</strong> The site follows your system color scheme by default. The light/dark toggle in the header saves your choice in your browser's <code>localStorage</code> under <code>fifi.theme.v1</code>, and that choice is never sent to a server.</li>
           <li><strong>Local metadata &amp; GGUF header inspection:</strong> Choosing a JSON file in the Cassette Library inspector or a <code>.gguf</code> file in the <a class="link" href="/tools/gguf-inspector/">GGUF Header Inspector</a> parses only local bytes inside your browser tab using standard File API slicing. Files are never uploaded, stored on a remote host, or shared with third parties.</li>
-          <li><strong>Content Security Policy:</strong> The server sends a strict Content Security Policy restricting scripts, styles, images, and network connections to <code>'self'</code> plus Google Analytics 4 endpoints (<code>www.googletagmanager.com</code>, <code>analytics.google.com</code>, <code>*.google-analytics.com</code>, and <code>*.analytics.google.com</code>). It disallows inline scripts, frames, embedded objects, and form submissions.</li>
-          <li><strong>Google Analytics 4:</strong> When visiting <code>fifillm.com</code>, the site loads Google Analytics 4 (<code>G-M5EQJ1ZFLM</code>) via an external script to collect aggregate visit counts, referral sources, pageviews, and basic interaction events. GA4 sets first-party cookies (such as <code>_ga</code>) to distinguish returning visitors. You can block or opt out of GA4 using your browser's cookie settings, content blockers, or the <a class="link" href="https://tools.google.com/dlpage/gaoptout">Google Analytics Opt-out Browser Add-on ↗</a>.</li>
+          <li><strong>Hugging Face model lookup:</strong> Searching or loading a model in the <a class="link" href="/tools/vram-calculator/">VRAM &amp; KV-cache calculator</a> sends your search text or model identifier to <code>huggingface.co</code> to find GGUF repositories and read their public <code>config.json</code> and GGUF file list. All memory calculations stay in your browser; no prompts, weights, or local files are uploaded.</li>
+          <li><strong>Content Security Policy:</strong> The server sends a strict Content Security Policy restricting scripts, styles, images, and network connections to <code>'self'</code> plus Google Analytics 4 endpoints (<code>www.googletagmanager.com</code>, <code>analytics.google.com</code>, <code>*.google-analytics.com</code>, and <code>*.analytics.google.com</code>) and <code>huggingface.co</code> for the calculator's model lookup. It disallows inline scripts, frames, embedded objects, and form submissions.</li>
+          <li><strong>Google Analytics 4:</strong> The site loads Google Analytics 4 (<code>G-M5EQJ1ZFLM</code>) via an external script to collect aggregate visit counts, referral sources, pageviews, and basic interaction events. GA4 sets first-party cookies (such as <code>_ga</code>) to distinguish returning visitors. You can block or opt out of GA4 using your browser's cookie settings, content blockers, or the <a class="link" href="https://tools.google.com/dlpage/gaoptout">Google Analytics Opt-out Browser Add-on ↗</a>.</li>
           <li><strong>No ads or external web fonts:</strong> Pages do not display ads, load external web fonts, or embed third-party social widgets.</li>
         </ul>
       </section>
 
       <section class="prose-section">
         <h2>Server &amp; transport logs</h2>
-        <p>Like any HTTPS website, the web server handling requests for <code>fifillm.com</code> (and permanent redirects from <code>www.fifillm.com</code>, <code>fifillm.si</code>, and <code>www.fifillm.si</code>) processes standard connection metadata such as IP address, timestamp, requested path, HTTP status code, and user agent in order to deliver static files, prevent abuse, and renew TLS certificates.</p>
+        <p>The web server handling requests for <code>fifillm.com</code> (and permanent redirects from <code>www.fifillm.com</code>, <code>fifillm.si</code>, and <code>www.fifillm.si</code>) processes standard connection metadata such as IP address, timestamp, requested path, HTTP status code, and user agent in order to deliver static files, prevent abuse, and renew TLS certificates.</p>
       </section>
 
       <section class="prose-section">
         <h2>The local fifi engine</h2>
-        <p>When you build and run <code>fifisrv</code> on your own machine, prompts, tokens, KV caches, and model outputs remain on your local hardware and loopback interface by default. Diagnostic bundles created with <code>fifisrv doctor --bundle</code> exclude prompt text, replies, and model weight bytes so you can inspect them before sharing. If you connect external editors, extensions, or third-party model registries such as Hugging Face, review the privacy policies of those tools separately.</p>
+        <p>A <code>fifisrv</code> you build and run on your own machine keeps prompts, tokens, KV caches, and model outputs on your local hardware and loopback interface by default. Diagnostic bundles created with <code>fifisrv doctor --bundle</code> exclude prompt text, replies, and model weight bytes so you can inspect them before sharing. External editors, extensions, and third-party model registries such as Hugging Face have their own privacy policies; review them separately.</p>
       </section>
 
       <section class="prose-section">

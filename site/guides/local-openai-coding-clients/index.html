@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local OpenAI &amp; Anthropic API Clients — fifi">
     <meta
@@ -34,8 +34,8 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
@@ -91,8 +91,7 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Integration guide</small>
-        <h1>Local OpenAI &amp; Anthropic <span>API clients.</span></h1>
+        <h1>Local OpenAI &amp; Anthropic API clients.</h1>
         <p class="byline">Updated <time datetime="2026-12-30">December 30, 2026</time></p>
         <p><code>fifisrv</code> exposes OpenAI Chat Completions (<code>/v1/chat/completions</code>), stateless OpenAI Responses (<code>/v1/responses</code>), and Anthropic Messages (<code>/v1/messages</code>) on loopback so standard SDKs and coding assistants work locally.</p>
       </section>
@@ -100,7 +99,7 @@
       <section class="prose-section">
         <h2>1. Check your active model ID</h2>
         <pre class="serve">curl http://127.0.0.1:18791/v1/models -H "Authorization: Bearer $ENGINESRV_API_KEY"</pre>
-        <p>If you did not configure <code>ENGINESRV_API_KEY</code>, <code>fifisrv serve</code> prints the path to its generated loopback key file at startup.</p>
+        <p>Without <code>ENGINESRV_API_KEY</code>, <code>fifisrv serve</code> prints the path to its generated loopback key file at startup.</p>
       </section>
 
       <section class="prose-section">
@@ -135,7 +134,8 @@ export ANTHROPIC_API_KEY=my-secret-key</pre>
 
       <section class="prose-section">
         <h2>5. Quick verification checklist</h2>
-        <p>Before pointing an editor or autonomous coding loop at <code>fifisrv</code>, confirm <code>GET /v1/models</code> returns the exact model ID configured for your client, check <code>GET /v1/system</code> to see which reasoning effort levels and context limits the loaded checkpoint exposes, and verify your bearer key matches the loopback secret printed at startup. Sending a consistent <code>x-session</code> header across multi-turn edits keeps follow-up prompts routed to the same engine so Honeycomb prefix reuse stays warm instead of re-reading repository context on every turn.</p>
+        <p>Before pointing an editor or autonomous coding loop at <code>fifisrv</code>, confirm <code>GET /v1/models</code> returns the exact model ID configured for your client, check <code>GET /v1/system</code> for reasoning effort levels and context limits, and verify your bearer key matches the loopback secret printed at startup.</p>
+        <p>Send a consistent <code>x-session</code> header across multi-turn edits so follow-up prompts stay on the same engine and Honeycomb prefix reuse stays warm.</p>
       </section>
 
       <section class="prose-section">

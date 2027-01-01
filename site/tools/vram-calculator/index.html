@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://fifillm.com/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="fifi mascot peeking over stacked plum computer chips">
+    <meta property="og:image:alt" content="fifi mascot peeking over stacked computer chips">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="LLM VRAM &amp; KV-Cache Calculator — fifi">
     <meta
@@ -34,12 +34,14 @@
     <link rel="icon" href="/fifi-logo.svg" type="image/svg+xml">
     <link rel="preload" as="image" href="/fifi-logo.svg">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#19151c" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <script src="/theme.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5EQJ1ZFLM"></script>
     <script src="/analytics.js" defer></script>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/tools/calc-common.js" defer></script>
+    <script src="/tools/hf-model.js" defer></script>
     <script src="/tools/vram-calculator.js" defer></script>
     <script type="application/ld+json">
       {
@@ -54,28 +56,7 @@
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "description": "Browser-based calculator estimating LLM weight bytes, 8-bit vs 16-bit KV cache memory, and maximum context within GPU VRAM or unified memory."
           },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "How much VRAM does a 70B Q4_K_M model need?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "At roughly 4.85 bits per weight, 70 billion parameters take about 39.52 GiB for weights alone before KV cache, activations, and display reserve."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How much memory does 8-bit KV cache save compared to 16-bit KV?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "An 8-bit KV cache stores each key and value element in 1 byte instead of 2 bytes, cutting KV memory and per-token bandwidth roughly in half."
-                }
-              }
-            ]
-          },
-          {
+                        {
             "@type": "BreadcrumbList",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "fifi", "item": "https://fifillm.com/" },
@@ -113,12 +94,39 @@
 
     <main class="wide-page prose-page">
       <section class="prose-hero">
-        <small>Free browser tool</small>
-        <h1>LLM VRAM &amp; KV-cache <span>calculator.</span></h1>
+        <h1>LLM VRAM &amp; KV-cache calculator.</h1>
         <p>Check whether a model and context window fit inside your GPU VRAM or unified memory before downloading weights.</p>
       </section>
 
-      <section class="tool-panel calc-shell" aria-label="VRAM calculator">
+      <div class="vram-layout">
+        <section class="tool-panel hf-panel" aria-label="Search Hugging Face models">
+          <form id="hf-form" class="hf-form">
+            <div class="tool-field">
+              <label for="hf-model">Find a Hugging Face model</label>
+              <div class="hf-input-row">
+                <input id="hf-model" type="search" placeholder="Qwen3-8B, forum-scout, unsloth/Qwen3-8B-GGUF…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                <button type="submit" class="btn dark">Search</button>
+              </div>
+              <p id="hf-status" class="hf-status" role="status" aria-live="polite"></p>
+              <p class="hf-hint">Searches GGUF repositories. Paste <code>owner/repo</code> to load directly.</p>
+            </div>
+          </form>
+          <div id="hf-results" class="hf-results" hidden></div>
+          <div id="hf-export" class="hf-export" hidden>
+          <div class="hf-export-head">
+            <strong id="hf-repo"></strong>
+            <a id="hf-repo-link" class="link" href="#" target="_blank" rel="noopener noreferrer">Model page ↗</a>
+          </div>
+          <div id="hf-files" class="hf-files"></div>
+          <pre class="serve hf-command"><code id="hf-command"></code></pre>
+          <div class="hf-actions">
+            <button type="button" id="hf-copy-cmd" class="btn">Copy serve command</button>
+            <button type="button" id="hf-copy-json" class="btn">Copy config JSON</button>
+          </div>
+        </div>
+        </section>
+
+        <section class="tool-panel calc-shell" aria-label="VRAM calculator">
         <form id="vram-form" class="calc-controls">
           <div class="calc-row-2">
             <div class="tool-field">
@@ -187,6 +195,27 @@
             </div>
           </div>
 
+          <div class="calc-tiers">
+            <div class="tool-field">
+              <label for="tier-mode">VMM streaming</label>
+              <select id="tier-mode">
+                <option value="vram" selected>VRAM only</option>
+                <option value="ram">VRAM + pinned host RAM</option>
+                <option value="nvme">VRAM + RAM + local NVMe</option>
+              </select>
+            </div>
+            <div class="calc-row-2" id="tier-capacity" hidden>
+              <div class="tool-field">
+                <label for="host-ram">Host RAM (GiB)</label>
+                <input id="host-ram" type="number" min="1" max="4096" step="1" value="32">
+              </div>
+              <div class="tool-field" id="nvme-field" hidden>
+                <label for="nvme-gib">Local NVMe (GiB)</label>
+                <input id="nvme-gib" type="number" min="0" max="65536" step="64" value="512">
+              </div>
+            </div>
+          </div>
+
           <details id="calc-advanced" class="calc-advanced">
             <summary>
               <span>Advanced settings</span>
@@ -229,11 +258,14 @@
 
         <aside class="calc-summary" aria-label="Estimated memory summary">
           <div class="calc-hero">
-            <span class="stat-label">Estimated VRAM</span>
-            <div class="calc-total-line">
+            <div>
+              <span class="stat-label">Estimated VRAM</span>
+              <div class="calc-total-line">
               <strong id="out-total" class="calc-total">—</strong>
               <span class="calc-cap">/ <span id="out-vram-cap">24 GiB</span></span>
+              </div>
             </div>
+            <button type="button" id="calc-share" class="btn share-btn">Copy link</button>
           </div>
 
           <div id="out-verdict" class="verdict verdict-ok" role="status" aria-live="polite"></div>
@@ -274,6 +306,31 @@
             </div>
           </dl>
 
+          <div id="tier-placement" class="tier-placement" hidden>
+            <div class="tier-placement-head">
+              <span class="stat-label">Memory placement</span>
+              <span id="tier-total" class="tier-total">—</span>
+            </div>
+            <svg class="vram-bar tier-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="bar-track" x="0" y="0" width="100" height="10"></rect>
+              <rect id="bar-tier-vram" class="bar-weights" x="0" y="0" width="0" height="10"></rect>
+              <rect id="bar-tier-ram" class="bar-kv" x="0" y="0" width="0" height="10"></rect>
+              <rect id="bar-tier-nvme" class="bar-reserve" x="0" y="0" width="0" height="10"></rect>
+            </svg>
+            <div class="bar-legend" aria-hidden="true">
+              <span><i class="swatch swatch-weights"></i>VRAM</span>
+              <span><i class="swatch swatch-kv"></i>Host RAM</span>
+              <span><i class="swatch swatch-reserve"></i>NVMe</span>
+            </div>
+            <dl class="calc-rows">
+              <div class="calc-row"><dt>VRAM (hot)</dt><dd id="out-tier-vram">—</dd></div>
+              <div class="calc-row"><dt>Host RAM (pinned)</dt><dd id="out-tier-ram">—</dd></div>
+              <div class="calc-row" id="tier-nvme-row" hidden><dt>Local NVMe</dt><dd id="out-tier-nvme">—</dd></div>
+              <div class="calc-row"><dt>KV in VRAM / spill</dt><dd id="out-kv-split">—</dd></div>
+            </dl>
+            <p id="tier-note" class="calc-note"></p>
+          </div>
+
           <div class="calc-max-grid">
             <div>
               <span class="stat-label">Max ctx (8-bit)</span>
@@ -287,30 +344,8 @@
 
           <p class="calc-note">Estimate only — <code>fifisrv</code> checks exact admission from checkpoint headers at startup.</p>
         </aside>
-      </section>
-
-      <section class="prose-section">
-        <h2>How the estimate is calculated</h2>
-        <p>Standard grouped-query attention (GQA) KV cache memory equals <code>2 × layers × kv_heads × head_dim × bytes_per_element × context_tokens × sessions</code>. Weights use average bits per parameter for each quantization format divided by 8 and converted to GiB (<code>1,024³</code> bytes).</p>
-        <p>Hybrid architectures (such as DeltaNet / linear-attention layers, multi-head latent attention, or mixed quantized embeddings and routed experts) store different per-token state sizes. Use these numbers for planning; <code>fifisrv</code> computes exact fail-closed admission directly from the weight header before loading tensors.</p>
-        <p>Concurrent sessions multiply KV cache memory linearly unless requests share a cached prompt prefix. On unified-memory Apple Silicon Macs, model weights, KV buffers, and macOS applications all share the same system RAM pool, so leaving extra reserve helps prevent swapping under longer coding conversations and parallel agent workflows.</p>
-      </section>
-
-      <section class="prose-section faq-list">
-        <h2>Frequently asked questions</h2>
-        <details open>
-          <summary>How much VRAM does a 70B Q4_K_M model need?</summary>
-          <p>At roughly 4.85 bits per weight, 70 billion parameters take about <strong>39.52 GiB</strong> for weights alone, plus KV cache, activations, and runtime headroom. For 32K context on 80 layers / 8 KV heads / 128 head dim, add 10 GiB (16-bit KV) or 5 GiB (8-bit KV).</p>
-        </details>
-        <details>
-          <summary>How much memory does 8-bit KV cache save vs 16-bit KV?</summary>
-          <p>Halving KV element size from 2 bytes to 1 byte cuts both KV capacity and per-token memory bandwidth in half. For example, 32 layers × 8 KV heads × 128 dim × 32,768 tokens takes <strong>4.00 GiB</strong> in 16-bit KV vs <strong>2.00 GiB</strong> in 8-bit KV.</p>
-        </details>
-        <details>
-          <summary>What if my model does not fit in single-GPU VRAM?</summary>
-          <p>Switch to 8-bit KV, step down quantization (for example <code>Q4_K_M</code> → <code>IQ4_XS</code>), reduce context length, or use an engine that plans explicit VRAM / host RAM / NVMe tiers. Read the <a class="link" href="/guides/cuda-oom-and-vram/">CUDA OOM &amp; VRAM guide</a> for concrete strategies.</p>
-        </details>
-      </section>
+        </section>
+      </div>
     </main>
 
     <footer>
